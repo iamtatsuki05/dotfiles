@@ -1,7 +1,6 @@
 1password-cli
 alacritty
 alt-tab
-antigravity
 betterdisplay
 blackhole-2ch
 copilot-cli

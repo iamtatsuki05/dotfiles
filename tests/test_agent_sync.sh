@@ -51,6 +51,7 @@ create_agent_fixture_repo() {
 
   git init -q "$repo"
   cp "$REPO_ROOT/scripts/sync_agent_skills.py" "$repo/scripts/sync_agent_skills.py"
+  cp "$REPO_ROOT/dotfiles/.agent/apps/antigravity-cli/read-full-dotfiles-rules.md" "$repo/dotfiles/.agent/apps/antigravity-cli/"
   cp "$SETUP_AGENT_SCRIPT" "$repo/scripts/setup_agent_files.sh"
   cp "$REPO_ROOT/scripts/agent-run-compact" "$repo/scripts/agent-run-compact"
   print -r -- '{"defaultProvider":"openai","defaultModel":"gpt-6-luna","defaultThinkingLevel":"high"}' > "$repo/dotfiles/.agent/apps/pi/settings.json"
@@ -676,6 +677,12 @@ test_agent_sync_links_managed_files_and_generates_runtime_state() {
   assert_contains "$xdg_config_home/devin/config.json" '"Stop"'
   assert_contains "$xdg_config_home/devin/config.json" 'agent_turn_done_notify.sh'
   assert_contains "$xdg_config_home/devin/config.json" 'Read(**/.env*)'
+  local app_plugin="$home_dir/.gemini/config/plugins/dotfiles-agent"
+  local component
+  for component in plugin.json hooks.json mcp_config.json rules/AGENTS.md skills; do
+    assert_symlink_target "$app_plugin/$component" "$home_dir/.gemini/antigravity-cli/plugins/dotfiles-agent/$component"
+  done
+  assert_symlink_target "$home_dir/.gemini/config/rules/read-full-dotfiles-rules.md" "$repo/dotfiles/.agent/apps/antigravity-cli/read-full-dotfiles-rules.md"
   assert_symlink_target "$home_dir/.gemini/antigravity-cli/settings.json" "$repo/dotfiles/.agent/apps/antigravity-cli/settings.json"
   assert_symlink_target "$home_dir/.gemini/antigravity-cli/plugins/dotfiles-agent/plugin.json" "$repo/dotfiles/.agent/apps/antigravity-cli/plugins/dotfiles-agent/plugin.json"
   assert_symlink_target "$home_dir/.gemini/antigravity-cli/plugins/dotfiles-agent/mcp_config.json" "$repo/dotfiles/.agent/apps/antigravity-cli/plugins/dotfiles-agent/mcp_config.json"

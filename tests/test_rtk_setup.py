@@ -56,6 +56,7 @@ class RtkSetupTest(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertTrue(antigravity_settings.is_file())
                 settings = json.loads(antigravity_settings.read_text())
+                self.assertTrue(settings["plugins"]["dotfiles-agent"]["enabled"])
                 self.assertTrue(settings["plugins"]["rtk"]["enabled"])
                 if attempt == 0:
                     settings["plugins"]["rtk"]["enabled"] = False

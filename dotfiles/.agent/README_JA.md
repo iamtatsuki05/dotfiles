@@ -22,7 +22,7 @@ Agent CLI を内部で呼び出すコードやツールの対応状況は [AGENT
 - `pi`
 - `muse`
 
-CLI 本体は可能な範囲で `mise` から導入します。Herdr も `mise` で導入しますが、canonical agent ではなく terminal multiplexer / agent runtime として扱います。Antigravity CLI は Homebrew Cask `antigravity` として管理し、`agy` binary もそこから提供されます。このディレクトリでは prompt、agent 別設定、MCP、hooks、skills、Waza eval suite を管理します。
+CLI 本体は可能な範囲で `mise` から導入します。Herdr も `mise` で導入しますが、canonical agent ではなく terminal multiplexer / agent runtime として扱います。Homebrew Cask の `antigravity` でデスクトップ App を、`antigravity-cli` で CLI（`agy`）を導入します。このディレクトリでは prompt、agent 別設定、MCP、hooks、skills、Waza eval suite を管理します。
 
 ## 構成
 
@@ -123,7 +123,7 @@ find "$scratch_home" -maxdepth 3 -type f -print
 | `AGENTS.md` | `~/.codex/AGENTS.md` |
 | `AGENTS.md` | `~/.claude/CLAUDE.md` |
 | `AGENTS.md` | `~/.copilot/copilot-instructions.md` |
-| `AGENTS.md` | `~/.gemini/antigravity-cli/plugins/dotfiles-agent/rules/AGENTS.md` |
+| `AGENTS.md` | `~/.gemini/config/plugins/dotfiles-agent/rules/AGENTS.md`, `~/.gemini/antigravity-cli/plugins/dotfiles-agent/rules/AGENTS.md` |
 | `AGENTS.md` | `~/.cursor/AGENT.md` |
 | `AGENTS.md` | `~/.config/opencode/AGENTS.md` |
 | `AGENTS.md` | `~/.hermes/AGENTS.md` |
@@ -144,17 +144,18 @@ find "$scratch_home" -maxdepth 3 -type f -print
 | `apps/cursor/hooks.json` | `~/.cursor/hooks.json` |
 | `apps/cursor/mcp.json` | `~/.cursor/mcp.json` |
 | `apps/devin/config.json` | `~/.config/devin/config.json` |
+| `apps/antigravity-cli/read-full-dotfiles-rules.md` | `~/.gemini/config/rules/read-full-dotfiles-rules.md` |
 | `apps/antigravity-cli/settings.json` | `~/.gemini/antigravity-cli/settings.json` |
-| `apps/antigravity-cli/plugins/dotfiles-agent/plugin.json` | `~/.gemini/antigravity-cli/plugins/dotfiles-agent/plugin.json` |
-| `apps/antigravity-cli/plugins/dotfiles-agent/mcp_config.json` | `~/.gemini/antigravity-cli/plugins/dotfiles-agent/mcp_config.json` |
-| `apps/antigravity-cli/plugins/dotfiles-agent/hooks.json` | `~/.gemini/antigravity-cli/plugins/dotfiles-agent/hooks.json` |
+| `apps/antigravity-cli/plugins/dotfiles-agent/plugin.json` | `~/.gemini/config/plugins/dotfiles-agent/plugin.json`, `~/.gemini/antigravity-cli/plugins/dotfiles-agent/plugin.json` |
+| `apps/antigravity-cli/plugins/dotfiles-agent/mcp_config.json` | `~/.gemini/config/plugins/dotfiles-agent/mcp_config.json`, `~/.gemini/antigravity-cli/plugins/dotfiles-agent/mcp_config.json` |
+| `apps/antigravity-cli/plugins/dotfiles-agent/hooks.json` | `~/.gemini/config/plugins/dotfiles-agent/hooks.json`, `~/.gemini/antigravity-cli/plugins/dotfiles-agent/hooks.json` |
 | `apps/hermes-agent/config.yaml` | `~/.hermes/config.yaml` |
 | `apps/opencode/opencode.json` | `~/.config/opencode/opencode.json` |
 | `apps/opencode/plugins/` | `~/.config/opencode/plugins/` |
 | `apps/openclaw/openclaw.json` | `~/.openclaw/openclaw.json` |
 | `apps/grok/config.toml` | `~/.grok/config.toml` |
 
-`skills/` は各対応 agent の home に symlink します。Antigravity CLI では `~/.gemini/antigravity-cli/plugins/dotfiles-agent/skills` に symlink します。OpenClaw では `~/.openclaw/workspace/skills` に symlink します。Hermes も共有 skill の配置先を分けます。`~/.hermes/skills` は Hermes が所有する実ディレクトリのまま残し、bundled skill の同期、`.bundled_manifest`、hub、curator の書き込みをそこに集めます。共有 tree は `~/.hermes/dotfiles-skills` に symlink し、managed `config.yaml` の `skills.external_dirs` から読み込みます。Hermes はこの external tree を外部所有として扱いますが、ユーザー指示による `skill_manage` の編集は repository に書き込まれます。共通 hook は `~/.claude/hooks/`、`~/.codex/hooks/`、`~/.copilot/hooks/`、`~/.cursor/hooks/`、`~/.config/devin/hooks/`、`~/.gemini/antigravity-cli/hooks/`、`~/.config/opencode/hooks/`、`~/.hermes/agent-hooks/` に symlink します。
+`skills/` は各対応 agent の home に symlink します。Antigravity の App と CLI は `~/.gemini/config/plugins/dotfiles-agent/skills` を参照します。従来の CLI 用リンクも維持します。OpenClaw では `~/.openclaw/workspace/skills` に symlink します。Hermes も共有 skill の配置先を分けます。`~/.hermes/skills` は Hermes が所有する実ディレクトリのまま残し、bundled skill の同期、`.bundled_manifest`、hub、curator の書き込みをそこに集めます。共有 tree は `~/.hermes/dotfiles-skills` に symlink し、managed `config.yaml` の `skills.external_dirs` から読み込みます。Hermes はこの external tree を外部所有として扱いますが、ユーザー指示による `skill_manage` の編集は repository に書き込まれます。共通 hook は `~/.claude/hooks/`、`~/.codex/hooks/`、`~/.copilot/hooks/`、`~/.cursor/hooks/`、`~/.config/devin/hooks/`、`~/.gemini/antigravity-cli/hooks/`、`~/.config/opencode/hooks/`、`~/.hermes/agent-hooks/` に symlink します。
 
 Hermes では `apps/hermes-agent/agent-hooks/` のファイルも `~/.hermes/agent-hooks/` に symlink します。
 

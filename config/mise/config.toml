@@ -12,6 +12,7 @@ uv = "latest"
 poetry = "latest"
 "pipx:markitdown" = "latest"
 "pipx:google-colab-cli" = "latest"
+"pipx:arxiv-latex-cleaner" = "1.4.2"
 rust = "latest"
 chezmoi = "latest"
 # ai

@@ -42,6 +42,12 @@ zsh main.sh
 [ドキュメント一覧](docs/README_JA.md)からは、`config/`、`home/`、`scripts/`、
 `tests/`、`dotfiles/.agent/` 内の詳細 README にも移動できます。
 
+## Antigravity App と arXiv 原稿の準備
+
+macOS の GUI セットアップで Antigravity App が入ります。`open /Applications/Antigravity.app` で起動し、**New Project** で作業するリポジトリを選びます。`mise run agent-sync` は App と CLI に共通規約・スキルを配布します。個人アカウントでは **Settings → Account → Enable telemetry** をオフにすると、対話のモデル改善への利用を停止できます。この選択はアカウントに保存されます。[Google の設定ガイド](https://antigravity.google/docs/settings)
+
+`mise install` 後は、任意の作業ディレクトリから `arxiv_latex_cleaner "path/to/paper"` で提出用の LaTeX ソースを作れます。元の原稿は保持され、隣の `paper_arXiv/` は実行のたびに置き換わります。
+
 ## よく使うコマンド
 
 ```sh

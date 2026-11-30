@@ -210,7 +210,6 @@ shared_link_specs() {
   print -r -- "$AGENT_DIR/AGENTS.md"$'\t'"$HOME/.codex/AGENTS.md"
   print -r -- "$AGENT_DIR/AGENTS.md"$'\t'"$HOME/.claude/CLAUDE.md"
   print -r -- "$AGENT_DIR/AGENTS.md"$'\t'"$HOME/.copilot/copilot-instructions.md"
-  print -r -- "$AGENT_DIR/AGENTS.md"$'\t'"$HOME/.gemini/antigravity-cli/plugins/dotfiles-agent/rules/AGENTS.md"
   print -r -- "$AGENT_DIR/AGENTS.md"$'\t'"$HOME/.cursor/AGENT.md"
   print -r -- "$AGENT_DIR/AGENTS.md"$'\t'"$xdg_config_home/opencode/AGENTS.md"
   print -r -- "$AGENT_DIR/AGENTS.md"$'\t'"$HOME/.hermes/AGENTS.md"
@@ -223,7 +222,6 @@ shared_link_specs() {
   print -r -- "$AGENT_DIR/skills"$'\t'"$HOME/.claude/skills"
   print -r -- "$AGENT_DIR/skills"$'\t'"$HOME/.copilot/skills"
   print -r -- "$AGENT_DIR/skills"$'\t'"$xdg_config_home/devin/skills"
-  print -r -- "$AGENT_DIR/skills"$'\t'"$HOME/.gemini/antigravity-cli/plugins/dotfiles-agent/skills"
   print -r -- "$AGENT_DIR/skills"$'\t'"$HOME/.cursor/skills"
   print -r -- "$AGENT_DIR/skills"$'\t'"$xdg_config_home/opencode/skills"
   print -r -- "$AGENT_DIR/skills"$'\t'"$HOME/.hermes/dotfiles-skills"
@@ -503,9 +501,6 @@ tool_config_link_specs() {
   print -r -- "$APPS_DIR/codex/hooks.json"$'\t'"$HOME/.codex/hooks.json"
   print -r -- "$APPS_DIR/devin/config.json"$'\t'"$xdg_config_home/devin/config.json"
   print -r -- "$APPS_DIR/antigravity-cli/settings.json"$'\t'"$HOME/.gemini/antigravity-cli/settings.json"
-  print -r -- "$APPS_DIR/antigravity-cli/plugins/dotfiles-agent/plugin.json"$'\t'"$HOME/.gemini/antigravity-cli/plugins/dotfiles-agent/plugin.json"
-  print -r -- "$APPS_DIR/antigravity-cli/plugins/dotfiles-agent/mcp_config.json"$'\t'"$HOME/.gemini/antigravity-cli/plugins/dotfiles-agent/mcp_config.json"
-  print -r -- "$APPS_DIR/antigravity-cli/plugins/dotfiles-agent/hooks.json"$'\t'"$HOME/.gemini/antigravity-cli/plugins/dotfiles-agent/hooks.json"
   print -r -- "$APPS_DIR/cursor/cli-config.json"$'\t'"$HOME/.cursor/cli-config.json"
   print -r -- "$APPS_DIR/cursor/hooks.json"$'\t'"$HOME/.cursor/hooks.json"
   print -r -- "$APPS_DIR/cursor/mcp.json"$'\t'"$HOME/.cursor/mcp.json"
@@ -517,6 +512,15 @@ tool_config_link_specs() {
 }
 
 agent_plugin_link_specs() {
+  local plugin_dir
+  for plugin_dir in "$HOME/.gemini/config/plugins/dotfiles-agent" "$HOME/.gemini/antigravity-cli/plugins/dotfiles-agent"; do
+    print -r -- "$AGENT_DIR/AGENTS.md"$'\t'"$plugin_dir/rules/AGENTS.md"
+    print -r -- "$AGENT_DIR/skills"$'\t'"$plugin_dir/skills"
+    print -r -- "$APPS_DIR/antigravity-cli/plugins/dotfiles-agent/plugin.json"$'\t'"$plugin_dir/plugin.json"
+    print -r -- "$APPS_DIR/antigravity-cli/plugins/dotfiles-agent/mcp_config.json"$'\t'"$plugin_dir/mcp_config.json"
+    print -r -- "$APPS_DIR/antigravity-cli/plugins/dotfiles-agent/hooks.json"$'\t'"$plugin_dir/hooks.json"
+  done
+  print -r -- "$APPS_DIR/antigravity-cli/read-full-dotfiles-rules.md"$'\t'"$HOME/.gemini/config/rules/read-full-dotfiles-rules.md"
   print -r -- "$APPS_DIR/antigravity-cli/plugins/rtk"$'\t'"$HOME/.gemini/config/plugins/rtk"
   print -r -- "$APPS_DIR/openclaw/extensions/rtk-rewrite"$'\t'"$HOME/.openclaw/extensions/rtk-rewrite"
   print -r -- "$APPS_DIR/hermes-agent/plugins/rtk-rewrite"$'\t'"$HOME/.hermes/plugins/rtk-rewrite"
@@ -529,9 +533,9 @@ sync_tool_configs() {
   sync_link_specs agent_plugin_link_specs
 }
 
-enable_rtk_antigravity_plugin() {
+enable_managed_antigravity_plugins() {
   if (( DRY_RUN )); then
-    print -r -- "enable RTK plugin: $HOME/.gemini/config/config.json"
+    print -r -- "enable dotfiles-agent and RTK plugins: $HOME/.gemini/config/config.json"
     return 0
   fi
 
@@ -543,7 +547,9 @@ from pathlib import Path
 path = Path(sys.argv[1])
 content = path.read_text() if path.exists() else "{}"
 settings = json.loads(content)
-settings.setdefault("plugins", {}).setdefault("rtk", {})["enabled"] = True
+plugins = settings.setdefault("plugins", {})
+for name in ("dotfiles-agent", "rtk"):
+    plugins.setdefault(name, {})["enabled"] = True
 updated = json.dumps(settings, ensure_ascii=False, indent=2) + "\n"
 if updated != content:
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -680,7 +686,7 @@ main() {
   [[ -n "$ONLY_AGENT" ]] && return 0
   sync_hooks
   sync_tool_configs
-  enable_rtk_antigravity_plugin
+  enable_managed_antigravity_plugins
   sync_agent_env_files
   if (( INSTALL_DEPS )); then
     if (( DRY_RUN )); then

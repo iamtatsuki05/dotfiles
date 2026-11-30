@@ -41,6 +41,12 @@ profile or setting up a restricted Linux host.
 The [documentation index](docs/README.md) also links to the focused READMEs
 inside `config/`, `home/`, `scripts/`, `tests/`, and `dotfiles/.agent/`.
 
+## Antigravity App and arXiv submissions
+
+The macOS GUI setup installs Antigravity App. Launch it with `open /Applications/Antigravity.app`, then choose **New Project** and select your repository. Run `mise run agent-sync` to share rules and skills with the App and CLI. For a personal account, turn off **Settings → Account → Enable telemetry** to opt out of using interactions for model improvement. Google saves this preference with your account. [Google settings guide](https://antigravity.google/docs/settings)
+
+After `mise install`, run `arxiv_latex_cleaner "path/to/paper"` from any working directory to prepare LaTeX sources for submission. The cleaner keeps the source and replaces the adjacent `paper_arXiv/` directory on each run.
+
 ## Common commands
 
 ```sh

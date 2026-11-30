@@ -17,6 +17,7 @@
   ];
 
   casks = [
+    "antigravity"
     "antigravity-cli"
     "1password"
     "affinity"
