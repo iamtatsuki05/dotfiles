@@ -129,6 +129,42 @@ CC BY 4.0のライセンス、作者表記、`CITATION.cff`を保持します。
 取得したHTMLは未信頼の実行可能コンテンツとして扱い、取得結果や出所不明のHTMLを動画helperへ渡しません。動画helperは `.story-frames` を削除し、出力を上書きするため、信頼済みの生成HTMLを、機密ファイルやsymlinkのない新規の使い捨てディレクトリで処理してください。明示的な上書き依頼がなければ、新しい出力先を使います。
 追加したskillは新しいAgentの会話で読み込んでください。
 
+## このプロジェクトで Gemini Notebook を使う
+
+Claude Code と Antigravity CLI は、リポジトリ直下の設定から Google 公式の `gemini-notebook-api` に接続します。公開プレビューでは個人の Google アカウントを使います。初回はそのアカウントで [Gemini Notebook](https://notebook.google.com/) を開いてください。
+
+Google Auth Platform の「クライアント」で、この個人用プロジェクトのデスクトップ OAuth クライアントを選び、ダウンロードした JSON のパスを `client_json` に指定してください。認証ファイルはリポジトリの外に保存します。[Google の認証ガイド](https://developers.google.com/notebook/docs/authentication)
+
+以下はリポジトリのルートで実行します。プロジェクト ID を個人用の値に置き換えてください。最初のコマンド群は対象プロジェクトの API を有効にし、ブラウザで同意したアカウントの Application Default Credentials（ADC）を専用ディレクトリに保存します。
+
+```bash
+project_id='YOUR_PERSONAL_PROJECT_ID'
+profile_dir="$HOME/.config/gemini-notebook/gcloud"
+client_json="/path/to/desktop-client.json"
+gcloud services enable notebook.googleapis.com --project="$project_id"
+(
+  export CLOUDSDK_CONFIG="$profile_dir"
+  gcloud auth application-default login --client-id-file="$client_json" --project="$project_id" \
+    --scopes=https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/notebook &&
+    gcloud auth application-default set-quota-project "$project_id"
+)
+python3 scripts/gemini_notebook.py check
+```
+
+初回の `set-quota-project` で `cloudresourcemanager.googleapis.com` の `SERVICE_DISABLED` が返った場合は、対象プロジェクトの Cloud Resource Manager API が無効です。gcloud が権限を照会するにはこの API が必要です。
+
+`check` はノート一覧を最大 1 件読み取ってアクセス権を確認し、MCP（Model Context Protocol）のツール名だけを表示します。
+
+このリポジトリでは Claude Code、Antigravity CLI、Devin のプロジェクト設定から `gemini-notebook stdio` を起動します。Codex、Copilot、Cursor、Hermes、OpenCode、OpenClaw、Grok、DeepSeek Harness、Pi、Muse にも同じコマンドを配布します。公式サーバーへの各リクエストは専用 ADC で認証します。新しい端末では `zsh scripts/setup_agent_files.sh` でコマンドと設定を配布し、エージェントを再起動してください。初回は各クライアントのプロジェクトや MCP の承認画面が表示されることがあります。
+
+例えば「この URL を指定したノートに追加し、`get_source` で `ACTIVE` を確認して」と依頼できます。PDF・Office 文書・画像・音声は、送信してよいファイルと保存先を選び、次のコマンドで REST API に送ります。
+
+```bash
+python3 scripts/gemini_notebook.py upload notebooks/NOTEBOOK_ID ./report.pdf
+```
+
+ファイル名がソース名になります。コマンドは受付後にリソース名を表示し、処理結果を確認します。タイムアウトや通信切断の後は、同じファイルを再送する前に `list_sources` または `get_source` で登録状況を確認してください。質問・音声解説の生成は Notebook の画面で行います。公開プレビュー中の API 利用料は無料で、ファイルは 1 件 200 MiB・50 万語までです。[公式 MCP ガイド](https://developers.google.com/notebook/docs/mcp) · [対応ソース](https://developers.google.com/notebook/docs/sources) · [料金と上限](https://developers.google.com/notebook/docs/rate-limits)
+
 ## Notion CLI
 
 Notion公式CLIの `ntn` を、miseのツール（`"npm:ntn" = "latest"`）として導入します。共有skillの `notion-cli` は [makenotion/skills](https://github.com/makenotion/skills) の固定版です。上流の文面からの変更は3点です。まず、導入方法を上流のcurl installerからmiseに置き換えました。次に、存在しない `ntn pages update` を `ntn pages edit` に直し、ページ全体が置き換わることと、削除や確認省略のflagは明示的な依頼があるときだけ使うことを注記しています。最後の1点は `NOTION_API_TOKEN` の確認方法の変更で、値の表示や `ntn auth token` の実行はせず、設定の有無だけを調べる形です。

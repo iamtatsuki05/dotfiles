@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "gemini-notebook-api": {
+      "transport": "stdio",
+      "command": "gemini-notebook",
+      "args": [
+        "stdio"
+      ]
+    }
+  }
+}

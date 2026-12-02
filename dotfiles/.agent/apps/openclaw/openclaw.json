@@ -54,6 +54,12 @@
   },
   "mcp": {
     "servers": {
+      "gemini-notebook-api": {
+        "command": "gemini-notebook",
+        "args": [
+          "stdio"
+        ]
+      },
       "codex": {
         "command": "codex",
         "args": [

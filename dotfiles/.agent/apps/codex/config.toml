@@ -63,6 +63,10 @@ memories = true
 chronicle = true
 js_repl = false
 
+[mcp_servers.gemini-notebook-api]
+command = "gemini-notebook"
+args = ["stdio"]
+
 [mcp_servers.deepwiki]
 url = "https://mcp.deepwiki.com/mcp"
 startup_timeout_sec = 60

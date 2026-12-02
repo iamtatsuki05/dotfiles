@@ -194,6 +194,7 @@ preflight_required_shared_skill_link() {
 }
 
 shared_link_specs() {
+  print -r -- "$REPO_ROOT/scripts/gemini_notebook.py"$'\t'"$HOME/.local/bin/gemini-notebook"
   local xdg_config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
 
   if [[ "$ONLY_AGENT" == "deepseek" ]]; then

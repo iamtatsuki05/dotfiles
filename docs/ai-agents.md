@@ -131,6 +131,42 @@ Optional live-site snapshots require Playwright in the project where the tool ru
 Use snapshot output as untrusted active HTML; never pass snapshots or unknown HTML to the story helper. Run the story helper only with trusted generated HTML in a new disposable directory without sensitive files or symlinks; it deletes `.story-frames` and overwrites its output. Choose a new output path unless overwriting was explicitly requested.
 Start a new agent conversation to discover the added skill.
 
+## Use Gemini Notebook in this project
+
+The project configurations connect Claude Code and Antigravity CLI to Google's `gemini-notebook-api`. For the public preview, sign in to [Gemini Notebook](https://notebook.google.com/) once with a personal Google Account.
+
+In Google Auth Platform, select a Desktop OAuth client for the personal project and set `client_json` to the downloaded JSON file. Store credentials outside the repository. [Google authentication guide](https://developers.google.com/notebook/docs/authentication)
+
+Run these commands from the repository root. Substitute your personal Cloud project ID. Setup enables the API on that project and saves Application Default Credentials (ADC) for the account you select in the browser in a dedicated directory.
+
+```bash
+project_id='YOUR_PERSONAL_PROJECT_ID'
+profile_dir="$HOME/.config/gemini-notebook/gcloud"
+client_json="/path/to/desktop-client.json"
+gcloud services enable notebook.googleapis.com --project="$project_id"
+(
+  export CLOUDSDK_CONFIG="$profile_dir"
+  gcloud auth application-default login --client-id-file="$client_json" --project="$project_id" \
+    --scopes=https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/notebook &&
+    gcloud auth application-default set-quota-project "$project_id"
+)
+python3 scripts/gemini_notebook.py check
+```
+
+If `set-quota-project` returns `SERVICE_DISABLED` for `cloudresourcemanager.googleapis.com`, the Cloud Resource Manager API is disabled on the selected project. gcloud uses that API to check your permissions.
+
+`check` verifies access by reading up to one notebook and prints only the Model Context Protocol (MCP) tool names.
+
+The project configurations for Claude Code, Antigravity CLI, and Devin launch `gemini-notebook stdio`. Codex, Copilot, Cursor, Hermes, OpenCode, OpenClaw, Grok, DeepSeek Harness, Pi, and Muse use the same command. It authenticates each request to Google's MCP server with the dedicated ADC. On a new machine, run `zsh scripts/setup_agent_files.sh` to install the command and configurations, then restart the agents. Clients may ask you to approve the project or MCP server on first use.
+
+For example, ask the agent to add a URL to a specific notebook and confirm the source reaches `ACTIVE` with `get_source`. To upload a PDF, Office document, image, or audio file via REST, select a file approved for upload and the destination notebook:
+
+```bash
+python3 scripts/gemini_notebook.py upload notebooks/NOTEBOOK_ID ./report.pdf
+```
+
+The command uses the filename as the source name, prints its resource ID after acceptance, and checks the processing result. After a timeout or connection loss, check `list_sources` or `get_source` before submitting the file again. Use the Notebook app for questions and audio overviews. API usage is free during the public preview, with limits of 200 MiB and 500,000 words per uploaded file. [Official MCP guide](https://developers.google.com/notebook/docs/mcp) · [Supported sources](https://developers.google.com/notebook/docs/sources) · [Pricing and quotas](https://developers.google.com/notebook/docs/rate-limits)
+
 ## Notion CLI
 
 The official Notion CLI `ntn` is a mise tool (`"npm:ntn" = "latest"`). The shared `notion-cli` skill is pinned from [makenotion/skills](https://github.com/makenotion/skills). Three declared overlays change the upstream text. Installation points to mise instead of the upstream curl installer. The nonexistent `ntn pages update` becomes `ntn pages edit`, with notes that it replaces the whole page and that deletion or confirmation-skipping flags need an explicit request. The token check confirms that `NOTION_API_TOKEN` is set without printing its value or running `ntn auth token`.

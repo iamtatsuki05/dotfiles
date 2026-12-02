@@ -53,6 +53,7 @@ create_agent_fixture_repo() {
   cp "$REPO_ROOT/scripts/sync_agent_skills.py" "$repo/scripts/sync_agent_skills.py"
   cp "$REPO_ROOT/dotfiles/.agent/apps/antigravity-cli/read-full-dotfiles-rules.md" "$repo/dotfiles/.agent/apps/antigravity-cli/"
   cp "$SETUP_AGENT_SCRIPT" "$repo/scripts/setup_agent_files.sh"
+  cp "$REPO_ROOT/scripts/gemini_notebook.py" "$repo/scripts/"
   cp "$REPO_ROOT/scripts/agent-run-compact" "$repo/scripts/agent-run-compact"
   print -r -- '{"defaultProvider":"openai","defaultModel":"gpt-6-luna","defaultThinkingLevel":"high"}' > "$repo/dotfiles/.agent/apps/pi/settings.json"
   print -r -- '{"mcpServers":{"deepwiki":{"url":"https://mcp.deepwiki.com/mcp"}}}' > "$repo/dotfiles/.agent/apps/pi/mcp.json"
@@ -626,6 +627,7 @@ test_agent_sync_links_managed_files_and_generates_runtime_state() {
   HOME="$home_dir" XDG_CONFIG_HOME="$xdg_config_home" \
     run_with_timeout "$TEST_TIMEOUT_SECONDS" "$TEST_ZSH_BIN" "$repo/scripts/setup_agent_files.sh" --repo-root "$repo" >/dev/null
 
+  assert_symlink_target "$home_dir/.local/bin/gemini-notebook" "$repo/scripts/gemini_notebook.py"
   assert_symlink_target "$home_dir/.local/bin/agent-run-compact" "$repo/scripts/agent-run-compact"
   assert_not_exists "$home_dir/.local/bin/pytest"
   assert_not_exists "$home_dir/.local/bin/npm"

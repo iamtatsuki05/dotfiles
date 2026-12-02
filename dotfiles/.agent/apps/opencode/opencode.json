@@ -47,6 +47,14 @@
     }
   },
   "mcp": {
+    "gemini-notebook-api": {
+      "type": "local",
+      "command": [
+        "gemini-notebook",
+        "stdio"
+      ],
+      "enabled": true
+    },
     "codex": {
       "type": "local",
       "command": ["codex", "mcp-server"],

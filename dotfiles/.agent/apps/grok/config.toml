@@ -2,6 +2,10 @@
 installer = "npm"
 auto_update = true
 
+[mcp_servers.gemini-notebook-api]
+command = "gemini-notebook"
+args = ["stdio"]
+
 [mcp_servers.codex]
 command = "codex"
 args = [ "mcp-server" ]

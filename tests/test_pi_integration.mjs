@@ -113,7 +113,12 @@ test("Pi settings select the requested OpenAI model and thinking level", () => {
 test("Pi MCP config mirrors the supported Codex servers without approval-only fields", () => {
   const config = readJson(mcpPath, "Pi mcp.json");
   const servers = config.mcpServers;
-  assert.deepEqual(Object.keys(servers).sort(), ["deepwiki", "devin", "figma"]);
+  assert.deepEqual(Object.keys(servers).sort(), ["deepwiki", "devin", "figma", "gemini-notebook-api"]);
+  assert.deepEqual(servers["gemini-notebook-api"], {
+    type: "stdio",
+    command: "gemini-notebook",
+    args: ["stdio"],
+  });
   assert.deepEqual(servers.deepwiki, {
     type: "streamable-http",
     url: "https://mcp.deepwiki.com/mcp",

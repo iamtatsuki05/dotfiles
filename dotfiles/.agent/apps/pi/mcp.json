@@ -1,5 +1,12 @@
 {
   "mcpServers": {
+    "gemini-notebook-api": {
+      "type": "stdio",
+      "command": "gemini-notebook",
+      "args": [
+        "stdio"
+      ]
+    },
     "deepwiki": {
       "type": "streamable-http",
       "url": "https://mcp.deepwiki.com/mcp"

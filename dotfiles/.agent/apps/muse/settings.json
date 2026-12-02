@@ -34,6 +34,14 @@
     ]
   },
   "mcp_servers": {
+    "gemini-notebook-api": {
+      "transport": "stdio",
+      "command": "gemini-notebook",
+      "args": [
+        "stdio"
+      ],
+      "mode": "optional"
+    },
     "deepwiki": {
       "transport": "streamable_http",
       "url": "https://mcp.deepwiki.com/mcp",

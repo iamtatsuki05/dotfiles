@@ -7,6 +7,14 @@
         - id: native
           name: '@dotfiles/deepseek-native'
 
+        - id: mcp-gemini-notebook-api
+          name: '@deepseek-ai/dsh-mcp-client'
+          config:
+            serverName: gemini-notebook-api
+            transport: stdio
+            command: gemini-notebook
+            args: [stdio]
+
         - id: mcp-deepwiki
           name: '@deepseek-ai/dsh-mcp-client'
           config:

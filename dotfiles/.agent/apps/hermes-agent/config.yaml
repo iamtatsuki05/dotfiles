@@ -32,6 +32,9 @@ tool_output:
   max_lines: 2000
   max_line_length: 2000
 mcp_servers:
+  gemini-notebook-api:
+    command: gemini-notebook
+    args: [stdio]
   codex:
     command: codex
     args:
