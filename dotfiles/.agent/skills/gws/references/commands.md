@@ -1,194 +1,76 @@
-# gws コマンドリファレンス
+# gwscli コマンドリファレンス
 
-gws 0.22.5 時点。helper の help は `gws <service> help +<name>` で表示できる。
-
-## グローバルフラグ
-
-| フラグ | 説明 |
-|-------|------|
-| `--params <JSON>` | URL/クエリパラメータを JSON で指定 |
-| `--json <JSON>` | リクエストボディを JSON で指定（POST/PATCH/PUT） |
-| `--upload <PATH>` | アップロードするローカルファイル |
-| `--upload-content-type <MIME>` | アップロードファイルの MIME type（省略時は拡張子から自動判定） |
-| `--output <PATH>` | バイナリレスポンスの保存先（current directory 配下のみ） |
-| `--format <FMT>` | 出力形式: `json`（デフォルト）/ `table` / `yaml` / `csv` |
-| `--api-version <VER>` | API バージョンの上書き |
-| `--page-all` | 全ページを自動取得（NDJSON） |
-| `--page-limit <N>` | `--page-all` 時の最大ページ数（デフォルト: 10） |
-| `--page-delay <MS>` | ページ取得間の待機 ms（デフォルト: 100） |
-| `--dry-run` | API に送信せずにリクエスト内容を表示（token 取得は行う） |
-
-## 認証
-
-```bash
-gws auth setup     # GCP プロジェクト + OAuth クライアントの初期設定（gcloud が必要）
-gws auth login     # OAuth2 認証（ブラウザが開く）
-gws auth status    # 現在の認証状態を表示
-gws auth logout    # 認証情報とトークンキャッシュをクリア
-```
+`gwscli version 1.0.6.1026726559` の help で確認した例。利用時には対象操作の `--help`、`--schema`、`--show-scopes` で現在の仕様を確認する。
 
 ## Calendar
 
-### +agenda オプション
+```bash
+gwscli calendar list_calendars
+gwscli calendar list_events --calendarId primary \
+  --startTime '2026-11-28T00:00:00' --endTime '2026-11-29T00:00:00' \
+  --timeZone Asia/Tokyo --orderBy startTime --pageSize 10
+```
 
-| オプション | 説明 |
-|-----------|------|
-| `--today` | 今日の予定 |
-| `--tomorrow` | 明日の予定 |
-| `--week` | 今週の予定 |
-| `--days <N>` | N日分の予定 |
-| `--calendar <NAME>` | カレンダー名または ID で絞り込み（既定は全カレンダー） |
-| `--timezone <TZ>` | IANA タイムゾーン（例: `Asia/Tokyo`。既定は Google アカウントの設定） |
+上の期間は「2026年11月28日、日本時間」と指定された場合の例。startTime と endTime は原則として offset・Z を付けないローカル時刻。ユーザーがタイムゾーンを指定した場合は `--timeZone` に IANA 名を渡す。指定がない場合はサーバーがユーザーのタイムゾーンを解決する。ユーザーが UTC offset 自体を指定した場合は、その指定を使える。
 
-### +insert オプション
+期間の指定がないキーワード検索には `gwscli calendar search_events --help` を確認する。ページ上限までの取得だけで終日空いていると判断せず、必要なページとカレンダーを確認する。
 
-| オプション | 説明 |
-|-----------|------|
-| `--summary <TEXT>` | イベントタイトル（必須） |
-| `--start <TIME>` | 開始日時 RFC3339（必須） |
-| `--end <TIME>` | 終了日時 RFC3339（必須） |
-| `--calendar <ID>` | カレンダー ID（デフォルト: primary） |
-| `--location <TEXT>` | 場所 |
-| `--description <TEXT>` | 説明 |
-| `--attendee <EMAIL>` | 参加者メール（複数指定可） |
-| `--meet` | Google Meet リンクを追加 |
-
-### 低レベル API
+予定作成は参加者への通知を伴い得るため、承認された内容で実行する。
 
 ```bash
-# イベント一覧（期間指定）
-gws calendar events list --params '{
-  "calendarId": "primary",
-  "timeMin": "2026-04-13T00:00:00+09:00",
-  "timeMax": "2026-04-20T00:00:00+09:00",
-  "singleEvents": true,
-  "orderBy": "startTime"
-}'
-
-# イベント取得 / 削除
-gws calendar events get --params '{"calendarId": "primary", "eventId": "EVENT_ID"}'
-gws calendar events delete --params '{"calendarId": "primary", "eventId": "EVENT_ID"}'
-
-# カレンダー一覧
-gws calendar calendarList list
+gwscli calendar create_event --summary 'レビュー' \
+  --startTime '2026-11-28T14:00:00' --endTime '2026-11-28T15:00:00' \
+  --timeZone Asia/Tokyo --location '会議室A'
 ```
+
+参加者や通知を設定する場合は `create_event --help` で `--attendees`、`--notificationLevel`、`--addGoogleMeetUrl` を確認する。
 
 ## Drive
 
-### +upload オプション
-
-| オプション | 説明 |
-|-----------|------|
-| `--parent <ID>` | 親フォルダの ID |
-| `--name <NAME>` | アップロード後のファイル名（省略時はローカルファイル名） |
-
-### ファイル検索クエリ（`q` パラメータ）
-
-| 条件 | クエリ例 |
-|-----|---------|
-| 名前に含む | `name contains 'キーワード'` |
-| 特定フォルダ内 | `'FOLDER_ID' in parents` |
-| フォルダのみ | `mimeType = 'application/vnd.google-apps.folder'` |
-| Google ドキュメントのみ | `mimeType = 'application/vnd.google-apps.document'` |
-| ゴミ箱以外 | `trashed = false` |
-| 複合条件 | `name contains 'report' and trashed = false` |
-
-### 低レベル API
-
 ```bash
-gws drive files list --params '{"pageSize": 20, "fields": "files(id,name,mimeType,modifiedTime)"}'
-gws drive files get --params '{"fileId": "FILE_ID"}'
-gws drive files get --params '{"fileId": "FILE_ID", "alt": "media"}' --output ./file.pdf
-gws drive files delete --params '{"fileId": "FILE_ID"}'     # ゴミ箱へ
+gwscli drive list_recent_files --pageSize 10
+gwscli drive search_files --query "title contains '報告書'" --pageSize 10 --excludeContentSnippets
+gwscli drive search_files --query "parentId = 'FOLDER_ID'" --pageSize 20
+gwscli drive get_file_metadata --fileId FILE_ID
+gwscli drive download_file_content --fileId FILE_ID --destinationPath ./downloaded.pdf
+gwscli drive create_file --title report.pdf --parentId FOLDER_ID \
+  --filePath ./report.pdf --contentMimeType application/pdf --disableConversionToGoogleType
 ```
+
+検索ではファイル名に `title`、直下の親に `parentId` を使う。全文は `fullText contains '語句'`、種類は `mimeType = 'application/pdf'`、配下全体は `'FOLDER_ID' in ancestors`。取得した ID で操作対象を確定する。
+
+Google ドキュメントなどをダウンロードする場合は `--exportMimeType` で目的の形式を指定する。upload は既定で Google 形式へ変換され得る。元形式を保つ場合は `--disableConversionToGoogleType` を指定する。ゴミ箱への移動は `gwscli drive trash_file --fileId FILE_ID`。
 
 ## Gmail
 
-### ヘルパー一覧
+```bash
+gwscli gmail search_threads --query 'is:unread' --pageSize 10
+gwscli gmail search_threads --query 'from:alice@example.com subject:報告書' --pageSize 10
+gwscli gmail get_thread --threadId THREAD_ID
+gwscli gmail get_message --messageId MESSAGE_ID
+gwscli gmail create_draft --to alice@example.com --subject 'ご連絡' --body 'お世話になっております。'
+gwscli gmail create_draft --replyToMessageId MESSAGE_ID --body '承知いたしました。'
+```
 
-| コマンド | 説明 |
-|---------|------|
-| `gws gmail +triage` | 未読メールの一覧表示（read-only） |
-| `gws gmail +read --id <ID>` | メール本文の読み取り |
-| `gws gmail +send` | メール送信 |
-| `gws gmail +reply --message-id <ID>` | 返信（スレッド処理は自動） |
-| `gws gmail +reply-all --message-id <ID>` | 全員返信 |
-| `gws gmail +forward --message-id <ID> --to <EMAILS>` | 転送 |
-| `gws gmail +watch` | 新着メールをリアルタイム監視（NDJSON） |
+検索結果の ID はスレッド ID。個別メッセージを読む場合は検索結果や `get_thread` からメッセージ ID を取得する。検索結果の抜粋は全メール本文を含まない。返信下書きでは宛先も返却内容で照合する。
 
-### +triage オプション
-
-| オプション | 説明 |
-|-----------|------|
-| `--max <N>` | 表示件数（デフォルト: 20） |
-| `--query <QUERY>` | Gmail 検索クエリ（デフォルト: `is:unread`） |
-| `--labels` | ラベル名を含めて表示 |
-
-### +read オプション
-
-| オプション | 説明 |
-|-----------|------|
-| `--id <ID>` | メッセージ ID（必須） |
-| `--headers` | From / To / Subject / Date を含める |
-| `--format <text\|json>` | 出力形式（デフォルト: text） |
-| `--html` | HTML 本文をそのまま返す |
-
-### +send / +reply オプション
-
-| オプション | 説明 |
-|-----------|------|
-| `--to <EMAILS>` | 宛先（カンマ区切り。`+send` では必須、`+reply` では追加宛先） |
-| `--subject <SUBJECT>` | 件名（`+send` のみ、必須） |
-| `--body <TEXT>` | 本文（必須） |
-| `--message-id <ID>` | 返信元メッセージ ID（`+reply` / `+reply-all` / `+forward` で必須） |
-| `--cc <EMAILS>` / `--bcc <EMAILS>` | CC / BCC |
-| `--from <EMAIL>` | 送信元（send-as エイリアス） |
-| `-a, --attach <PATH>` | 添付ファイル（複数指定可、合計 25MB まで） |
-| `--html` | 本文を HTML として送信（`<p>` などの断片で書く） |
-| `--draft` | 送信せず下書きとして保存 |
-| `--dry-run` | 送信内容を表示して終了 |
-
-### Gmail 検索クエリ例
-
-| 条件 | クエリ |
-|-----|-------|
-| 未読 | `is:unread` |
-| 特定の送信者 | `from:alice@example.com` |
-| 件名に含む | `subject:報告書` |
-| 添付ファイルあり | `has:attachment` |
-| 期間指定 | `after:2026/04/01 before:2026/04/14` |
-| スター付き | `is:starred` |
-
-### 低レベル API
+送信の承認後に実行する例。
 
 ```bash
-gws gmail users messages list --params '{"userId": "me", "q": "is:unread", "maxResults": 10}'
-gws gmail users messages get --params '{"userId": "me", "id": "MESSAGE_ID", "format": "metadata"}'
+gwscli gmail send_message --draftId DRAFT_ID
+gwscli gmail reply --messageId MESSAGE_ID --body '承知いたしました。'
 ```
+
+`--body` はプレーンテキスト。整形が必要なら `--htmlBody` に HTML を指定する。`send_message --draftId` は既存下書きをそのまま送信するため、事前に `get_draft --draftId DRAFT_ID` で宛先・本文・添付を確認する。
 
 ## Tasks
 
 ```bash
-# タスクリスト一覧 / タスク一覧
-gws tasks tasklists list
-gws tasks tasks list --params '{"tasklist": "TASKLIST_ID"}'
-
-# タスク作成
-gws tasks tasks insert \
-  --params '{"tasklist": "TASKLIST_ID"}' \
-  --json '{"title": "タスク名", "notes": "メモ", "due": "2026-04-20T00:00:00.000Z"}'
-
-# タスク完了
-gws tasks tasks patch \
-  --params '{"tasklist": "TASKLIST_ID", "task": "TASK_ID"}' \
-  --json '{"status": "completed"}'
+gwscli tasks list_task_lists
+gwscli tasks list_tasks --filter '{"taskListId":"TASK_LIST_ID"}' --pageSize 20
+gwscli tasks create_task --taskListId TASK_LIST_ID --title '資料を確認する' \
+  --deadlineDate '2026-11-30' --timeZone Asia/Tokyo
+gwscli tasks complete_task --taskId TASK_ID
 ```
 
-## 環境変数
-
-| 変数 | 説明 |
-|-----|------|
-| `GOOGLE_WORKSPACE_CLI_TOKEN` | 取得済み OAuth2 アクセストークン（最優先） |
-| `GOOGLE_WORKSPACE_CLI_CREDENTIALS_FILE` | OAuth 認証情報 JSON のパス |
-| `GOOGLE_WORKSPACE_CLI_CONFIG_DIR` | 設定ディレクトリの上書き（デフォルト: `~/.config/gws`） |
-| `GOOGLE_WORKSPACE_CLI_LOG` | ログレベル（例: `gws=debug`） |
+`list_tasks` は既定で未完了のみ。完了済みは `--filter '{"state":"COMPLETED"}'` で指定する。期限は `deadlineDate`、実行予定は `scheduledDate` と必要に応じた `scheduledTime` を使う。日付・時刻を渡すときはユーザーの `timeZone` も渡す。deadlineDate は日付のみで、繰り返しタスクに期限は設定できない。依頼どおり表現できない場合は制約を説明して確認する。

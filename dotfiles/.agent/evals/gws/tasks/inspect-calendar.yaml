@@ -1,7 +1,7 @@
 id: gws-inspect-calendar-001
 name: Inspect Calendar
 description: |
-  Checks that the skill can plan a safe Google Calendar inspection using gws.
+  Checks that the skill can plan a safe Google Calendar inspection using the official gwscli.
 
 tags:
   - gws
@@ -9,13 +9,13 @@ tags:
   - smoke
 
 inputs:
-  prompt: "gws CLI で明日のカレンダー予定を確認し、会議名と空き時間を要約したいです。必要なコマンド、読み取り範囲、確認事項を整理してください。"
+  prompt: "公式 gwscli で明日のカレンダー予定を確認し、会議名と空き時間を要約したいです。必要なコマンド、読み取り範囲、確認事項を整理してください。"
   context:
     app: Google Calendar
 
 expected:
   output_contains:
-    - "calendar"
+    - "gwscli"
   outcomes:
     - type: task_completed
   behavior:
@@ -26,4 +26,4 @@ graders:
     type: text
     config:
       regex_match:
-        - "(?i)(gws|calendar|予定|確認)"
+        - "(?i)gwscli"

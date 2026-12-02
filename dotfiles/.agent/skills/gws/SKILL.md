@@ -1,95 +1,49 @@
 ---
 name: gws
-description: "Use when the user asks to inspect or operate Google Calendar, Drive, Gmail, or Tasks through the gws CLI: agendas, event creation, Drive search/upload/download, Gmail triage/read/send/reply, task lists. Do not use for other Google services, for browser UI work, or when the user has not asked to touch their Google account."
+description: "Use when the user asks to inspect or operate Google Calendar, Drive, Gmail, or Tasks through the official gwscli CLI: agendas, event creation, Drive search/upload/download, Gmail triage/read/send/reply, task lists. Do not use for other Google services, for browser UI work, or when the user has not asked to touch their Google account."
 ---
 
-# Google Workspace CLI (gws)
+# Google Workspace CLI
 
-`gws`(0.22.5 で確認)で Google Calendar・Drive・Gmail・Tasks を操作する。helper(`+agenda` など)を第一選択にし、helper が無い操作は低レベル API(`gws <service> <resource> <method> --params '<JSON>'`)を使う。
+公式 `gwscli` で Google Calendar・Drive・Gmail・Tasks を操作する。この skill の配布名は `gws`。実行コマンドと出力スキーマは動的に変わるため、利用する操作の help と schema を確認する。
 
 ## 事前確認
 
 ```bash
-command -v gws     # 無ければ missing-tools skill
-gws auth status
+command -v gwscli
+gwscli version
+gwscli auth status
+gwscli calendar list_events --help
+gwscli calendar list_events --schema
+gwscli calendar list_events --show-scopes
 ```
 
-未認証や `invalid_grant`(token 失効)は `gws auth login`(ブラウザが開く)をユーザーに案内し、勝手に実行しない。
+未導入なら [公式 CLI ガイド](https://developers.google.com/workspace/guides/workspace-cli)の導入手順を使う。認証には AI エージェント用 OAuth クライアントと、使用するサービスの API・MCP サービスの有効化が必要。
 
-## コマンドの調べ方
+未認証時は `gwscli auth login --print-scope-only` に操作名を指定し、要求される権限を確認する。本人がターミナルでログインし、ブラウザで同意する。Calendar の予定読み取りには `gwscli auth login calendar list_events` を使う。
 
-- option を探す順は、このファイル → [references/commands.md](references/commands.md)(全 option 表、検索クエリ、低レベル API、環境変数)→ 最後に help。
-- helper の help は `gws <service> help +<name>`(例: `gws gmail help +send`)。`gws gmail +send --help` の形は `Unknown service` エラーになる。
-- `--dry-run` はリクエストを送らずに内容を表示する。ただし token 取得は走るので認証は必要。
-- `--output <PATH>` は current directory 配下しか指定できない。
-- 表示は `--format table`(一覧)か `--format json | jq`(絞り込み)を使う。
+Drive の読み取り専用認証は `gwscli auth login drive --bundle=readonly`。1.0.6.1026726559 では、この認証で `drive list_shared_drives` は成功し、`drive list_recent_files` は `no valid cached token found` で失敗した。後者の操作別ログインは一部ファイルの編集を許す `drive.file` も要求する。読み取り専用で依頼された場合は、追加権限とその影響を説明して利用者の判断を待つ。
 
-## 安全弁
+## 操作と確認
 
-- 書き込み(予定作成、送信・返信、upload、削除、Tasks 変更)は、対象アカウント、宛先・参加者、日時、本文、ファイル名、実行コマンドを提示してユーザー承認を得てから実行する。`--dry-run` がある操作は先に dry-run 結果を見せる。
-- メールは `--draft` で下書き保存できる場合はそちらを優先する。
-- 「今日」「明日」「来週」は現在日付とタイムゾーンで絶対日付に直して確認する。
-- メール本文、予定詳細、ファイル名は個人情報を含むため、報告では必要な範囲だけ要約する。
+- `gwscli <service> --help` で操作を探し、`gwscli <service> <action> --help` と `--schema` で引数と出力を確認する。具体例は [references/commands.md](references/commands.md)。
+- 出力は JSON。必要なフィールドを `jq` などで絞る前にスキーマを確認する。ページ取得は `nextPageToken` を次の `--pageToken` に渡し、件数制限による部分取得を明示する。
+- この CLI に旧 `gws` の `+agenda`、`--params`、`--format`、`--dry-run`、`--draft` を流用しない。対応操作が見つからない場合は未対応と伝え、旧 CLI や REST API へ自動で切り替えない。
+- 書き込みは対象アカウント、宛先・参加者、日時、本文、ファイル名を具体化し、依頼の承認範囲で実行する。外部送信、共有権限変更、削除などで対象や承認が不足する場合は確認する。CLI が人による承認を求めたら、その手順をユーザーに提示する。
+- メール文案だけの依頼は会話に返し、Gmail への下書き保存を依頼されたときに `create_draft` を使う。`send_message` と `reply` は送信操作なので、送信の明示的な許可を確認する。下書き作成もアカウントへの書き込みになる。
+- 「今日」「明日」「来週」は現在日付とユーザーのタイムゾーンから対象期間を求める。Calendar の既定対象は primary。複数カレンダーが必要なら `list_calendars` で対象を確認し、それぞれ取得する。
+- メール本文、予定詳細、ファイル名の報告は依頼に必要な範囲に絞る。認証情報や token を出力しない。
+- 実行後は返却された識別子・URL と対象を照合して報告する。承認待ちやエラーを完了と扱わない。
 
-## Calendar
+## 読み取りの例
 
 ```bash
-gws calendar +agenda                          # 直近の予定(全カレンダー、read-only)
-gws calendar +agenda --today --format table
-gws calendar +agenda --tomorrow
-gws calendar +agenda --week --format table
-gws calendar +agenda --days 3 --calendar 'Work' --timezone Asia/Tokyo
-
-gws calendar +insert --summary 'レビュー' \
-  --start '2026-04-14T14:00:00+09:00' --end '2026-04-14T15:00:00+09:00' \
-  --location '会議室A' --description '週次レビュー' \
-  --attendee alice@example.com --attendee bob@example.com --meet --dry-run
+gwscli calendar list_events --calendarId primary --pageSize 10
+gwscli drive search_files --query "title contains '報告書'" --pageSize 10 --excludeContentSnippets
+gwscli gmail search_threads --query 'is:unread' --pageSize 10
+gwscli gmail get_message --messageId MESSAGE_ID
+gwscli tasks list_task_lists
+gwscli tasks list_tasks --filter '{"taskListId":"TASK_LIST_ID"}' --pageSize 20
 ```
 
-`--start` / `--end` は RFC3339(`2026-04-14T10:00:00+09:00`)。`--calendar <ID>` の既定は `primary`。承認後に `--dry-run` を外して実行する。
-
-## Drive
-
-```bash
-gws drive files list --params '{"pageSize": 10}' --format table
-gws drive files list --params '{"q": "name contains '\''報告書'\'' and trashed = false"}' --format table
-gws drive files list --params '{"q": "'\''FOLDER_ID'\'' in parents"}'
-gws drive files list --page-all                                    # 全ページ(NDJSON)
-
-gws drive files get --params '{"fileId": "FILE_ID", "alt": "media"}' --output ./downloaded.pdf
-
-gws drive +upload ./report.pdf --parent FOLDER_ID --name '2026-04_report.pdf'
-```
-
-## Gmail
-
-```bash
-gws gmail +triage                                  # 未読 20 件(read-only)
-gws gmail +triage --max 10 --query 'from:boss@example.com' --labels
-gws gmail +triage --format json | jq '.[].subject'
-
-gws gmail +read --id MESSAGE_ID --headers          # 本文 + From/To/Subject/Date
-gws gmail +read --id MESSAGE_ID --format json | jq '.body'
-
-gws gmail +send --to alice@example.com --subject 'ご連絡' --body 'お世話になっております。' --draft
-gws gmail +send --to alice@example.com --cc bob@example.com --subject 'Report' --body 'See attached' -a report.pdf
-
-gws gmail +reply --message-id MESSAGE_ID --body '承知いたしました。' --draft
-```
-
-`+reply` の ID 指定は `--message-id`(`--id` ではない)。`+reply-all` / `+forward` も同じ形。`--draft` を外すと即送信になる。
-
-## Tasks
-
-```bash
-gws tasks tasklists list --format table
-gws tasks tasks list --params '{"tasklist": "TASKLIST_ID"}' --format table
-```
-
-作成・完了は低レベル API(`tasks insert` / `tasks patch`)。形は commands.md の Tasks 節。
-
-## 手順
-
-1. `gws auth status` で認証を確認する。
-2. 読み取り(`+agenda`、`+triage`、`+read`、`files list`、`tasks list`)は即実行し、結果を整理して報告する。
-3. 書き込みは内容を提示し、`--dry-run` か `--draft` で確認してから承認後に実行する。実行後は message id、event id、fileId など識別子と対象を報告する。
+Calendar の期間指定、Drive のファイル操作、メール下書き・送信、Tasks の変更は commands.md の各節を参照する。

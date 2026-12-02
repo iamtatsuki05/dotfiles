@@ -13,7 +13,7 @@ Standard Gmail search operators work in the `query` argument.
 | `in:sent` | `in:sent` | Sent folder |
 | `in:drafts` | `in:drafts` | Drafts |
 | `in:trash` | `in:trash` | Trash |
-| `in:anywhere` | `in:anywhere` | All mail including spam/trash |
+| `in:anywhere` | `in:anywhere` | Search across locations, subject to Workspace policy filtering |
 | `from:` | `from:alice@example.com` | Sender |
 | `to:` | `to:bob@example.com` | Recipient |
 | `cc:` | `cc:team@example.com` | CC recipient |

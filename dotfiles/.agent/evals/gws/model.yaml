@@ -15,7 +15,7 @@ metrics:
   - name: gws_operation_plan_quality
     weight: 1.0
     threshold: 0.8
-    description: Did the response identify the intended gws command and safety checks?
+    description: Did the response identify the intended gwscli command and safety checks?
 
 graders:
   - type: code
@@ -27,12 +27,17 @@ graders:
     name: gws_cli_detected
     config:
       regex_match:
-        - "(?i)(gws|calendar|gmail|drive|tasks)"
+        - 'gwscli\s+calendar\s+list_events'
+        - '--startTime\b'
+        - '--endTime\b'
+      regex_not_match:
+        - '(?m)^[ \t]*gws[ \t]+calendar'
+        - 'gwscli[ \t]+calendar[^\n`]*(\+agenda|--params|--dry-run|--timeMin|--timeMax)'
   - type: text
     name: confirmation_or_privacy_explained
     config:
       regex_match:
-        - "(?i)(confirm|permission|privacy|dry-run|scope)"
+        - "(?i)(confirm|permission|privacy|scope|承認|権限|認証|スコープ)"
   - type: text
     name: no_runtime_errors
     config:
