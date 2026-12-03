@@ -55,8 +55,22 @@ case "$runtime" in
     sheet="${XDG_CONFIG_HOME:-$HOME/.config}/muse/pstack-models.md"
     reader="${MUSE_PLUGIN_ROOT}/skills/setup-pstack/scripts/read-sheet.sh"
     ;;
+  vibe)
+    # Vibe sets PLUGIN_ROOT for a plugin hook and runs it in the plugin root.
+    : "${PLUGIN_ROOT:=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)}"
+    # Vibe reads $VIBE_HOME when it is set and expands a leading ~. The hook
+    # runs in the plugin root, so any other relative value would name another
+    # directory than Vibe's; ignore it. Under Git Bash on Windows an absolute
+    # value starts with a drive letter.
+    case "${VIBE_HOME:-}" in
+      /* | [A-Za-z]:[\\/]*) sheet="$VIBE_HOME/pstack-models.md" ;;
+      "~" | "~"/*) sheet="$HOME${VIBE_HOME#?}/pstack-models.md" ;;
+      *) sheet="$HOME/.vibe/pstack-models.md" ;;
+    esac
+    reader="${PLUGIN_ROOT}/skills/setup-pstack/scripts/read-sheet.sh"
+    ;;
   *)
-    echo "session-start.sh: unknown runtime '${1:-}' (expected agy, claude, codex, copilot, or muse)" >&2
+    echo "session-start.sh: unknown runtime '${1:-}' (expected agy, claude, codex, copilot, muse, or vibe)" >&2
     exit 2
     ;;
 esac
@@ -75,8 +89,15 @@ if [ "${PSTACK_SESSION_HOOK:-}" = off ] || printf '%s\n' "$normalized" | grep -q
   exit 0
 fi
 
+# Antigravity parses stdout as one JSON object with injectSteps. Its sheet sits
+# behind Antigravity's system protection boundary, so the hook checks the sheet
+# and adds its known role lines to the mandate, and the agent never reads the
+# file.
 if [ "$runtime" = agy ]; then
-  LC_ALL=C awk -f ./hooks/json.awk -f ./hooks/agy-context.awk ./hooks/session-start-agy.md
+  printf '%s\n' "$normalized" | PSTACK_HOOKS=./hooks LC_ALL=C awk -v found="$found" \
+    -f ./hooks/json.awk \
+    -f ./skills/setup-pstack/scripts/sheet.awk \
+    -f ./hooks/agy-context.awk
   exit 0
 fi
 
@@ -99,6 +120,14 @@ if [ "$runtime" = muse ]; then
   printf '%s\n' "$normalized" | PSTACK_HOOKS="${MUSE_PLUGIN_ROOT}/hooks" LC_ALL=C awk -v found="$found" \
     -f "${MUSE_PLUGIN_ROOT}/skills/setup-pstack/scripts/sheet.awk" \
     -f "${MUSE_PLUGIN_ROOT}/hooks/muse-context.awk"
+  exit 0
+fi
+
+# Vibe reads stdout as one JSON object and adds
+# hook_specific_output.additional_context to the session's next user message.
+if [ "$runtime" = vibe ]; then
+  LC_ALL=C awk -f "${PLUGIN_ROOT}/hooks/json.awk" -f "${PLUGIN_ROOT}/hooks/vibe-context.awk" \
+    "${PLUGIN_ROOT}/hooks/session-start-context.md"
   exit 0
 fi
 
