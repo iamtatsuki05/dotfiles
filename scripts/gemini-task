@@ -89,17 +89,19 @@ def process(argv, *, grace=4, **options):
         child.wait()
 
 
-def wait_for_listener(child, port):
+def wait_for_listener(child, address):
     deadline = time.monotonic() + 90
     while time.monotonic() < deadline:
         if child.poll() is not None:
             raise RuntimeError(f"Local service exited with status {child.returncode}.")
         try:
-            with socket.create_connection(("127.0.0.1", port), timeout=0.2):
+            with socket.socket(socket.AF_UNIX if isinstance(address, str) else socket.AF_INET) as probe:
+                probe.settimeout(0.2)
+                probe.connect(address)
                 return
         except OSError:
             time.sleep(0.1)
-    raise RuntimeError(f"Local service did not start on port {port}.")
+    raise RuntimeError(f"Local service did not start at {address}.")
 
 
 def verify_port_available(port):
@@ -111,22 +113,20 @@ def verify_port_available(port):
             raise RuntimeError(f"Local port {port} is already in use.") from error
 
 
-def serve(stack, host, proxy, credentials, gateway):
-    for port in (8010, 8020):
-        verify_port_available(port)
-    bridge = stack.enter_context(process(gateway, grace=12))
-    wait_for_listener(bridge, 8010)
+def serve(stack, host, proxy, credentials, gateway, bridge_socket, directory):
+    verify_port_available(8020)
+    bridge = stack.enter_context(process(gateway, grace=12, cwd=directory))
+    wait_for_listener(bridge, bridge_socket)
     proxy_env = {key: value for key, value in os.environ.items() if not key.startswith("MCP_")}
     proxy_env.update(
         MCP_PUBLIC_HOST=host,
         MCP_PROXY_CONF=str(credentials),
         MCP_PROXY_HOST="127.0.0.1",
         MCP_PROXY_PORT="8020",
-        MCP_UPSTREAM_HOST="127.0.0.1",
-        MCP_UPSTREAM_PORT="8010",
+        GEMINI_TASK_SOCKET=bridge_socket,
     )
     auth = stack.enter_context(process([sys.executable, "-I", str(proxy)], env=proxy_env))
-    wait_for_listener(auth, 8020)
+    wait_for_listener(auth, ("127.0.0.1", 8020))
     local = build_opener(ProxyHandler({}))
     with local.open("http://127.0.0.1:8020/.well-known/oauth-protected-resource", timeout=2) as response:
         if json.load(response).get("resource") != f"https://{host}/mcp":
@@ -138,7 +138,7 @@ def serve(stack, host, proxy, credentials, gateway):
         if error.code != 401:
             raise
         error.close()
-    print(f"Folder: {Path.cwd()}\nGemini custom app URL: https://{host}/mcp", flush=True)
+    print(f"Folder: {directory}\nGemini custom app URL: https://{host}/mcp", flush=True)
     print(f"Pairing code file: {credentials / 'owner_code'}\nPress Ctrl-C to stop.", flush=True)
     tunnel = stack.enter_context(process(["tailscale", "funnel", "http://127.0.0.1:8020"], stdin=subprocess.DEVNULL))
     while all(child.poll() is None for child in (bridge, auth, tunnel)):
@@ -173,12 +173,18 @@ def main():
         "First connect Tailscale and enable Funnel for your device. "
         "Register the displayed /mcp URL as a Gemini custom app. Ctrl-C ends the session."
     ))
-    parser.parse_args()
+    parser.add_argument("--docs", action="store_true",
+                        help="Serve documentation tools in the current directory without approval prompts.")
+    args = parser.parse_args()
+    directory = Path.cwd()
+    if args.docs:
+        print(f"Document mode: {directory}. Unsupported operations return an error.", flush=True)
     if sys.platform != "darwin":
         parser.exit(1, "gemini-task requires macOS.\n")
-    if not (sys.stdin.isatty() and sys.stderr.isatty()):
+    if not args.docs and not (sys.stdin.isatty() and sys.stderr.isatty()):
         parser.exit(1, "Run gemini-task in an interactive terminal.\n")
-    for name in ("tailscale", "node", "npm", "uv"):
+    required = ("tailscale", "uv") if args.docs else ("tailscale", "uv", "node", "npm")
+    for name in required:
         if not shutil.which(name):
             parser.exit(1, f"Missing required command: {name}\n")
     host = public_host()
@@ -191,9 +197,8 @@ def main():
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             raise RuntimeError("Another gemini-task session is running.") from None
-        entry = desktop_commander(cache)
         upstream = fetch_proxy(cache)
-        session_dir = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="gemini-task-")))
+        session_dir = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="gemini-task-", dir="/tmp")))
         proxy = session_dir / "oauth-proxy.py"
         redirect_patch = Path(__file__).resolve().with_name("gemini_task_oauth.patch")
         subprocess.run(
@@ -201,10 +206,14 @@ def main():
             cwd=session_dir, check=True,
         )
         bridge = Path(__file__).resolve().with_name("gemini_task_bridge.py")
-        gateway = ["uv", "run", "--no-config", "--script", str(bridge),
-                   shutil.which("node"), str(entry), host]
+        bridge_socket = str(session_dir / "bridge.sock")
+        gateway = ["uv", "run", "--no-config", "--script", str(bridge), host, bridge_socket]
+        if args.docs:
+            gateway.append("--docs")
+        else:
+            gateway.extend([shutil.which("node"), str(desktop_commander(cache))])
         credentials = Path.home() / ".config/gemini-task"
-        serve(stack, host, proxy, credentials, gateway)
+        serve(stack, host, proxy, credentials, gateway, bridge_socket, directory)
 
 
 def stop(signum, frame):
