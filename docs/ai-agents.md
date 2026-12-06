@@ -291,6 +291,29 @@ reviewed tree.
 python3 scripts/agent_skill_upstreams.py check
 ```
 
+## Codex and Antigravity CLI accounts
+
+Bash and Zsh provide `codex-account` and `agy-account` (Python 3.11+). Register each account once through its browser login. Selecting a default routes new invocations of the corresponding CLI. An explicit profile takes precedence, and `--clear` restores native launches.
+
+```sh
+codex-account auth-login work
+codex-account default work
+codex-account list
+codex-account work exec "Explain this project"
+codex-account default --clear
+
+agy-account auth-login personal
+agy-account default personal
+agy-account list
+agy-account personal --model MODEL
+agy-account default --clear
+```
+
+Each registered profile has a private home below `${XDG_CONFIG_HOME:-$HOME/.config}/TOOL-account/accounts/PROFILE/home`. Renew a login with `auth-login PROFILE`. To intentionally replace its identity, use `auth-login PROFILE --replace` and confirm the profile name. Exit managed shell sessions for that profile before logging in again.
+
+- **Codex** uses a separate `CODEX_HOME` with file-based ChatGPT credentials, settings and session history. Registration checks the user and workspace via the app-server account API (verified with Codex 0.173.0). To link T3 Code, create `~/.config/codex-account/` and symlink `t3-settings.json` there to `~/.t3/userdata/settings.json` (adjust the paths for custom configuration locations). Run `codex-account list` to synchronize existing profiles and `codex-account default PROFILE` to route T3's built-in Codex provider. Successful logins also synchronize their named providers. Clearing the default restores the previous T3 routing.
+- **Antigravity** uses Google personal sign-in with agy 1.5.18 or later. Named launches give agy and its subprocesses a private `HOME` and XDG directories. Settings and tools that resolve files such as `~/.gitconfig` from home use this profile. The list checks the identity in the locally stored login. Google can revoke a login between checks. T3 manages Antigravity sign-ins separately. Add and sign in to each account in T3 under Settings → Providers. [T3 Antigravity accounts](https://t3.codes/docs/providers-antigravity#multiple-accounts-and-removal)
+
 ## Run Claude Code with separate accounts
 
 Requires Claude Code 2.1.261 or later. Each account uses a fixed `CLAUDE_CONFIG_DIR` with its own regular `auth login`. The [official authentication documentation](https://code.claude.com/docs/en/authentication) states that macOS Keychain entries are also scoped to this directory. A credential-free probe confirmed distinct Keychain lookups on 2.1.261.

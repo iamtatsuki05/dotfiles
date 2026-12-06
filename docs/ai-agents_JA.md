@@ -288,6 +288,29 @@ review 済み tree にファイルを直接上書きして更新しないでく�
 python3 scripts/agent_skill_upstreams.py check
 ```
 
+## Codex と Antigravity CLI のアカウント切替
+
+Bash と Zsh で `codex-account` と `agy-account` を使えます。Python 3.11 以降が必要です。各アカウントは初回にブラウザーでログインします。`default` で選んだアカウントは次回から通常の `codex` または `agy` に適用されます。プロファイル名を直接指定するとそのアカウントで起動し、`--clear` で通常のログインに戻ります。
+
+```sh
+codex-account auth-login work
+codex-account default work
+codex-account list
+codex-account work exec "Explain this project"
+codex-account default --clear
+
+agy-account auth-login personal
+agy-account default personal
+agy-account list
+agy-account personal --model MODEL
+agy-account default --clear
+```
+
+各プロファイルの保存先は `${XDG_CONFIG_HOME:-$HOME/.config}/ツール名-account/accounts/プロファイル名/home` です。再ログインには `auth-login PROFILE` を使います。別のアカウントとして登録し直す場合は `auth-login PROFILE --replace` を実行し、確認欄にプロファイル名を入力します。再ログインの前に、同じプロファイルで起動したシェルのセッションを終了してください。
+
+- **Codex** は `CODEX_HOME` を分け、ChatGPT のログイン情報、設定、会話履歴をプロファイルごとに保存します。ユーザーとワークスペースの照合には app-server のアカウント API を使います（Codex 0.173.0 で確認）。T3 Code と連携するには `~/.config/codex-account/` を作成し、その中の `t3-settings.json` を `~/.t3/userdata/settings.json` へのシンボリックリンクにします。設定の保存先を変更している場合はパスを読み替えてください。`codex-account list` で登録済みプロファイルを同期し、`codex-account default PROFILE` で T3 の標準 Codex も切り替わります。新規ログインでも個別プロバイダーが追加されます。`--clear` は T3 の以前の設定を復元します。
+- **Antigravity** は agy 1.5.18 以降の個人 Google アカウントに対応します。名前付きで起動した agy とその子プロセスには、専用の `HOME` と XDG ディレクトリを設定します。`~/.gitconfig` などを参照するツールもこのプロファイルの設定を使います。一覧で確認するのは保存済みログインの本人情報です。Google 側で失効した場合は再ログインしてください。T3 の Antigravity は専用のログインを使うため、Settings → Providers で個別に追加・認証します。[T3 の複数アカウント設定](https://t3.codes/docs/providers-antigravity#multiple-accounts-and-removal)
+
 ## Claude Codeをアカウント別に起動する
 
 Claude Code 2.1.261以降が必要です。アカウントごとの固定ディレクトリを `CLAUDE_CONFIG_DIR` に指定し、通常の `auth login` を保存します。[公式認証仕様](https://code.claude.com/docs/en/authentication)はmacOS Keychainもこのディレクトリごとに分離すると説明しており、2.1.261で異なるKeychain項目を参照することを資格情報なしで確認しています。

@@ -2,23 +2,13 @@
 
 import fcntl
 import hashlib
-import json
 import os
 import sys
-import tempfile
 from contextlib import ExitStack
 from functools import partial
 from pathlib import Path
 
-
-def stage_file(stack, path, data):
-    with tempfile.NamedTemporaryFile(dir=path.parent, prefix=f".{path.name}.", delete=False) as f:
-        temporary = Path(f.name)
-        stack.callback(temporary.unlink, missing_ok=True)
-        f.write(data)
-        f.flush()
-        os.fsync(f.fileno())
-    return temporary
+from agent_account_settings import stage_file, update_t3
 
 
 def configure_default(instances, directory, profile):
@@ -48,33 +38,6 @@ def configure_profile(instances, directory, profile, enabled):
     if instance["driver"] != "claudeAgent" or instance["config"]["homePath"] != home:
         raise ValueError(f"conflicting T3 provider for {profile}: {instance_id}")
     instance["enabled"] = enabled
-
-
-def update_t3(stack, rollback, directory, configure):
-    link = directory / "t3-settings.json"
-    if not link.is_symlink():
-        if link.exists():
-            raise ValueError(f"expected a symlink to the T3 settings file at {link}")
-        return
-    path = link.resolve(strict=True)
-    original = path.read_bytes()
-    settings = json.loads(original)
-    configure(settings["providerInstances"])
-    if settings == json.loads(original):
-        return
-    updated = (json.dumps(settings, ensure_ascii=False, indent=2) + "\n").encode()
-    temporary = stage_file(stack, path, updated)
-    prior = stage_file(stack, path, original)
-
-    def restore_settings():
-        if path.read_bytes() != updated:
-            raise ValueError("T3 settings changed again; retry the default switch")
-        prior.replace(path)
-
-    if path.read_bytes() != original:
-        raise ValueError("T3 settings changed during the switch; retry the command")
-    temporary.replace(path)
-    rollback.callback(restore_settings)
 
 
 def persist(directory, command, profile):

@@ -306,6 +306,30 @@ claude() {
   claude-account run-default "$@"
 }
 
+codex-account() {
+  python3 "$DOTFILES_REPO_ROOT/scripts/agent_accounts.py" codex "$@"
+}
+
+agy-account() {
+  python3 "$DOTFILES_REPO_ROOT/scripts/agent_accounts.py" agy "$@"
+}
+
+codex() {
+  if [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/codex-account/default.json" ] || [ -L "${XDG_CONFIG_HOME:-$HOME/.config}/codex-account/default.json" ]; then
+    codex-account run-default "$@"
+  else
+    command codex "$@"
+  fi
+}
+
+agy() {
+  if [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/agy-account/default.json" ] || [ -L "${XDG_CONFIG_HOME:-$HOME/.config}/agy-account/default.json" ]; then
+    agy-account run-default "$@"
+  else
+    command agy "$@"
+  fi
+}
+
 if [ -z "${dotfiles_mise_activation_bash+x}" ]; then
   dotfiles_mise_activation_bash=0
 fi
