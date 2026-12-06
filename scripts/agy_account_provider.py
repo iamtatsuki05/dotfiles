@@ -32,6 +32,7 @@ def environment(home: Path) -> dict[str, str]:
         "XDG_STATE_HOME": str(home / ".local/state"),
         "XDG_CACHE_HOME": str(home / ".cache"),
         "AGY_CLI_FORCE_FILE_TOKEN_STORAGE": "1",
+        "AGY_ACP_FORCE_FILE_STORAGE": "1",
         "AGY_CLI_DISABLE_AUTO_UPDATE": "true",
     })
     return env
@@ -64,7 +65,7 @@ def login(home: Path) -> None:
     subprocess.run(
         ["agy", "acp", "--gemini-dir", str(home / ".gemini"),
          "--app-data-dir", "antigravity-cli", "--login"],
-        env={**environment(home), "AGY_ACP_FORCE_FILE_STORAGE": "1"},
+        env=environment(home),
         cwd=home,
         check=True,
     )

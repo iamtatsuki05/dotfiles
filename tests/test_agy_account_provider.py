@@ -25,6 +25,7 @@ class AgyAccountProviderTests(unittest.TestCase):
         self.assertEqual(env["HOME"], "/profiles/work")
         self.assertEqual(env["XDG_CONFIG_HOME"], "/profiles/work/.config")
         self.assertEqual(env["AGY_CLI_FORCE_FILE_TOKEN_STORAGE"], "1")
+        self.assertEqual(env["AGY_ACP_FORCE_FILE_STORAGE"], "1")
         self.assertEqual(env["PATH"], "/bin")
         self.assertEqual(env["AGY_CLI_THEME"], "dark")
         self.assertNotIn("AGY_ADC_AUTH", env)

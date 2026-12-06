@@ -309,7 +309,7 @@ agy-account default --clear
 各プロファイルの保存先は `${XDG_CONFIG_HOME:-$HOME/.config}/ツール名-account/accounts/プロファイル名/home` です。再ログインには `auth-login PROFILE` を使います。別のアカウントとして登録し直す場合は `auth-login PROFILE --replace` を実行し、確認欄にプロファイル名を入力します。再ログインの前に、同じプロファイルで起動したシェルのセッションを終了してください。
 
 - **Codex** は `CODEX_HOME` を分け、ChatGPT のログイン情報、設定、会話履歴をプロファイルごとに保存します。ユーザーとワークスペースの照合には app-server のアカウント API を使います（Codex 0.173.0 で確認）。T3 Code と連携するには `~/.config/codex-account/` を作成し、その中の `t3-settings.json` を `~/.t3/userdata/settings.json` へのシンボリックリンクにします。設定の保存先を変更している場合はパスを読み替えてください。`codex-account list` で登録済みプロファイルを同期し、`codex-account default PROFILE` で T3 の標準 Codex も切り替わります。新規ログインでも個別プロバイダーが追加されます。`--clear` は T3 の以前の設定を復元します。
-- **Antigravity** は agy 1.5.18 以降の個人 Google アカウントに対応します。名前付きで起動した agy とその子プロセスには、専用の `HOME` と XDG ディレクトリを設定します。`~/.gitconfig` などを参照するツールもこのプロファイルの設定を使います。一覧で確認するのは保存済みログインの本人情報です。Google 側で失効した場合は再ログインしてください。T3 の Antigravity は専用のログインを使うため、Settings → Providers で個別に追加・認証します。[T3 の複数アカウント設定](https://t3.codes/docs/providers-antigravity#multiple-accounts-and-removal)
+- **Antigravity** は agy 1.5.18 以降の個人 Google アカウントに対応します。名前付きで起動した agy とその子プロセスには、専用の `HOME` と XDG ディレクトリを設定します。`~/.gitconfig` などを参照するツールもこのプロファイルの設定を使います。一覧で確認するのは保存済みログインの本人情報です。Google 側で失効した場合は再ログインしてください。同じログインを T3 で使うには、Codex と同じ手順で `agy-account` ディレクトリに `t3-settings.json` へのリンクを作成します。`agy-account list` を実行すると、新しい T3 スレッドで **Antigravity (プロファイル名)** を選べます。各プロバイダーは `agy-account PROFILE acp --stdio` をローカルで起動し、登録済みの本人情報を照合します。以降の新規ログインは自動で同期されます。T3 標準の Antigravity は独自のログインを使います。[T3 のローカル ACP コマンド](https://t3.codes/docs/providers-acp#add-an-agent)
 
 ## Claude Codeをアカウント別に起動する
 

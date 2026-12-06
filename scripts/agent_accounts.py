@@ -96,17 +96,35 @@ class Accounts:
 
     def sync_named(self, name, home, enabled):
         link = self.directory / "t3-settings.json"
-        if self.tool != "codex" or not (link.is_symlink() or link.exists()):
+        if not (link.is_symlink() or link.exists()):
             return
-        routing = self.adapter.t3_config(home)
-        key = "codex-account-" + hashlib.sha256(os.fsencode(home)).hexdigest()[:32]
+        key = f"{self.tool}-account-" + hashlib.sha256(os.fsencode(home)).hexdigest()[:32]
+        if self.tool == "agy":
+            driver = "acpRegistry"
+            label = "Antigravity"
+            routing = {
+                "source": "local",
+                "commandPath": "python3",
+                "commandArgs": [str(Path(__file__).resolve()), "agy", name, "acp", "--stdio"],
+            }
+        else:
+            driver = "codex"
+            label = "Codex"
+            routing = self.adapter.t3_config(home)
 
         def configure(instances):
+            environment = [{"name": "XDG_CONFIG_HOME", "value": str(self.directory.parent), "sensitive": False}]
             instance = instances.setdefault(key, {
-                "driver": "codex", "displayName": f"Codex ({name})", "config": routing.copy()
+                "driver": driver, "displayName": f"{label} ({name})", "config": routing.copy(),
+                **({"environment": environment} if self.tool == "agy" else {}),
             })
-            if instance["driver"] != "codex" or any(instance["config"].get(k) != v for k, v in routing.items()):
+            if instance["driver"] != driver or any(instance["config"].get(k) != v for k, v in routing.items()):
                 raise ValueError(f"conflicting T3 provider for {name}: {key}")
+            if self.tool == "agy":
+                if instance.get("environment") != environment:
+                    raise ValueError(f"conflicting T3 environment for {name}: {key}")
+                instance["enabled"] = enabled
+                return
             if enabled:
                 if instance["config"].get("shadowHomePath"):
                     raise ValueError(f"T3 provider for {name} has a conflicting shadow home")
