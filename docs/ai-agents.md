@@ -139,6 +139,8 @@ For documentation work without prompts, run `gemini-task --docs` in the desired 
 
 For development tasks, run `gemini-task --dev` in the working directory. Operations within the documentation scope run without a local prompt. All other Desktop Commander operations show their tool name and arguments in the Mac terminal for approval. Use `start_process` for Git, GitHub CLI, or tests, and `read_process_output` for subsequent output.
 
+To run without approval prompts, use `gemini-task --dev --yolo`. Gemini can call every Desktop Commander tool on the Mac without asking, including `start_process` for any shell command such as Git, GitHub CLI, tests, pushes and PR operations. File reads and writes are not limited to the documentation scope. Use this mode only for tasks you would let Gemini run unattended, and stop it with Ctrl-C when you finish. Desktop Commander's default `blockedCommands` setting, such as `sudo`, is not a safeguard here, because Gemini can change it with `set_config_value`.
+
 The Mac needs Node.js 22.12 or later, npm, Python 3, uv, and Tailscale. Google lists custom apps as available in English to US users aged 18 or older with a personal account and History enabled.
 
 For the first connection, connect Tailscale and enable Funnel for the device. Register the printed HTTPS URL in the Gemini web app under Settings → Connected Apps → Custom apps. Read the pairing code from the file indicated in the terminal and enter it on the authorization page. Select the app with `@app-name` in a task. [Google’s requirements and setup instructions](https://support.google.com/gemini/answer/17209137)

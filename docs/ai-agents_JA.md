@@ -137,6 +137,8 @@ CC BY 4.0のライセンス、作者表記、`CITATION.cff`を保持します。
 
 開発作業には、対象ディレクトリで `gemini-task --dev` を起動します。文書モードの範囲内は確認なしで処理し、それ以外の Desktop Commander 操作は Mac のターミナルにツール名と引数を表示して承認を求めます。Git・GitHub CLI やテストは `start_process` で実行でき、必要に応じて `read_process_output` で出力を取得できます。
 
+承認なしで動かすには `gemini-task --dev --yolo` を使います。Gemini は Desktop Commander の全ツールを確認なしで Mac 上で実行でき、`start_process` で Git、GitHub CLI、テスト、push、PR 操作を含む任意のシェルコマンドを実行できます。ファイルの読み書きも文書モードの範囲に限られません。Gemini に無人で任せてよい作業だけに使い、終わったら Ctrl-C で停止してください。Desktop Commander の `blockedCommands` 設定（既定で `sudo` などを拒否）は、Gemini が `set_config_value` で変更できるため、安全策にはなりません。
+
 Mac 側では Node.js 22.12 以降、npm、Python 3、uv、Tailscale を使います。Google の案内では、カスタムアプリは米国の 18 歳以上の個人アカウント向けで、英語と履歴の有効化が必要です。
 
 初回は Tailscale に接続し、このデバイスで Funnel を有効にします。コマンドが表示する HTTPS URL を Gemini ウェブ版の「設定」→「アプリ連携」→「カスタムアプリ」に登録します。承認画面で求められるコードは、ターミナルに表示されたファイルで確認してください。タスクで `@アプリ名` を選んで作業を依頼します。[Google の利用条件と登録手順](https://support.google.com/gemini/answer/17209137)
