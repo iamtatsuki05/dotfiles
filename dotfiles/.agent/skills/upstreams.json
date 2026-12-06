@@ -2676,6 +2676,41 @@
         "last_reviewed_at": "2026-11-03T18:43:50+00:00",
         "review_report": ".agent/work/sessions/2026-11-04-031548-add-ntn-claude/subagents/upstream-review.md"
       }
+    },
+    {
+      "id": "imozuru",
+      "description": "Trace citations and links to primary sources and build local research reports.",
+      "repository": "https://github.com/MaryCache/imozuru.git",
+      "branch": "main",
+      "pinned_commit": "d33a9d8b261293b6051ec74f135f6b726d58b1be",
+      "mappings": [
+        {
+          "source_path": "skills/imozuru",
+          "local_path": "dotfiles/.agent/skills/imozuru"
+        },
+        {
+          "source_path": "LICENSE",
+          "local_path": "dotfiles/.agent/skills/imozuru/LICENSE"
+        }
+      ],
+      "source_url": "https://github.com/MaryCache/imozuru/tree/d33a9d8b261293b6051ec74f135f6b726d58b1be/skills/imozuru",
+      "provenance_note": "MIT license and MaryCache attribution retained. Ignore user yt-dlp configuration for caption lookup and retrieval. Research sends queries to external services. Report pages use Google Fonts. Feedback to the author's Google Form requires manual submission.",
+      "local_text_replacements": [
+        {
+          "local_path": "dotfiles/.agent/skills/imozuru/scripts/fetch.py",
+          "old": "[\"yt-dlp\", \"--no-update\", \"--no-playlist\"",
+          "new": "[\"yt-dlp\", \"--ignore-config\", \"--no-update\", \"--no-playlist\"",
+          "expected_count": 2
+        }
+      ],
+      "local_tree_sha256": "c82727d436d01f4e2f32f50d5213804594b561dd1c6593a2f42905acf9005e08",
+      "security_review": {
+        "status": "reviewed",
+        "review_agent": "codex",
+        "last_reviewed_commit": "d33a9d8b261293b6051ec74f135f6b726d58b1be",
+        "last_reviewed_at": "2026-12-06T05:32:28+00:00",
+        "review_report": ".agent/work/sessions/2026-12-06-143046-imozuru-codex/subagents/upstream-review.md"
+      }
     }
   ]
 }
