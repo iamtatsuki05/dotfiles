@@ -115,8 +115,23 @@ switch -CaseSensitive ($Runtime) {
         $sheet = Join-Path $sheetRoot 'pstack-models.md'
         $context = 'session-start-context.md'
     }
+    'vibe' {
+        # Vibe reads VIBE_HOME as Path(value).expanduser().resolve(): a
+        # leading ~ before either separator is the user profile, and a value
+        # rooted at a drive, a share, or the current drive's root names that
+        # folder. The hook runs in the plugin root, so any other relative
+        # value would name another folder than Vibe's; ignore it, as
+        # session-start.sh does. The sheet path is joined as text, since
+        # Join-Path fails on a drive that is not mapped.
+        $vibeHome = $env:VIBE_HOME
+        $sheetRoot = if ($vibeHome -cmatch '^~(?:$|[\\/])') { $env:USERPROFILE + $vibeHome.Substring(1) }
+            elseif ($vibeHome -match '^(?:[A-Za-z]:)?[\\/]') { $vibeHome }
+            else { Join-Path $env:USERPROFILE '.vibe' }
+        $sheet = [System.IO.Path]::Combine($sheetRoot, 'pstack-models.md')
+        $context = 'session-start-context.md'
+    }
     default {
-        [Console]::Error.WriteLine("session-start.ps1: unknown runtime '$Runtime' (expected codex, copilot, or muse)")
+        [Console]::Error.WriteLine("session-start.ps1: unknown runtime '$Runtime' (expected codex, copilot, muse, or vibe)")
         exit 2
     }
 }
@@ -134,36 +149,55 @@ if (Test-Path -LiteralPath $sheet -PathType Leaf) {
         $sheetLines = ($encoding.GetString($bytes) -replace '^\uFEFF', '') -split "`n" | ForEach-Object { $_ -replace "`r$", '' }
     } catch { }
 }
-if ('off'.Equals($env:PSTACK_SESSION_HOOK, [System.StringComparison]::Ordinal) -or (HasOrdinal $sheetLines 'session hook: off')) {
+# Off drops the mandate. The Copilot and Muse hooks go on to inject the
+# sheet's checked role lines without it, as session-start.sh does.
+$off = 'off'.Equals($env:PSTACK_SESSION_HOOK, [System.StringComparison]::Ordinal) -or (HasOrdinal $sheetLines 'session hook: off')
+if ($off -and $Runtime -cne 'muse' -and $Runtime -cne 'copilot') {
     exit 0
 }
 
-$output = ReadHookFile $context
+$output = if ($off) { '' } else { ReadHookFile $context }
 # Muse reads stdout as plain context, so the sheet's checked role lines follow
 # the mandate, as muse-context.awk prints them.
 if ($Runtime -ceq 'muse') {
     $output = AsLines $output
     $roleLines = if ($null -eq $sheetLines) { @() } else { @((ModelSheet $sheetLines).RoleLines) }
     if ($roleLines.Count -gt 0) {
-        $output += "`n" + (AsLines (ReadHookFile 'session-start-muse-sheet.md')) + (($roleLines -join "`n") + "`n")
+        if (-not $off) { $output += "`n" }
+        $output += (AsLines (ReadHookFile 'session-start-muse-sheet.md')) + (($roleLines -join "`n") + "`n")
     }
 }
 # Copilot reads one JSON object, as copilot-context.awk prints it: the mandate
 # with the Copilot notes and the sheet's role lines or setup's note before its
-# closing tag.
+# closing tag. With the hook off, it is a valid sheet's note and role lines
+# without the mandate, or nothing.
 if ($Runtime -ceq 'copilot') {
-    $notes = AsText (ReadHookFile 'session-start-copilot.md')
     $state = if ($null -eq $sheetLines) { $null } else { ModelSheet $sheetLines }
-    if ($null -ne $state -and $state.Problems.Length -eq 0) {
-        $notes += "`n`n" + (AsText (ReadHookFile 'session-start-copilot-sheet.md')) + "`n`n" + ($state.RoleLines -join "`n")
+    $valid = $null -ne $state -and $state.Problems.Length -eq 0
+    if ($valid) { $saved = (AsText (ReadHookFile 'session-start-copilot-sheet.md')) + "`n`n" + ($state.RoleLines -join "`n") }
+    if ($off) {
+        if (-not $valid) { exit 0 }
+        $output = $saved
     } else {
-        if ($null -ne $state) { $notes += "`n`nsheet invalid: $($state.Problems)" }
-        $notes += "`n`n" + (AsText (ReadHookFile 'session-start-copilot-setup.md'))
+        $notes = AsText (ReadHookFile 'session-start-copilot.md')
+        if ($valid) {
+            $notes += "`n`n" + $saved
+        } else {
+            if ($null -ne $state) { $notes += "`n`nsheet invalid: $($state.Problems)" }
+            $notes += "`n`n" + (AsText (ReadHookFile 'session-start-copilot-setup.md'))
+        }
+        $output = AsText $output
+        $close = $output.IndexOf('</EXTREMELY_IMPORTANT>', [System.StringComparison]::Ordinal)
+        if ($close -ge 0) { $output = $output.Substring(0, $close) + "`n" + $notes + "`n" + $output.Substring($close) } else { $output += "`n" + $notes }
     }
-    $output = AsText $output
-    $close = $output.IndexOf('</EXTREMELY_IMPORTANT>', [System.StringComparison]::Ordinal)
-    if ($close -ge 0) { $output = $output.Substring(0, $close) + "`n" + $notes + "`n" + $output.Substring($close) } else { $output += "`n" + $notes }
     $output = (ConvertTo-Json -InputObject @{ additionalContext = $output + "`n" } -Compress) + "`n"
+}
+# Vibe reads one JSON object and adds hook_specific_output.additional_context
+# to the session's next user message: the mandate without its final newline,
+# as vibe-context.awk joins its lines.
+if ($Runtime -ceq 'vibe') {
+    $text = AsText $output
+    $output = (ConvertTo-Json -InputObject @{ hook_specific_output = @{ additional_context = $text } } -Compress) + "`n"
 }
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 [Console]::Write($output)

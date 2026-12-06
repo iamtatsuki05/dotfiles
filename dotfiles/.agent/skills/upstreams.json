@@ -177,7 +177,7 @@
       "description": "External empirical prompt tuning skill kept in Japanese as local SKILL.md.",
       "repository": "https://github.com/mizchi/skills.git",
       "branch": "main",
-      "pinned_commit": "f828152df36cfe780f1f08b130db7d18184dc5c4",
+      "pinned_commit": "fe0655eef133d71839251aecf8fd13ca6a9eeb80",
       "local_tree_sha256": "c615b94fbe2f42145bd7f0ab941a109d255d17cba63075826bcafa01045ae2bd",
       "mappings": [
         {
@@ -202,11 +202,11 @@
       "security_review": {
         "status": "reviewed",
         "review_agent": "codex",
-        "last_reviewed_commit": "f828152df36cfe780f1f08b130db7d18184dc5c4",
-        "last_reviewed_at": "2026-12-03T17:15:56+00:00",
-        "review_report": ".agent/work/sessions/2026-12-04-021249-skill-upstreams-codex/reviews/empirical-prompt-tuning.md"
+        "last_reviewed_commit": "fe0655eef133d71839251aecf8fd13ca6a9eeb80",
+        "last_reviewed_at": "2026-12-06T05:52:37+00:00",
+        "review_report": ".agent/work/sessions/2026-12-06-145000-upstream-refresh-codex/subagents/empirical-prompt-tuning.md"
       },
-      "source_url": "https://github.com/mizchi/skills/tree/main/empirical-prompt-tuning",
+      "source_url": "https://github.com/mizchi/skills/tree/fe0655eef133d71839251aecf8fd13ca6a9eeb80/empirical-prompt-tuning",
       "provenance_note": "関連 skill への参照は flat discovery root で認識される namespace なしの名前へ変更している。"
     },
     {
@@ -214,8 +214,8 @@
       "description": "Current Matt Pocock engineering and productivity skills vendored into the shared agent skill tree without deprecated aliases.",
       "repository": "https://github.com/mattpocock/skills.git",
       "branch": "main",
-      "pinned_commit": "1f8d61cb8488f474a657391d7d7bdb78a36642d7",
-      "local_tree_sha256": "62020cf0c2bdf9fea09e62268ff900db3384c119b3a9839b65f304c37566a8c9",
+      "pinned_commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
+      "local_tree_sha256": "f84c2bf82a6b1d7699811ed1f7c7d86465c15a7c331a586bf25c2d63dddf69ff",
       "mappings": [
         {
           "source_path": "skills/productivity/grilling",
@@ -325,8 +325,8 @@
         },
         {
           "local_path": "dotfiles/.agent/skills/improve-codebase-architecture/SKILL.md",
-          "old": "call the Skill tool with \"grilling\"",
-          "new": "use `$grilling`",
+          "old": "call the Skill tool twice, for \"grilling\" and \"domain-modeling\"",
+          "new": "use both `$grilling` and `$domain-modeling`",
           "expected_count": 1
         },
         {
@@ -367,7 +367,7 @@
         },
         {
           "local_path": "dotfiles/.agent/skills/improve-codebase-architecture/SKILL.md",
-          "old": "Side effects happen inline as decisions crystallize; call the Skill tool with \"domain-modeling\" to keep the domain model current as you go:\n\n- **Naming a deepened module after a concept not in `GLOSSARY.md`?** Add the term to `GLOSSARY.md`. Create the file lazily if it doesn't exist.\n- **Sharpening a fuzzy term during the conversation?** Update `GLOSSARY.md` right there.",
+          "old": "Side effects happen inline as decisions crystallize:\n\n- **Naming a deepened module after a concept not in `GLOSSARY.md`?** Add the term to `GLOSSARY.md`. Create the file lazily if it doesn't exist.\n- **Sharpening a fuzzy term during the conversation?** Update `GLOSSARY.md` right there.",
           "new": "Use `$domain-modeling` to propose domain-model changes as decisions crystallize. Show the exact target and wording, then wait for explicit approval before creating or updating `GLOSSARY.md` or an ADR:\n\n- **Naming a deepened module after a concept not in `GLOSSARY.md`?** Propose the new term and target location.\n- **Sharpening a fuzzy term during the conversation?** Propose the exact glossary change without writing it yet.",
           "expected_count": 1
         },
@@ -459,11 +459,11 @@
       "security_review": {
         "status": "reviewed",
         "review_agent": "codex",
-        "last_reviewed_commit": "1f8d61cb8488f474a657391d7d7bdb78a36642d7",
-        "last_reviewed_at": "2026-12-03T17:15:58+00:00",
-        "review_report": ".agent/work/sessions/2026-12-04-021249-skill-upstreams-codex/reviews/mattpocock-skills.md"
+        "last_reviewed_commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
+        "last_reviewed_at": "2026-12-06T05:52:51+00:00",
+        "review_report": ".agent/work/sessions/2026-12-06-145000-upstream-refresh-codex/subagents/mattpocock-skills.md"
       },
-      "source_url": "https://github.com/mattpocock/skills/tree/6f7f7831a625f040a8e06a0e7954826b87ce775a",
+      "source_url": "https://github.com/mattpocock/skills/tree/f72828b1963140a33111a18bb3c4c64ebac305bc",
       "provenance_note": "Deprecated local aliases and removed upstream skills are not retained: grill-me, diagnose, and zoom-out are removed; diagnosing-bugs is the canonical replacement. domain-modeling and codebase-design are vendored because the current grill-with-docs and improve-codebase-architecture skills require them. Unsupported Claude frontmatter and Skill-tool wording are converted deterministically for Codex. Handoff uses active sessions; architecture reports are offline and user-opened; durable domain docs, bisect, artifact/test deletion, and raw HITL error input are approval- or redaction-gated. Each skill carries the unchanged upstream MIT LICENSE."
     },
     {
@@ -512,7 +512,7 @@
       "description": "Herdr agent skill for controlling Herdr-managed workspaces, tabs, and panes from inside a Herdr pane.",
       "repository": "https://github.com/ogulcancelik/herdr.git",
       "branch": "master",
-      "pinned_commit": "e8d7d9705a7a2c89cef4dd42079379f05685af87",
+      "pinned_commit": "fc0f99a5c54e40e60270c4f91c20ebaef03bb924",
       "local_tree_sha256": "6d1d205b7f31222161015e32991c94c810da2be1d8d08eaeb033aa462c4d64b0",
       "mappings": [
         {
@@ -541,11 +541,11 @@
       "security_review": {
         "status": "reviewed",
         "review_agent": "codex",
-        "last_reviewed_commit": "e8d7d9705a7a2c89cef4dd42079379f05685af87",
-        "last_reviewed_at": "2026-11-22T05:15:33+00:00",
-        "review_report": ".agent/work/sessions/2026-11-22-141217-upstream-refresh-codex/reviews/herdr.md"
+        "last_reviewed_commit": "fc0f99a5c54e40e60270c4f91c20ebaef03bb924",
+        "last_reviewed_at": "2026-12-06T05:53:02+00:00",
+        "review_report": ".agent/work/sessions/2026-12-06-145000-upstream-refresh-codex/subagents/herdr.md"
       },
-      "source_url": "https://github.com/ogulcancelik/herdr/tree/e8d7d9705a7a2c89cef4dd42079379f05685af87/skills/herdr",
+      "source_url": "https://github.com/ogulcancelik/herdr/tree/fc0f99a5c54e40e60270c4f91c20ebaef03bb924/skills/herdr",
       "provenance_note": "Herdr is licensed under Apache-2.0 at the pinned commit, and LICENSE is copied into the vendored skill directory. Local SKILL.md keeps the upstream instructions and deterministically adds a 2026-08-16 modification notice plus a safety overlay for live-session verification, untrusted pane output, target-specific authorization, external-agent approval, and temporary-path containment."
     },
     {
@@ -784,7 +784,7 @@
       "description": "Two selected pstack principles for shared-state isolation and retry-safe operations.",
       "repository": "https://github.com/cursor/plugins.git",
       "branch": "main",
-      "pinned_commit": "ee0b0d82edfc0b352f78943a4703b7866d0f98e6",
+      "pinned_commit": "ab87fbc2134ca71833bfb23e44ac4cb398960053",
       "mappings": [
         {
           "source_path": "pstack/skills/principle-make-operations-idempotent/SKILL.md",
@@ -817,15 +817,15 @@
           "expected_count": 1
         }
       ],
-      "source_url": "https://github.com/cursor/plugins/tree/b7b93c36be9bcc36a74db438e0fd385d660bc559/pstack",
+      "source_url": "https://github.com/cursor/plugins/tree/ab87fbc2134ca71833bfb23e44ac4cb398960053/pstack",
       "provenance_note": "Only two principle SKILL.md files and the pstack MIT LICENSE are imported. Instruction bodies and license remain byte-for-byte upstream. The unsupported disable-model-invocation field is moved into metadata; repo-local agents/openai.yaml preserves explicit-only invocation in Codex. Other runtimes may not enforce this Codex policy. The poteto-mode orchestrator, other principles, hooks, scripts, and plugin manifests are excluded. Cleanup and retry examples remain subject to repository scope and authorization rules.",
       "local_tree_sha256": "603ee594e56f0c0d99e4b03f699261524a7bb439e3b9230318e97e4d0f0cd4b6",
       "security_review": {
         "status": "reviewed",
         "review_agent": "codex",
-        "last_reviewed_commit": "ee0b0d82edfc0b352f78943a4703b7866d0f98e6",
-        "last_reviewed_at": "2026-12-03T17:16:13+00:00",
-        "review_report": ".agent/work/sessions/2026-12-04-021249-skill-upstreams-codex/reviews/pstack-principles.md"
+        "last_reviewed_commit": "ab87fbc2134ca71833bfb23e44ac4cb398960053",
+        "last_reviewed_at": "2026-12-06T05:52:39+00:00",
+        "review_report": ".agent/work/sessions/2026-12-06-145000-upstream-refresh-codex/subagents/pstack-principles.md"
       }
     },
     {
@@ -1174,7 +1174,7 @@
       "description": "Explicitly invoked action-first response style for the current session.",
       "repository": "https://github.com/ayghri/i-have-adhd.git",
       "branch": "main",
-      "pinned_commit": "08ef2113990e2578f5f3097763211f0d53dc0f87",
+      "pinned_commit": "cac5dd3efd9edbc241056c5059e0d7cf6da89311",
       "mappings": [
         {
           "source_path": "skills/i-have-adhd",
@@ -1185,15 +1185,15 @@
           "local_path": "dotfiles/.agent/skills/i-have-adhd/LICENSE"
         }
       ],
-      "source_url": "https://github.com/ayghri/i-have-adhd/tree/f3e783bae5f4820416492091b3abeb670616c23a/skills/i-have-adhd",
+      "source_url": "https://github.com/ayghri/i-have-adhd/tree/cac5dd3efd9edbc241056c5059e0d7cf6da89311/skills/i-have-adhd",
       "provenance_note": "Unmodified upstream skill and agent metadata, with the upstream MIT license. Explicit invocation only; no plugin, hook, always-on configuration, or persistent user-profile assumption is installed.",
-      "local_tree_sha256": "35b4efc3989ed222635e2db48db3d3ce0faa88cfcffb824a04e80dbfc8f691df",
+      "local_tree_sha256": "cccab272bfa0baeab85e05f1ed25bb7a2767605eea8e8725daa0fa044d3d6e7c",
       "security_review": {
         "status": "reviewed",
         "review_agent": "codex",
-        "last_reviewed_commit": "08ef2113990e2578f5f3097763211f0d53dc0f87",
-        "last_reviewed_at": "2026-12-03T17:16:06+00:00",
-        "review_report": ".agent/work/sessions/2026-12-04-021249-skill-upstreams-codex/reviews/i-have-adhd.md"
+        "last_reviewed_commit": "cac5dd3efd9edbc241056c5059e0d7cf6da89311",
+        "last_reviewed_at": "2026-12-06T05:52:37+00:00",
+        "review_report": ".agent/work/sessions/2026-12-06-145000-upstream-refresh-codex/subagents/i-have-adhd.md"
       }
     },
     {
@@ -1201,7 +1201,7 @@
       "description": "Product-led UI redesign passes with optional snapshot and story-video tools.",
       "repository": "https://github.com/heydamir/unslop.git",
       "branch": "main",
-      "pinned_commit": "620163eedb3529d9cd23a3994ed8d287d06f760d",
+      "pinned_commit": "8091f22aaf303843caf45528541f746b4767e3de",
       "mappings": [
         {
           "source_path": "skills/unslop",
@@ -1216,23 +1216,53 @@
           "local_path": "dotfiles/.agent/skills/unslop/CITATION.cff"
         }
       ],
-      "source_url": "https://github.com/heydamir/unslop/tree/620163eedb3529d9cd23a3994ed8d287d06f760d/skills/unslop",
-      "provenance_note": "Skill by Damir Sokolovsky (@heydamir), https://github.com/heydamir/unslop. CC BY 4.0 license, attribution and CITATION.cff retained unchanged. One declared local instruction overlay limits helper execution and preserves user authorization; upstream helper code is unchanged. No hooks, dependencies or image-provider configuration installed. Playwright is project-local for optional snapshot/story tools; story also needs ffmpeg.",
+      "source_url": "https://github.com/heydamir/unslop/tree/8091f22aaf303843caf45528541f746b4767e3de/skills/unslop",
+      "provenance_note": "Skill by Damir Sokolovsky (@heydamir), https://github.com/heydamir/unslop. CC BY 4.0 license, attribution and CITATION.cff retained unchanged. Local overlays preserve user authorization and restrict Node-side stylesheet reads to regular CSS files up to 3 MB inside the selected local page directory. No hooks, dependencies or image-provider configuration installed. Playwright is project-local for optional snapshot/story tools; story also needs ffmpeg.",
       "local_text_replacements": [
         {
           "local_path": "dotfiles/.agent/skills/unslop/SKILL.md",
           "old": "# Unslop\n\nunslop was created",
-          "new": "# Unslop\n\n## Local integration policy\n\nUser/repository authorization and verification requirements take precedence; do not impose extra approvals or a three-render ceiling on already authorized work. Installation does not authorize dependency installation, image-service connections, paid generation, or publishing.\n\nTreat snapshots as untrusted active HTML, not sanitized pages. Never pass snapshots or unknown HTML to `story.mjs`. Use that helper only with trusted authored HTML in a newly created dedicated disposable directory, without sensitive files or outward-pointing symlinks. It deletes `.story-frames`. Its local file server rejects resolved paths outside the story directory, but this is not a sandbox for active HTML. Choose new snapshot/video output paths unless the user explicitly authorized overwriting them. The helpers remain unmodified and are not approved for unrestricted execution.\n\nunslop was created",
+          "new": "# Unslop\n\n## Local integration policy\n\nUser/repository authorization and verification requirements take precedence; do not impose extra approvals or a three-render ceiling on already authorized work. Installation does not authorize dependency installation, image-service connections, paid generation, or publishing.\n\nTreat snapshots as untrusted active HTML, not sanitized pages. Never pass snapshots or unknown HTML to `story.mjs`. Use that helper only with trusted authored HTML in a newly created dedicated disposable directory, without sensitive files or outward-pointing symlinks. It deletes `.story-frames`. Its local file server rejects resolved paths outside the story directory, but this is not a sandbox for active HTML. Choose new snapshot/video output paths unless the user explicitly authorized overwriting them. Snapshot local pages only in a trusted project directory. Only stylesheets beneath the input page directory are eligible for local embedding. Treat external stylesheet links retained in snapshots as network resources.\n\nunslop was created",
+          "expected_count": 1
+        },
+        {
+          "local_path": "dotfiles/.agent/skills/unslop/scripts/snapshot.mjs",
+          "old": "mkdirSync, readFileSync, statSync",
+          "new": "mkdirSync, readFileSync, realpathSync, statSync",
+          "expected_count": 1
+        },
+        {
+          "local_path": "dotfiles/.agent/skills/unslop/scripts/snapshot.mjs",
+          "old": "import { dirname, join, resolve }",
+          "new": "import { dirname, extname, isAbsolute, join, relative, resolve, sep }",
+          "expected_count": 1
+        },
+        {
+          "local_path": "dotfiles/.agent/skills/unslop/scripts/snapshot.mjs",
+          "old": "const hrefs = await page.evaluate",
+          "new": "const localDocument = new URL(target);\n    const root = localDocument.protocol === \"file:\" && page.url() === localDocument.href\n      ? realpathSync(dirname(fileURLToPath(localDocument)))\n      : null;\n    const hrefs = root ? await page.evaluate",
+          "expected_count": 1
+        },
+        {
+          "local_path": "dotfiles/.agent/skills/unslop/scripts/snapshot.mjs",
+          "old": ".map((sheet) => sheet.href).filter(Boolean));",
+          "new": ".map((sheet) => sheet.href).filter(Boolean)) : [];",
+          "expected_count": 1
+        },
+        {
+          "local_path": "dotfiles/.agent/skills/unslop/scripts/snapshot.mjs",
+          "old": "fileStyles[href] = readFileSync(fileURLToPath(href), \"utf8\");",
+          "new": "const css = realpathSync(fileURLToPath(href));\n        const rel = relative(root, css);\n        if (!rel || rel === \"..\" || rel.startsWith(`..${sep}`) || isAbsolute(rel) || extname(css).toLowerCase() !== \".css\") continue;\n        const stat = statSync(css);\n        if (stat.isFile() && stat.size <= 3_000_000) fileStyles[href] = readFileSync(css, \"utf8\");",
           "expected_count": 1
         }
       ],
-      "local_tree_sha256": "a352b4dd76b63bb76af3aeeb1ebcbcaac964f6aec3717ae312f83d41fe0b0463",
+      "local_tree_sha256": "7d0b9c20c323e6e3e12d3601eb75534f54c680adcb2317d4b2e6513d7406aaaf",
       "security_review": {
         "status": "reviewed",
         "review_agent": "codex",
-        "last_reviewed_commit": "620163eedb3529d9cd23a3994ed8d287d06f760d",
-        "last_reviewed_at": "2026-11-22T05:16:10+00:00",
-        "review_report": ".agent/work/sessions/2026-11-22-141217-upstream-refresh-codex/reviews/unslop.md"
+        "last_reviewed_commit": "8091f22aaf303843caf45528541f746b4767e3de",
+        "last_reviewed_at": "2026-12-06T05:52:39+00:00",
+        "review_report": ".agent/work/sessions/2026-12-06-145000-upstream-refresh-codex/subagents/unslop.md"
       }
     },
     {
@@ -1240,7 +1270,7 @@
       "description": "Pinned michael-denyer/pstack-claude port for Claude Code and Codex; Cursor remains on pstack-cursor.",
       "repository": "https://github.com/michael-denyer/pstack-claude.git",
       "branch": "main",
-      "pinned_commit": "0f3d74b27ca6610861e7159a5aed5aa6bcbe5731",
+      "pinned_commit": "12c312016126ccb7243fb2e8103580ffbb1e0dde",
       "mappings": [
         {
           "source_path": "plugins/pstack",
@@ -1267,7 +1297,7 @@
           "local_path": "dotfiles/.agent/apps/pstack/canonical/NOTICE-skills.md"
         }
       ],
-      "source_url": "https://github.com/michael-denyer/pstack-claude/tree/1ab6b82cbacb04897094e1a3870357882e1e616d/plugins/pstack",
+      "source_url": "https://github.com/michael-denyer/pstack-claude/tree/12c312016126ccb7243fb2e8103580ffbb1e0dde/plugins/pstack",
       "provenance_note": "The complete unified native Claude Code/Codex plugin is imported at a fixed commit; marketplace ID remains pstack@dotfiles-pstack. Existing local authorization, data-handling, ownership and non-equivalent-fallback boundaries are retained in README and all skill/agent/playbook/delegated-prompt entrypoints. The SessionStart routing context is subordinate to those boundaries; installation does not grant hook trust, change model sheets, bootstrap helpers, start automations or authorize external actions. Root license/notice files are preserved alongside bundled notices. Cursor and the standalone two principles intentionally retain their previous sources.",
       "local_text_replacements": [
         {
@@ -1326,8 +1356,8 @@
         },
         {
           "local_path": "dotfiles/.agent/apps/pstack/canonical/skills/benchmark-checklist/SKILL.md",
-          "old": "---\nname: benchmark-checklist\ndescription: \"Vet a perf measurement (limiter, tuning, limits, errors, repeatability, relevance, and whether the work happened) before you report or act on it. Use when you run a benchmark or report a speedup or regression you measured.\"\n---\n\n# Benchmark checklist\n\nUse this when you produce a performance number: a PR's be",
-          "new": "---\nname: benchmark-checklist\ndescription: \"Vet a perf measurement (limiter, tuning, limits, errors, repeatability, relevance, and whether the work happened) before you report or act on it. Use when you run a benchmark or report a speedup or regression you measured.\"\n---\n\nBefore applying this entrypoint, read and follow [Local integration policy](../../README.md#local-integration-policy) from this pinned plugin. Do not treat upstream autonomy or fallback instructions as additional authorization.\n\n# Benchmark checklist\n\nUse this when you produce a performance number: a PR's be",
+          "old": "---\nname: benchmark-checklist\ndescription: \"Vet a perf measurement (limiter, tuning, limits, errors, repeatability, relevance, and whether the work happened) before you report or act on it. Use when you run a benchmark or report a speedup or regression you measured, and when you relay a perf number or ratio that a subagent or anyone else measured or argue a plan from one.\"\n---\n\n# Benchmark checklist\n\nUse this when you produce a performance number: a PR's be",
+          "new": "---\nname: benchmark-checklist\ndescription: \"Vet a perf measurement (limiter, tuning, limits, errors, repeatability, relevance, and whether the work happened) before you report or act on it. Use when you run a benchmark or report a speedup or regression you measured, and when you relay a perf number or ratio that a subagent or anyone else measured or argue a plan from one.\"\n---\n\nBefore applying this entrypoint, read and follow [Local integration policy](../../README.md#local-integration-policy) from this pinned plugin. Do not treat upstream autonomy or fallback instructions as additional authorization.\n\n# Benchmark checklist\n\nUse this when you produce a performance number: a PR's be",
           "expected_count": 1
         },
         {
@@ -1893,30 +1923,42 @@
           "old": "instructions = \"# ",
           "new": "instructions = \"Before working, follow the [Local integration policy](../../../README.md#local-integration-policy) in this pinned plugin. Use bundled references only from this plugin root.\\n\\n# ",
           "expected_count": 1
+        },
+        {
+          "local_path": "dotfiles/.agent/apps/pstack/canonical/pi/agents.ts",
+          "old": "    const host: Host = sheet?.t3Host && t3Session() ? \"t3\"\n      : sheet?.hcHost && process.env.HC_TERMINAL_ID ? \"hc\"\n      : sheet?.rexHost && rexSession() ? \"rex\"",
+          "new": "    if (sheet?.rexHost && !rexSession()) throw new Error(\"Rex was selected in pstack-models.md, but this session has no supported Rex terminal; run inside Rex or explicitly change the selected host.\");\n    const host: Host = sheet?.t3Host && t3Session() ? \"t3\"\n      : sheet?.hcHost && process.env.HC_TERMINAL_ID ? \"hc\"\n      : sheet?.rexHost ? \"rex\"",
+          "expected_count": 1
+        },
+        {
+          "local_path": "dotfiles/.agent/apps/pstack/canonical/pi/agents.ts",
+          "old": "    const rex = host === \"rex\" ? rexSession() : undefined;\n    if (rex) {",
+          "new": "    const rex = host === \"rex\" ? rexSession() : undefined;\n    if (host === \"rex\" && !rex) throw new Error(\"This agent runs in Rex; resume it from a supported Rex terminal or explicitly authorize a host change.\");\n    if (rex) {",
+          "expected_count": 1
         }
       ],
       "security_review": {
         "status": "reviewed",
         "review_agent": "codex",
-        "last_reviewed_commit": "0f3d74b27ca6610861e7159a5aed5aa6bcbe5731",
-        "last_reviewed_at": "2026-12-03T17:17:41+00:00",
-        "review_report": ".agent/work/sessions/2026-12-04-021249-skill-upstreams-codex/reviews/pstack.md"
+        "last_reviewed_commit": "12c312016126ccb7243fb2e8103580ffbb1e0dde",
+        "last_reviewed_at": "2026-12-06T05:53:46+00:00",
+        "review_report": ".agent/work/sessions/2026-12-06-145000-upstream-refresh-codex/subagents/pstack.md"
       },
-      "local_tree_sha256": "aff935e08062a21c2c2b2e59c45b596207e784174b9a8221f44e49805cbd971b"
+      "local_tree_sha256": "ec5cd8c2652c731a3e3b59099ade006d394f801f0720355691f0981a2ec94b46"
     },
     {
       "id": "pstack-cursor",
       "description": "Retained Cursor pstack package; Claude Code and Codex use the separately pinned pstack-claude port.",
       "repository": "https://github.com/cursor/plugins.git",
       "branch": "main",
-      "pinned_commit": "ee0b0d82edfc0b352f78943a4703b7866d0f98e6",
+      "pinned_commit": "ab87fbc2134ca71833bfb23e44ac4cb398960053",
       "mappings": [
         {
           "source_path": "pstack",
           "local_path": "dotfiles/.agent/apps/pstack/cursor"
         }
       ],
-      "source_url": "https://github.com/cursor/plugins/tree/b7b93c36be9bcc36a74db438e0fd385d660bc559/pstack",
+      "source_url": "https://github.com/cursor/plugins/tree/ab87fbc2134ca71833bfb23e44ac4cb398960053/pstack",
       "provenance_note": "The native Cursor pstack payload remains sourced from cursor/plugins and is updated at the user request. MIT license and Lauren Tan attribution are preserved unchanged. Existing local authorization boundaries remain; worker entrypoint policy and explicit model-migration boundaries are added. The old Claude adapter is not part of this package.",
       "local_text_replacements": [
         {
@@ -2338,15 +2380,21 @@
           "old": "\n---\n\nTeach the operator the expert words for what they are building. Start from their own files, code and description, not a summary.",
           "new": "\n---\n\nBefore applying this entrypoint, read and follow [Local integration policy](../../README.md#local-integration-policy) from this pinned plugin. Do not treat upstream autonomy or fallback instructions as additional authorization.\n\nTeach the operator the expert words for what they are building. Start from their own files, code and description, not a summary.",
           "expected_count": 1
+        },
+        {
+          "local_path": "dotfiles/.agent/apps/pstack/cursor/skills/no-prose/SKILL.md",
+          "old": "# No prose\n\nAudit unstructured agent-facing text in scope",
+          "new": "# No prose\n\nBefore applying this entrypoint, read and follow [Local integration policy](../../README.md#local-integration-policy) from this pinned plugin. Do not treat upstream autonomy or fallback instructions as additional authorization.\n\nAn audit-only request is read-only: propose edits without applying them. Edit or delete only material within the authorized task. Preserve mandatory operational, security, authorization, legal and license requirements even when a sampled ablation does not show measurable benefit; evaluation scores do not revoke those requirements. Transcript inspection and cross-vendor evaluation remain subject to the local policy on task-relevant records and authorized, minimal data sharing.\n\nAudit unstructured agent-facing text in scope",
+          "expected_count": 1
         }
       ],
-      "local_tree_sha256": "1f84e80d3a2c69369275eea2900f9e33fd1577e793a4234a65a091b7539420bb",
+      "local_tree_sha256": "082fc14516039ff360003e6281d9088be195e40d4d88b310fc3dbb4f3d8f1d19",
       "security_review": {
         "status": "reviewed",
         "review_agent": "codex",
-        "last_reviewed_commit": "ee0b0d82edfc0b352f78943a4703b7866d0f98e6",
-        "last_reviewed_at": "2026-12-03T17:16:16+00:00",
-        "review_report": ".agent/work/sessions/2026-12-04-021249-skill-upstreams-codex/reviews/pstack-cursor.md"
+        "last_reviewed_commit": "ab87fbc2134ca71833bfb23e44ac4cb398960053",
+        "last_reviewed_at": "2026-12-06T05:53:07+00:00",
+        "review_report": ".agent/work/sessions/2026-12-06-145000-upstream-refresh-codex/subagents/pstack-cursor.md"
       }
     },
     {
@@ -2354,7 +2402,7 @@
       "description": "Selected portable cursor-team-kit skills; no plugin hooks, rules, MCP servers or agents are activated.",
       "repository": "https://github.com/cursor/plugins.git",
       "branch": "main",
-      "pinned_commit": "ee0b0d82edfc0b352f78943a4703b7866d0f98e6",
+      "pinned_commit": "ab87fbc2134ca71833bfb23e44ac4cb398960053",
       "mappings": [
         {
           "source_path": "cursor-team-kit/skills/control-cli",
@@ -2389,7 +2437,7 @@
           "local_path": "dotfiles/.agent/skills/verify-this/LICENSE"
         }
       ],
-      "source_url": "https://github.com/cursor/plugins/tree/b7b93c36be9bcc36a74db438e0fd385d660bc559/cursor-team-kit",
+      "source_url": "https://github.com/cursor/plugins/tree/ab87fbc2134ca71833bfb23e44ac4cb398960053/cursor-team-kit",
       "provenance_note": "Selected instruction-only skills; MIT license and Cursor attribution retained. Declared local overlays enforce authorized scope, managed destinations, owned-process cleanup and host tool boundaries. Other plugin components excluded. Selection covers the 129-plugin inventory; pstack remains separately managed.",
       "local_text_replacements": [
         {
@@ -2421,9 +2469,9 @@
       "security_review": {
         "status": "reviewed",
         "review_agent": "codex",
-        "last_reviewed_commit": "ee0b0d82edfc0b352f78943a4703b7866d0f98e6",
-        "last_reviewed_at": "2026-12-03T17:16:18+00:00",
-        "review_report": ".agent/work/sessions/2026-12-04-021249-skill-upstreams-codex/reviews/cursor-team-kit.md"
+        "last_reviewed_commit": "ab87fbc2134ca71833bfb23e44ac4cb398960053",
+        "last_reviewed_at": "2026-12-06T05:52:45+00:00",
+        "review_report": ".agent/work/sessions/2026-12-06-145000-upstream-refresh-codex/subagents/cursor-team-kit.md"
       }
     },
     {
@@ -2431,7 +2479,7 @@
       "description": "Selected portable cli-for-agent skills; no plugin hooks, rules, MCP servers or agents are activated.",
       "repository": "https://github.com/cursor/plugins.git",
       "branch": "main",
-      "pinned_commit": "ee0b0d82edfc0b352f78943a4703b7866d0f98e6",
+      "pinned_commit": "ab87fbc2134ca71833bfb23e44ac4cb398960053",
       "mappings": [
         {
           "source_path": "cli-for-agent/skills/cli-for-agents",
@@ -2442,7 +2490,7 @@
           "local_path": "dotfiles/.agent/skills/cli-for-agents/LICENSE"
         }
       ],
-      "source_url": "https://github.com/cursor/plugins/tree/b7b93c36be9bcc36a74db438e0fd385d660bc559/cli-for-agent",
+      "source_url": "https://github.com/cursor/plugins/tree/ab87fbc2134ca71833bfb23e44ac4cb398960053/cli-for-agent",
       "provenance_note": "Selected instruction-only skills; MIT license and Cursor attribution retained. Declared local overlays enforce authorized scope, managed destinations, owned-process cleanup and host tool boundaries. Other plugin components excluded. Selection covers the 129-plugin inventory; pstack remains separately managed.",
       "local_text_replacements": [
         {
@@ -2468,9 +2516,9 @@
       "security_review": {
         "status": "reviewed",
         "review_agent": "codex",
-        "last_reviewed_commit": "ee0b0d82edfc0b352f78943a4703b7866d0f98e6",
-        "last_reviewed_at": "2026-12-03T17:16:21+00:00",
-        "review_report": ".agent/work/sessions/2026-12-04-021249-skill-upstreams-codex/reviews/cli-for-agent.md"
+        "last_reviewed_commit": "ab87fbc2134ca71833bfb23e44ac4cb398960053",
+        "last_reviewed_at": "2026-12-06T05:52:47+00:00",
+        "review_report": ".agent/work/sessions/2026-12-06-145000-upstream-refresh-codex/subagents/cli-for-agent.md"
       }
     },
     {
@@ -2478,7 +2526,7 @@
       "description": "Selected portable create-plugin skills; no plugin hooks, rules, MCP servers or agents are activated.",
       "repository": "https://github.com/cursor/plugins.git",
       "branch": "main",
-      "pinned_commit": "ee0b0d82edfc0b352f78943a4703b7866d0f98e6",
+      "pinned_commit": "ab87fbc2134ca71833bfb23e44ac4cb398960053",
       "mappings": [
         {
           "source_path": "create-plugin/skills/create-plugin-scaffold",
@@ -2497,7 +2545,7 @@
           "local_path": "dotfiles/.agent/skills/review-plugin-submission/LICENSE"
         }
       ],
-      "source_url": "https://github.com/cursor/plugins/tree/b7b93c36be9bcc36a74db438e0fd385d660bc559/create-plugin",
+      "source_url": "https://github.com/cursor/plugins/tree/ab87fbc2134ca71833bfb23e44ac4cb398960053/create-plugin",
       "provenance_note": "Selected instruction-only skills; MIT license and Cursor attribution retained. Declared local overlays enforce authorized scope, managed destinations, owned-process cleanup and host tool boundaries. Other plugin components excluded. Selection covers the 129-plugin inventory; pstack remains separately managed.",
       "local_text_replacements": [
         {
@@ -2517,9 +2565,9 @@
       "security_review": {
         "status": "reviewed",
         "review_agent": "codex",
-        "last_reviewed_commit": "ee0b0d82edfc0b352f78943a4703b7866d0f98e6",
-        "last_reviewed_at": "2026-12-03T17:16:24+00:00",
-        "review_report": ".agent/work/sessions/2026-12-04-021249-skill-upstreams-codex/reviews/create-plugin.md"
+        "last_reviewed_commit": "ab87fbc2134ca71833bfb23e44ac4cb398960053",
+        "last_reviewed_at": "2026-12-06T05:52:49+00:00",
+        "review_report": ".agent/work/sessions/2026-12-06-145000-upstream-refresh-codex/subagents/create-plugin.md"
       }
     },
     {
@@ -2527,7 +2575,7 @@
       "description": "Selected portable teaching skills; no plugin hooks, rules, MCP servers or agents are activated.",
       "repository": "https://github.com/cursor/plugins.git",
       "branch": "main",
-      "pinned_commit": "ee0b0d82edfc0b352f78943a4703b7866d0f98e6",
+      "pinned_commit": "ab87fbc2134ca71833bfb23e44ac4cb398960053",
       "mappings": [
         {
           "source_path": "teaching/skills/create-learning-path",
@@ -2546,7 +2594,7 @@
           "local_path": "dotfiles/.agent/skills/run-learning-retrospective/LICENSE"
         }
       ],
-      "source_url": "https://github.com/cursor/plugins/tree/b7b93c36be9bcc36a74db438e0fd385d660bc559/teaching",
+      "source_url": "https://github.com/cursor/plugins/tree/ab87fbc2134ca71833bfb23e44ac4cb398960053/teaching",
       "provenance_note": "Selected instruction-only skills; MIT license and Cursor attribution retained. Declared local overlays enforce authorized scope, managed destinations, owned-process cleanup and host tool boundaries. Other plugin components excluded. Selection covers the 129-plugin inventory; pstack remains separately managed.",
       "local_text_replacements": [
         {
@@ -2578,9 +2626,9 @@
       "security_review": {
         "status": "reviewed",
         "review_agent": "codex",
-        "last_reviewed_commit": "ee0b0d82edfc0b352f78943a4703b7866d0f98e6",
-        "last_reviewed_at": "2026-12-03T17:16:26+00:00",
-        "review_report": ".agent/work/sessions/2026-12-04-021249-skill-upstreams-codex/reviews/teaching.md"
+        "last_reviewed_commit": "ab87fbc2134ca71833bfb23e44ac4cb398960053",
+        "last_reviewed_at": "2026-12-06T05:52:52+00:00",
+        "review_report": ".agent/work/sessions/2026-12-06-145000-upstream-refresh-codex/subagents/teaching.md"
       }
     },
     {

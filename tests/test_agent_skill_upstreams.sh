@@ -20,7 +20,7 @@ test_check_validates_registered_upstreams() {
   local output
   output="$(python3 "$SCRIPT" check)"
 
-  assert_contains_text "$output" "registered upstream skills: 26"
+  assert_contains_text "$output" "registered upstream skills: 27"
   assert_not_contains_text "$output" "modern-web-guidance"
   [[ ! -e "$REPO_ROOT/dotfiles/.agent/skills/modern-web-guidance" ]] || fail "removed skill still exists"
   assert_contains_text "$output" "html-plan"
@@ -47,6 +47,7 @@ test_check_validates_registered_upstreams() {
   assert_contains_text "$output" "cli-for-agent"
   assert_contains_text "$output" "create-plugin"
   assert_contains_text "$output" "teaching"
+  assert_contains_text "$output" "imozuru"
   assert_contains_text "$output" "notion-cli"
 }
 
@@ -121,12 +122,12 @@ test_reviewed_updates_preserve_local_security_and_compatibility_overlays() {
   pin="$(python3 -c 'import json,sys; data=json.load(open(sys.argv[1])); print(next(item["pinned_commit"] for item in data["skills"] if item["id"] == sys.argv[2]))' "$MANIFEST" superpowers)"
   [[ "$pin" == "22f0b463e7a5e579904dd6211a520321035526f7" ]] || fail "unexpected superpowers pin: $pin"
   pin="$(python3 -c 'import json,sys; data=json.load(open(sys.argv[1])); print(next(item["pinned_commit"] for item in data["skills"] if item["id"] == sys.argv[2]))' "$MANIFEST" empirical-prompt-tuning)"
-  [[ "$pin" == "f828152df36cfe780f1f08b130db7d18184dc5c4" ]] || fail "unexpected empirical-prompt-tuning pin: $pin"
+  [[ "$pin" == "fe0655eef133d71839251aecf8fd13ca6a9eeb80" ]] || fail "unexpected empirical-prompt-tuning pin: $pin"
   pin="$(python3 -c 'import json,sys; data=json.load(open(sys.argv[1])); print(next(item["pinned_commit"] for item in data["skills"] if item["id"] == sys.argv[2]))' "$MANIFEST" herdr)"
-  [[ "$pin" == "e8d7d9705a7a2c89cef4dd42079379f05685af87" ]] || fail "unexpected herdr pin: $pin"
+  [[ "$pin" == "fc0f99a5c54e40e60270c4f91c20ebaef03bb924" ]] || fail "unexpected herdr pin: $pin"
 
   pin="$(python3 -c 'import json,sys; data=json.load(open(sys.argv[1])); print(next(item["pinned_commit"] for item in data["skills"] if item["id"] == sys.argv[2]))' "$MANIFEST" mattpocock-skills)"
-  [[ "$pin" == "1f8d61cb8488f474a657391d7d7bdb78a36642d7" ]] || fail "unexpected mattpocock-skills pin: $pin"
+  [[ "$pin" == "f72828b1963140a33111a18bb3c4c64ebac305bc" ]] || fail "unexpected mattpocock-skills pin: $pin"
 
   assert_file "$skills_root/dispatching-parallel-agents/LICENSE"
   assert_file "$skills_root/test-driven-development/LICENSE"
@@ -458,6 +459,7 @@ test_security_prompt_all_generates_prompts_for_registered_skills() {
       --latest-commit create-plugin=2929292929292929292929292929292929292929 \
       --latest-commit html-plan=3131313131313131313131313131313131313131 \
       --latest-commit teaching=3030303030303030303030303030303030303030 \
+      --latest-commit imozuru=3535353535353535353535353535353535353535 \
       --latest-commit notion-cli=3434343434343434343434343434343434343434
   )"
 
@@ -516,6 +518,7 @@ test_apply_update_all_latest_dry_run_requires_review_dir_and_plans_each_skill() 
   print -r -- "reviewed cli-for-agent" > "$report_dir/cli-for-agent.md"
   print -r -- "reviewed create-plugin" > "$report_dir/create-plugin.md"
   print -r -- "reviewed teaching" > "$report_dir/teaching.md"
+  print -r -- "reviewed imozuru" > "$report_dir/imozuru.md"
   print -r -- "reviewed notion-cli" > "$report_dir/notion-cli.md"
   print -r -- "reviewed html-plan" > "$report_dir/html-plan.md"
 
@@ -551,6 +554,7 @@ test_apply_update_all_latest_dry_run_requires_review_dir_and_plans_each_skill() 
       --latest-commit create-plugin=2929292929292929292929292929292929292929 \
       --latest-commit html-plan=3131313131313131313131313131313131313131 \
       --latest-commit teaching=3030303030303030303030303030303030303030 \
+      --latest-commit imozuru=3535353535353535353535353535353535353535 \
       --latest-commit notion-cli=3434343434343434343434343434343434343434
   )"
 
@@ -782,6 +786,7 @@ EOF'
       --latest-commit create-plugin=2929292929292929292929292929292929292929 \
       --latest-commit html-plan=3131313131313131313131313131313131313131 \
       --latest-commit teaching=3030303030303030303030303030303030303030 \
+      --latest-commit imozuru=3535353535353535353535353535353535353535 \
       --latest-commit notion-cli=3434343434343434343434343434343434343434
   )"
 
@@ -860,6 +865,7 @@ PY
       --latest-commit create-plugin=2929292929292929292929292929292929292929 \
       --latest-commit html-plan=3131313131313131313131313131313131313131 \
       --latest-commit teaching=3030303030303030303030303030303030303030 \
+      --latest-commit imozuru=3535353535353535353535353535353535353535 \
       --latest-commit notion-cli=3434343434343434343434343434343434343434
   )"
   ended_at="$(python3 - <<'PY'
@@ -937,6 +943,7 @@ EOF'
       --latest-commit create-plugin=2929292929292929292929292929292929292929 \
       --latest-commit html-plan=3131313131313131313131313131313131313131 \
       --latest-commit teaching=3030303030303030303030303030303030303030 \
+      --latest-commit imozuru=3535353535353535353535353535353535353535 \
       --latest-commit notion-cli=3434343434343434343434343434343434343434 2>&1
   )"
   local exit_status=$?

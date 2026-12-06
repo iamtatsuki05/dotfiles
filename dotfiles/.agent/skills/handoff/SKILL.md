@@ -23,6 +23,8 @@ For a workspace with `.agent`, give the next agent this resume sequence:
 3. Inspect the current Git status and diff.
 4. Run the relevant focused test before continuing implementation.
 
+Start the document with the date and time you wrote it, and tell the next agent that every claim was true then but may have moved on: check any state (branches, PRs, issues) before acting on it.
+
 Include a "suggested skills" section in the document, naming which skills the next agent should invoke explicitly.
 
 Do not duplicate content already captured in other artifacts (specs, plans, ADRs, issues, commits, diffs). Reference them by path or URL instead.
