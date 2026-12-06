@@ -44,13 +44,18 @@ Run Claude with the selected account and forward its arguments.
 .TP
 .BI "default " "[profile | --clear]"
 Show, select or clear the default for future shell launches.
-Existing sessions do not change accounts.
+When the account configuration directory contains a t3-settings.json symlink to
+T3 Code's settings.json, selection also updates the built-in Claude provider's
+config.homePath. Clearing the default removes that field.
+Start a new session to use the selected account.
 .TP
 .BI "repair " profile
 Repair onboarding state after verifying the registered identity.
 .TP
 .B list
 List registered login profiles.
+With T3 settings linked, also synchronize one named Claude provider per profile.
+Profiles requiring login are disabled. Successful auth-login enables the provider.
 .TP
 .BI "ps " [profile]
 List current-user processes attached to profile login locks

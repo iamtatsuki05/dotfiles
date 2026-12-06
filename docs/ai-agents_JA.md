@@ -350,6 +350,14 @@ claude-account default
 
 `claude-account default --clear` でデフォルト指定を解除します。未設定時は従来のClaude本体の認証と引数をそのまま使います。`command claude ...`、実行ファイルの直接起動、シェル関数を読み込まないスクリプトはデフォルト指定の対象外です。デフォルト設定後の認証操作は `claude auth login` ではなく `claude-account auth-login PROFILE` を使ってください。
 
+T3 Code でも同じデフォルトを使うには、次のリンクを一度作成し、`claude-account default PROFILE` を実行します。
+
+```sh
+ln -s "$HOME/.t3/userdata/settings.json" "${XDG_CONFIG_HOME:-$HOME/.config}/claude-account/t3-settings.json"
+```
+
+プロファイルを選ぶと、T3 Code の標準 Claude プロバイダーの `config.homePath` が更新され、新しいセッションに反映されます。`--clear` でこの指定を解除できます。`claude-account list` を実行すると、登録済みの各プロファイルが T3 に `Claude (プロファイル名)` として追加されます。`login required` のものは無効で登録され、`auth-login` に成功すると有効になります。新規ログインでも自動で追加され、一覧を再実行すると各プロファイルの状態を更新します。リンクを削除すると連携を停止します。
+
 保存先は `~/.config/claude-account/accounts/PROFILE/`（`XDG_CONFIG_HOME` 設定時はその配下）です。資格情報、アカウント情報、plugins、常駐processの状態を分離します。既存の `~/.claude` にある `settings.json`、`.mcp.json`、`CLAUDE.md`、skills、hooks、commands、agents、rules、projectsはリンクで共有します。projectsの共有により従来の会話もresumeできます。profileディレクトリは権限700、本人照合用のemailとorganization IDのハッシュは権限600で保存します。旧共有login・登録ファイル・setup-tokenは削除しません。
 
 引数は原則そのまま渡しますが、認証を上書きする `--settings`、`--setting-sources`、`--managed-settings` と `--bare` は拒否します。Agent Viewは無効にし、background・cloud・Remote Control起動は対象外です。session内の `/login`・`/logout` を隠し、認証変更は `auth-login` に集約します。

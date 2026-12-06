@@ -25,7 +25,8 @@ Each profile has an independent CLAUDE_CONFIG_DIR and full OAuth login.
 Log in once per profile; other profiles may keep running.
 Local transcripts are shared for explicit --resume across profiles.
 --replace requires confirmation before replacing an existing identity.
-The shell's claude function uses the saved default for future launches.
+The shell's claude function and linked T3 Code provider use the saved default.
+With T3 settings linked, auth-login and list also sync named Claude providers.
 
 ps lists current-user lock holders and their descendants (PID, PPID, TTY).
 kill requires --force and sends SIGKILL; unfinished work can be lost.
@@ -461,6 +462,12 @@ finally:
 PY
 }
 
+sync_t3_profile() {
+  if [[ -e "$CONFIG_DIR/t3-settings.json" || -L "$CONFIG_DIR/t3-settings.json" ]]; then
+    python3 "$(dirname "${BASH_SOURCE[0]}")/claude_account_default.py" "$CONFIG_DIR" "$1" "$2"
+  fi
+}
+
 auth_login_profile() {
   local profile="$1"
   local replace="${2:-}"
@@ -494,6 +501,9 @@ auth_login_profile() {
   prepare_profile
   check_settings_for_auth_overrides
   build_auth_env_command
+  if [[ -n "$existing_identity" ]]; then
+    sync_t3_profile disable-profile "$profile"
+  fi
   "${AUTH_ENV_COMMAND[@]}" claude auth login
   if ! login_info="$(full_login_identity)"; then
     return 1
@@ -510,6 +520,7 @@ auth_login_profile() {
   write_registered_profile "$profile" "$identity_sha256" "$subscription_type"
   complete_profile_onboarding
   echo "Registered full-login profile: $profile ($subscription_type)"
+  sync_t3_profile enable-profile "$profile"
 }
 
 verify_login_profile() {
@@ -561,8 +572,10 @@ show_login_profile() {
   registered_info="$(read_registered_profile "$profile")" || return 1
   if login_info="$(full_login_identity 2>/dev/null)" &&
       [[ "${login_info%%$'\t'*}" == "${registered_info%%$'\t'*}" ]]; then
+    sync_t3_profile enable-profile "$profile"
     printf '%s\tlogged in\t%s\n' "$profile" "${login_info#*$'\t'}"
   else
+    sync_t3_profile disable-profile "$profile"
     printf '%s\tlogin required\t%s\n' "$profile" "${registered_info#*$'\t'}"
   fi
 }
@@ -604,10 +617,9 @@ default_profile() {
       else
         echo 'No default profile selected (native Claude login).'
       fi
+      return
       ;;
     --clear)
-      rm -f -- "$CONFIG_DIR/default-profile"
-      echo 'Default cleared; future shell launches use native Claude login.'
       ;;
     *)
       select_profile "$selection"
@@ -615,27 +627,14 @@ default_profile() {
         echo "ERROR: full-login profile is not registered: $selection" >&2
         return 1
       fi
-      python3 - "$CONFIG_DIR/default-profile" "$selection" <<'PY'
-import os
-import sys
-import tempfile
-from pathlib import Path
-
-path = Path(sys.argv[1])
-descriptor, temporary = tempfile.mkstemp(prefix=".default-profile.", dir=path.parent)
-try:
-    with os.fdopen(descriptor, "w") as stream:
-        stream.write(sys.argv[2] + "\n")
-        stream.flush()
-        os.fsync(stream.fileno())
-    os.replace(temporary, path)
-finally:
-    if os.path.exists(temporary):
-        os.unlink(temporary)
-PY
-      echo "Default profile: $selection (future shell launches only)"
       ;;
   esac
+  python3 "$(dirname "${BASH_SOURCE[0]}")/claude_account_default.py" "$CONFIG_DIR" default "$selection" || return 1
+  if [[ "$selection" == --clear ]]; then
+    echo 'Default cleared; future launches use native Claude login.'
+  else
+    echo "Default profile: $selection (future launches)"
+  fi
 }
 
 main() {

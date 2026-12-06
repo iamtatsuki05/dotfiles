@@ -353,6 +353,14 @@ The selection is stored in `~/.config/claude-account/default-profile`, or under 
 
 Use `claude-account default --clear` to remove the selection. When no default is set, native Claude authentication and arguments are preserved. `command claude ...`, direct executable invocations, and scripts that do not load the shell function bypass this selection. After setting a default, use `claude-account auth-login PROFILE` for authentication, not `claude auth login`.
 
+To have T3 Code follow the default, link its existing settings file once, then run `claude-account default PROFILE`:
+
+```sh
+ln -s "$HOME/.t3/userdata/settings.json" "${XDG_CONFIG_HOME:-$HOME/.config}/claude-account/t3-settings.json"
+```
+
+Selecting a profile sets the built-in Claude provider’s `config.homePath`. Clearing the default removes that field. T3 reloads the setting for new sessions. Run `claude-account list` to add a named Claude provider for each registered profile. Profiles marked `login required` appear disabled. A successful `auth-login` adds or enables that profile immediately. Repeating `list` refreshes the named providers without duplicating them. Remove the link to stop syncing.
+
 Profiles live in `~/.config/claude-account/accounts/PROFILE/`, or under `XDG_CONFIG_HOME` when set. Credentials, account metadata, plugins, and daemon state are independent. Existing settings.json, .mcp.json, CLAUDE.md, skills, hooks, commands, agents, rules, and projects under `~/.claude` are shared through links. Sharing projects makes existing transcripts resumable. Profile directories use mode 700, and the email-plus-organization identity hash uses mode 600. Legacy shared credentials, registries, and setup-tokens are preserved.
 
 Arguments are forwarded except authentication-changing `--settings`, `--setting-sources`, `--managed-settings`, and `--bare`. Agent View is disabled; background, cloud, and Remote Control launches are outside this workflow. In-session `/login` and `/logout` are hidden; use `auth-login` for credential changes.

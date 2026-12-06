@@ -440,6 +440,8 @@ main() {
   test_replace_requires_confirmation_and_preserves_mapping_on_failure
   test_replace_changes_only_the_selected_identity
   test_default_selection_routes_future_launches_and_can_be_cleared
+  test_default_syncs_linked_t3_provider
+  test_registered_profiles_sync_to_t3
   test_default_rejects_invalid_or_unregistered_selection_without_fallback
   test_default_run_requires_matching_full_login_and_forwards_arguments
   test_default_run_rejects_unregistered_login_profile_without_token_fallback
@@ -569,6 +571,93 @@ test_default_selection_routes_future_launches_and_can_be_cleared() {
   run_account default --clear > "$FIXTURE_ROOT/output"
   run_account run-default
   assert_line "$CLAUDE_LOG" 'config_dir=<unset>'
+}
+
+test_default_syncs_linked_t3_provider() {
+  setup_fixture
+  local account_dir="$FIXTURE_HOME/.config/claude-account"
+  local settings="$FIXTURE_HOME/t3 settings.json"
+  local original='{"providerInstances":{"claudeAgent":{"driver":"claudeAgent","config":{"binaryPath":"custom"}},"other":{"enabled":false}},"idleCompaction":true}'
+  printf '%s\n' "$original" > "$settings"
+  run_account auth-login personal >/dev/null
+  run_account auth-login work >/dev/null
+  ln -s "$settings" "$account_dir/t3-settings.json"
+
+  local selection
+  for selection in personal work --clear; do
+    run_account default "$selection" >/dev/null
+    python3 - "$settings" "$original" "$account_dir" "$selection" <<'PYTHON'
+import json
+import sys
+from pathlib import Path
+
+settings, original, account_dir, selection = sys.argv[1:]
+expected = json.loads(original)
+if selection != "--clear":
+    expected["providerInstances"]["claudeAgent"]["config"]["homePath"] = str(
+        Path(account_dir) / "accounts" / selection
+    )
+assert json.loads(Path(settings).read_text()) == expected, f"T3 settings after {selection}"
+PYTHON
+    [[ -L "$account_dir/t3-settings.json" ]] || fail 'T3 link was replaced'
+  done
+
+  run_account default personal >/dev/null
+  printf 'invalid JSON\n' > "$settings"
+  if run_account default work > "$FIXTURE_ROOT/output" 2>&1; then
+    fail 'updated the default with unreadable T3 settings'
+  fi
+  assert_line "$settings" 'invalid JSON'
+  assert_line "$account_dir/default-profile" personal
+}
+
+test_registered_profiles_sync_to_t3() {
+  setup_fixture
+  local accounts="$FIXTURE_HOME/.config/claude-account"
+  local settings="$FIXTURE_HOME/t3.json"
+  run_account auth-login first.work >/dev/null
+  run_account default first.work >/dev/null
+  printf '%s\n' '{"providerInstances":{"claudeAgent":{"driver":"claudeAgent","displayName":"Default"},"manual":{"driver":"claudeAgent","displayName":"Custom"}}}' > "$settings"
+  ln -s "$settings" "$accounts/t3-settings.json"
+  run_account auth-login second_work >/dev/null
+  assert_contains "$settings" '/accounts/second_work"'
+  run_account list > "$FIXTURE_ROOT/output"
+  cp "$settings" "$FIXTURE_ROOT/after-list"
+  run_account list >/dev/null
+  cmp "$settings" "$FIXTURE_ROOT/after-list"
+  CLAUDE_AUTH_STATUS_EMAIL=changed@example.test run_account list >/dev/null
+  python3 - "$FIXTURE_ROOT/after-list" "$settings" "$accounts" <<'PYTHON'
+import json
+import re
+import sys
+from pathlib import Path
+
+for path, enabled in ((sys.argv[1], True), (sys.argv[2], False)):
+    providers = json.loads(Path(path).read_text())["providerInstances"]
+    assert providers.pop("manual") == {"driver": "claudeAgent", "displayName": "Custom"}
+    assert providers.pop("claudeAgent") == {"driver": "claudeAgent", "displayName": "Default"}
+    assert len(providers) == 2
+    homes = set()
+    for key, provider in providers.items():
+        assert re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]{0,63}", key)
+        assert provider["driver"] == "claudeAgent" and provider["enabled"] is enabled
+        homes.add(Path(provider["config"]["homePath"]))
+    assert homes == {Path(sys.argv[3]) / "accounts" / name for name in ("first.work", "second_work")}
+PYTHON
+  run_account auth-login second_work >/dev/null
+  if CLAUDE_AUTH_STATUS_EMAIL=changed@example.test run_account auth-login second_work > "$FIXTURE_ROOT/output" 2>&1; then
+    fail 'accepted a different identity on renewal'
+  fi
+  python3 - "$settings" <<'PYTHON'
+import json
+import sys
+from pathlib import Path
+
+instances = json.loads(Path(sys.argv[1]).read_text())["providerInstances"].values()
+matching = [item for item in instances if item.get("displayName") == "Claude (second_work)"]
+assert len(matching) == 1 and matching[0]["enabled"] is False, "identity mismatch left provider enabled"
+PYTHON
+  assert_line "$accounts/default-profile" first.work
 }
 
 test_default_rejects_invalid_or_unregistered_selection_without_fallback() {
