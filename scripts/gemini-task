@@ -173,7 +173,7 @@ def main():
         "First connect Tailscale and enable Funnel for your device. "
         "Register the displayed /mcp URL as a Gemini custom app. Ctrl-C ends the session."
     ))
-    parser.add_argument("--docs", action="store_true",
+    parser.add_argument("--docs", "--yolo", action="store_true",
                         help="Serve documentation tools in the current directory without approval prompts.")
     args = parser.parse_args()
     directory = Path.cwd()
