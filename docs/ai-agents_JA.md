@@ -129,6 +129,16 @@ CC BY 4.0のライセンス、作者表記、`CITATION.cff`を保持します。
 取得したHTMLは未信頼の実行可能コンテンツとして扱い、取得結果や出所不明のHTMLを動画helperへ渡しません。動画helperは `.story-frames` を削除し、出力を上書きするため、信頼済みの生成HTMLを、機密ファイルやsymlinkのない新規の使い捨てディレクトリで処理してください。明示的な上書き依頼がなければ、新しい出力先を使います。
 追加したskillは新しいAgentの会話で読み込んでください。
 
+## Mac の作業ディレクトリを Gemini Task につなぐ
+
+作業したいフォルダで `gemini-task` を実行します。Gemini からのツール呼び出しはターミナルに表示され、`y` を入力すると Desktop Commander が Mac 上で実行し、結果を Gemini に返します。起動したフォルダが作業の開始位置です。Mac のユーザー権限で他の場所の読み書きもできます。
+
+Mac 側では Node.js 22.12 以降、npm、Python 3、uv、Tailscale を使います。Google の案内では、カスタムアプリは米国の 18 歳以上の個人アカウント向けで、英語と履歴の有効化が必要です。
+
+初回は Tailscale に接続し、このデバイスで Funnel を有効にします。コマンドが表示する HTTPS URL を Gemini ウェブ版の「設定」→「アプリ連携」→「カスタムアプリ」に登録します。承認画面で求められるコードは、ターミナルに表示されたファイルで確認してください。タスクで `@アプリ名` を選んで作業を依頼します。[Google の利用条件と登録手順](https://support.google.com/gemini/answer/17209137)
+
+`Ctrl-C` で接続を閉じます。別のフォルダに移動して同じコマンドを実行すると、登録した URL が新しい作業場所につながります。以前のタスクからも接続できるので、承認前に操作内容を確認してください。認証情報は `~/.config/gemini-task/` に保存されます。接続を解除するには Gemini のカスタムアプリを削除します。
+
 ## このプロジェクトで Gemini Notebook を使う
 
 Claude Code と Antigravity CLI は、リポジトリ直下の設定から Google 公式の `gemini-notebook-api` に接続します。公開プレビューでは個人の Google アカウントを使います。初回はそのアカウントで [Gemini Notebook](https://notebook.google.com/) を開いてください。

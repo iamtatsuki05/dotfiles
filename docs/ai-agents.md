@@ -131,6 +131,16 @@ Optional live-site snapshots require Playwright in the project where the tool ru
 Use snapshot output as untrusted active HTML; never pass snapshots or unknown HTML to the story helper. Run the story helper only with trusted generated HTML in a new disposable directory without sensitive files or symlinks; it deletes `.story-frames` and overwrites its output. Choose a new output path unless overwriting was explicitly requested.
 Start a new agent conversation to discover the added skill.
 
+## Connect a Mac working directory to Gemini Task
+
+Run `gemini-task` in the folder you want to work on. Each tool request is displayed in the terminal. Enter `y` to let Desktop Commander execute it on your Mac and send the result to Gemini. The current folder is the starting directory. Commands have your Mac user’s access to other locations.
+
+The Mac needs Node.js 22.12 or later, npm, Python 3, uv, and Tailscale. Google lists custom apps as available in English to US users aged 18 or older with a personal account and History enabled.
+
+For the first connection, connect Tailscale and enable Funnel for the device. Register the printed HTTPS URL in the Gemini web app under Settings → Connected Apps → Custom apps. Read the pairing code from the file indicated in the terminal and enter it on the authorization page. Select the app with `@app-name` in a task. [Google’s requirements and setup instructions](https://support.google.com/gemini/answer/17209137)
+
+Press `Ctrl-C` to close the connection. Starting the same command in another folder connects the registered URL to the new location. Earlier tasks can reach the new session, so check each request before approving it. Credentials are stored in `~/.config/gemini-task/`. Remove the custom app in Gemini to disconnect your account.
+
 ## Use Gemini Notebook in this project
 
 The project configurations connect Claude Code and Antigravity CLI to Google's `gemini-notebook-api`. For the public preview, sign in to [Gemini Notebook](https://notebook.google.com/) once with a personal Google Account.
