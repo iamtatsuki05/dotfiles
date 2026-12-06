@@ -135,6 +135,8 @@ CC BY 4.0のライセンス、作者表記、`CITATION.cff`を保持します。
 
 確認なしで文書作業を進めるには、作業したい場所で `gemini-task --docs` を起動します。`cd ~/src` のあとに起動すると、`jabara/README.md` などを `~/src` からの相対パスで指定できます。認証済みタスクは、作業ディレクトリのテキストと dotfiles のスキルを閲覧できます。書き込み対象は、起動ディレクトリとその直下の Git リポジトリの `README.md`・`README_*.md`・`docs/` 内の Markdown です。`get_config` で範囲を確認できます。このモードは文書用の6ツールを公開し、シェルや範囲外への要求は即座にエラーを返します。ターミナルの承認待ちは発生しません。 同じモードを `gemini-task --yolo` でも起動できます。Gemini 側の確認頻度は「連携サービス」→「Gemini Task On Mac」で操作ごとに設定します。
 
+開発作業には、対象ディレクトリで `gemini-task --dev` を起動します。文書モードの範囲内は確認なしで処理し、それ以外の Desktop Commander 操作は Mac のターミナルにツール名と引数を表示して承認を求めます。Git・GitHub CLI やテストは `start_process` で実行でき、必要に応じて `read_process_output` で出力を取得できます。
+
 Mac 側では Node.js 22.12 以降、npm、Python 3、uv、Tailscale を使います。Google の案内では、カスタムアプリは米国の 18 歳以上の個人アカウント向けで、英語と履歴の有効化が必要です。
 
 初回は Tailscale に接続し、このデバイスで Funnel を有効にします。コマンドが表示する HTTPS URL を Gemini ウェブ版の「設定」→「アプリ連携」→「カスタムアプリ」に登録します。承認画面で求められるコードは、ターミナルに表示されたファイルで確認してください。タスクで `@アプリ名` を選んで作業を依頼します。[Google の利用条件と登録手順](https://support.google.com/gemini/answer/17209137)

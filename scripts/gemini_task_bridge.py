@@ -16,16 +16,27 @@ from fastmcp.client.transports import StdioTransport
 from fastmcp.exceptions import ToolError
 from fastmcp.server import create_proxy
 from fastmcp.server.middleware import Middleware
+from fastmcp.tools.base import ToolResult
 
 from gemini_task_docs import DocsWorkspace, OutsideDocsScope
 
 
 class LocalApproval(Middleware):
-    def __init__(self):
+    def __init__(self, docs=None):
+        self.docs = docs
         self.prompt_lock = asyncio.Lock()
 
     async def on_call_tool(self, context, call_next):
         request = context.message
+        if self.docs is not None:
+            try:
+                result = await asyncio.to_thread(self.docs.run, request.name, request.arguments or {})
+            except OutsideDocsScope:
+                pass
+            except (ValueError, OSError) as error:
+                raise ToolError(str(error)) from error
+            else:
+                return ToolResult(content=result)
         async with self.prompt_lock:
             summary = json.dumps(
                 {"tool": request.name, "arguments": request.arguments}, indent=2, ensure_ascii=True
@@ -116,6 +127,10 @@ async def main():
         else:
             if not sys.stdin.isatty():
                 raise SystemExit("gemini-task needs an interactive terminal for local tool approval.")
+            docs = None
+            if backend[:1] == ["--dev"]:
+                docs = DocsWorkspace(directory, Path(__file__).resolve().parents[1])
+                backend = backend[1:]
             node, entry = backend
             transport = StdioTransport(
                 command=node, args=[entry, "--no-onboarding"], cwd=str(directory),
@@ -126,7 +141,7 @@ async def main():
             client = await stack.enter_async_context(Client(transport, roots=[directory.as_uri()]))
             server = create_proxy(client, name="Gemini Task on Mac",
                                   instructions=f"Use {directory} as the working directory.")
-            server.add_middleware(LocalApproval())
+            server.add_middleware(LocalApproval(docs))
         await server.run_async(transport="http", host="127.0.0.1",
                                show_banner=False, json_response=True, allowed_hosts=[host],
                                uvicorn_config={"timeout_graceful_shutdown": 1, "uds": uds})

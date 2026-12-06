@@ -179,9 +179,9 @@ class DocsWorkspace:
             raise OutsideDocsScope
         try:
             if name == "get_config":
-                return (f"gemini-task document session. Working directory: {self.project}. "
+                return (f"gemini-task documentation scope. Working directory: {self.project}. "
                         f"Read text under: {', '.join(map(str, self.read_roots))}; {self.policy_readme}. "
-                        "Write README Markdown and docs/**/*.md at the workspace root or in a direct child Git repository. Unsupported operations are refused immediately.")
+                        "Write README Markdown and docs/**/*.md at the workspace root or in a direct child Git repository.")
             if name == "list_directory":
                 return listing(self.path(args.get("path")), args.get("depth", 2))
             if name == "read_file":

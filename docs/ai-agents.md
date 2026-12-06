@@ -137,6 +137,8 @@ Run `gemini-task` in the folder you want to work on. Each tool request is displa
 
 For documentation work without prompts, run `gemini-task --docs` in the desired working directory. From `~/src`, refer to files using paths such as `jabara/README.md`. Authenticated tasks can read workspace text files and dotfiles skills. They can edit `README.md`, `README_*.md`, and Markdown under `docs/` at the workspace root and in each direct child Git repository. Use `get_config` to check the scope. This mode exposes six documentation tools and immediately rejects requests for shell execution or operations outside the scope. You can also start it with `gemini-task --yolo`. Gemini saves its own approval preference for each action under Connected Apps → Gemini Task On Mac.
 
+For development tasks, run `gemini-task --dev` in the working directory. Operations within the documentation scope run without a local prompt. All other Desktop Commander operations show their tool name and arguments in the Mac terminal for approval. Use `start_process` for Git, GitHub CLI, or tests, and `read_process_output` for subsequent output.
+
 The Mac needs Node.js 22.12 or later, npm, Python 3, uv, and Tailscale. Google lists custom apps as available in English to US users aged 18 or older with a personal account and History enabled.
 
 For the first connection, connect Tailscale and enable Funnel for the device. Register the printed HTTPS URL in the Gemini web app under Settings → Connected Apps → Custom apps. Read the pairing code from the file indicated in the terminal and enter it on the authorization page. Select the app with `@app-name` in a task. [Google’s requirements and setup instructions](https://support.google.com/gemini/answer/17209137)

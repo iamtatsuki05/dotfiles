@@ -173,12 +173,17 @@ def main():
         "First connect Tailscale and enable Funnel for your device. "
         "Register the displayed /mcp URL as a Gemini custom app. Ctrl-C ends the session."
     ))
-    parser.add_argument("--docs", "--yolo", action="store_true",
-                        help="Serve documentation tools in the current directory without approval prompts.")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--docs", "--yolo", action="store_true",
+                       help="Serve documentation tools in the current directory without approval prompts.")
+    modes.add_argument("--dev", action="store_true",
+                       help="Serve Desktop Commander with local approval, except for scoped documentation operations.")
     args = parser.parse_args()
     directory = Path.cwd()
     if args.docs:
         print(f"Document mode: {directory}. Unsupported operations return an error.", flush=True)
+    elif args.dev:
+        print(f"Development mode: {directory}. Approve commands in this terminal.", flush=True)
     if sys.platform != "darwin":
         parser.exit(1, "gemini-task requires macOS.\n")
     if not args.docs and not (sys.stdin.isatty() and sys.stderr.isatty()):
@@ -211,6 +216,8 @@ def main():
         if args.docs:
             gateway.append("--docs")
         else:
+            if args.dev:
+                gateway.append("--dev")
             gateway.extend([shutil.which("node"), str(desktop_commander(cache))])
         credentials = Path.home() / ".config/gemini-task"
         serve(stack, host, proxy, credentials, gateway, bridge_socket, directory)
