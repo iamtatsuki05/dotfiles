@@ -7,6 +7,16 @@ from pathlib import Path
 import tempfile
 
 
+def local_acp_instance(label, tool, name, directory, *arguments):
+    script = Path(__file__).resolve().with_name("agent_accounts.py")
+    return {
+        "driver": "acpRegistry", "displayName": f"{label} ({name})",
+        "config": {"source": "local", "commandPath": "python3",
+                   "commandArgs": [str(script), tool, name, *arguments]},
+        "environment": [{"name": "XDG_CONFIG_HOME", "value": str(directory.parent), "sensitive": False}],
+    }
+
+
 def stage_file(stack, path, data):
     with tempfile.NamedTemporaryFile(dir=path.parent, prefix=f".{path.name}.", delete=False) as f:
         temporary = Path(f.name)

@@ -1,4 +1,4 @@
-"""Named, isolated CLI logins for Codex and Antigravity."""
+"""Named, isolated CLI logins for Codex, Antigravity, Pi and DeepSeek Harness, plus the Hermes credential pool."""
 
 import contextlib
 import fcntl
@@ -99,28 +99,17 @@ class Accounts:
         if not (link.is_symlink() or link.exists()):
             return
         key = f"{self.tool}-account-" + hashlib.sha256(os.fsencode(home)).hexdigest()[:32]
-        if self.tool == "agy":
-            driver = "acpRegistry"
-            label = "Antigravity"
-            routing = {
-                "source": "local",
-                "commandPath": "python3",
-                "commandArgs": [str(Path(__file__).resolve()), "agy", name, "acp", "--stdio"],
-            }
+        if self.tool == "codex":
+            description = {"driver": "codex", "displayName": f"Codex ({name})", "config": self.adapter.t3_config(home)}
         else:
-            driver = "codex"
-            label = "Codex"
-            routing = self.adapter.t3_config(home)
+            description = self.adapter.t3_instance(name, home, self.directory)
+        driver, routing, environment = description["driver"], description["config"], description.get("environment")
 
         def configure(instances):
-            environment = [{"name": "XDG_CONFIG_HOME", "value": str(self.directory.parent), "sensitive": False}]
-            instance = instances.setdefault(key, {
-                "driver": driver, "displayName": f"{label} ({name})", "config": routing.copy(),
-                **({"environment": environment} if self.tool == "agy" else {}),
-            })
+            instance = instances.setdefault(key, {**description, "config": routing.copy()})
             if instance["driver"] != driver or any(instance["config"].get(k) != v for k, v in routing.items()):
                 raise ValueError(f"conflicting T3 provider for {name}: {key}")
-            if self.tool == "agy":
+            if environment is not None:
                 if instance.get("environment") != environment:
                     raise ValueError(f"conflicting T3 environment for {name}: {key}")
                 instance["enabled"] = enabled
@@ -166,9 +155,13 @@ class Accounts:
         for path in sorted(self.store.glob("*/identity")):
             name = path.parent.name
             with self.profile(name) as home:
-                enabled = self.matches(home)
+                try:
+                    enabled = self.matches(home)
+                    status = "logged in" if enabled else "login required"
+                except ValueError as error:
+                    enabled, status = False, f"error: {error}"
                 self.sync_named(name, home, enabled)
-                print(f"{name}\t{'logged in' if enabled else 'login required'}")
+                print(f"{name}\t{status}")
                 found = True
         if not found:
             print(f"No registered profiles. Run: {self.tool}-account auth-login PROFILE")
@@ -247,14 +240,16 @@ class Accounts:
 
 
 def main(tool, arguments):
-    if tool not in ("agy", "codex"):
-        raise ValueError("expected agy or codex")
-    if not arguments or arguments[0] in ("help", "--help", "-h"):
+    if tool not in ("agy", "codex", "dsh", "hermes", "pi"):
+        raise ValueError("expected agy, codex, dsh, hermes or pi")
+    if tool != "hermes" and (not arguments or arguments[0] in ("help", "--help", "-h")):
         print(f"Usage: {tool}-account auth-login PROFILE [--replace] | list | default [PROFILE|--clear] | PROFILE [ARGS...]")
         return 0
     if sys.version_info < (3, 11):
         raise ValueError(f"{tool}-account requires Python 3.11 or later")
     config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    if tool == "hermes":
+        return importlib.import_module("hermes_account").main(arguments, config / "hermes-account", validate_name)
     accounts = Accounts(tool, importlib.import_module(f"{tool}_account_provider"), config / f"{tool}-account")
     cmd, *args = arguments
     if cmd == "auth-login" and (len(args) == 1 or len(args) == 2 and args[1] == "--replace"):

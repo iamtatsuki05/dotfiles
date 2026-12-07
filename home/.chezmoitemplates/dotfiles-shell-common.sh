@@ -314,6 +314,18 @@ agy-account() {
   python3 "$DOTFILES_REPO_ROOT/scripts/agent_accounts.py" agy "$@"
 }
 
+pi-account() {
+  python3 "$DOTFILES_REPO_ROOT/scripts/agent_accounts.py" pi "$@"
+}
+
+dsh-account() {
+  python3 "$DOTFILES_REPO_ROOT/scripts/agent_accounts.py" dsh "$@"
+}
+
+hermes-account() {
+  python3 "$DOTFILES_REPO_ROOT/scripts/agent_accounts.py" hermes "$@"
+}
+
 codex() {
   if [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/codex-account/default.json" ] || [ -L "${XDG_CONFIG_HOME:-$HOME/.config}/codex-account/default.json" ]; then
     codex-account run-default "$@"
@@ -327,6 +339,22 @@ agy() {
     agy-account run-default "$@"
   else
     command agy "$@"
+  fi
+}
+
+pi() {
+  if [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/pi-account/default.json" ] || [ -L "${XDG_CONFIG_HOME:-$HOME/.config}/pi-account/default.json" ]; then
+    pi-account run-default "$@"
+  else
+    command pi "$@"
+  fi
+}
+
+dsh() {
+  if [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/dsh-account/default.json" ] || [ -L "${XDG_CONFIG_HOME:-$HOME/.config}/dsh-account/default.json" ]; then
+    dsh-account run-default "$@"
+  else
+    command dsh "$@"
   fi
 }
 

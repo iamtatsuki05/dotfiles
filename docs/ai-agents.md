@@ -293,9 +293,9 @@ reviewed tree.
 python3 scripts/agent_skill_upstreams.py check
 ```
 
-## Codex and Antigravity CLI accounts
+## Codex, Antigravity, Pi, DeepSeek Harness and Hermes accounts
 
-Bash and Zsh provide `codex-account` and `agy-account` (Python 3.11+). Register each account once through its browser login. Selecting a default routes new invocations of the corresponding CLI. An explicit profile takes precedence, and `--clear` restores native launches.
+Bash and Zsh provide `codex-account`, `agy-account`, `pi-account`, `dsh-account` and `hermes-account` (Python 3.11+). Register each account once through its browser login. Selecting a default routes new invocations of `codex`, `agy`, `pi` or `dsh` (Hermes has no profiles). An explicit profile takes precedence, and `--clear` restores native launches.
 
 ```sh
 codex-account auth-login work
@@ -315,6 +315,13 @@ Each registered profile has a private home below `${XDG_CONFIG_HOME:-$HOME/.conf
 
 - **Codex** uses a separate `CODEX_HOME` with file-based ChatGPT credentials, settings and session history. Registration checks the user and workspace via the app-server account API (verified with Codex 0.173.0). To link T3 Code, create `~/.config/codex-account/` and symlink `t3-settings.json` there to `~/.t3/userdata/settings.json` (adjust the paths for custom configuration locations). Run `codex-account list` to synchronize existing profiles and `codex-account default PROFILE` to route T3's built-in Codex provider. Successful logins also synchronize their named providers. Clearing the default restores the previous T3 routing.
 - **Antigravity** uses Google personal sign-in with agy 1.5.18 or later. Named launches give agy and its subprocesses a private `HOME` and XDG directories. Settings and tools that resolve files such as `~/.gitconfig` from home use this profile. The list checks the identity in the locally stored login. Google can revoke a login between checks. To use the same login in T3, link `t3-settings.json` in the `agy-account` directory to T3’s settings file as described above for Codex. Run `agy-account list` and select **Antigravity (PROFILE)** in a new T3 thread. Each named provider runs `agy-account PROFILE acp --stdio` as a local command and checks the registered identity on launch. Future logins synchronize automatically. The built-in Antigravity provider keeps its own login. [T3 local ACP commands](https://t3.codes/docs/providers-acp#add-an-agent)
+- **Pi** uses `pi-account`. It gives each profile its own `PI_CODING_AGENT_DIR`, links the extensions and settings from `~/.pi/agent`, and keeps only `auth.json` separate. Pi writes the default model choice into `settings.json`, so each profile gets its own copy on first use. `pi-account auth-login PROFILE` starts Pi; run `/login`, choose ChatGPT or Claude, then `/quit`. A profile holds exactly one subscription login. ChatGPT logins are identified by the account ID in the stored token, or by the user ID for Pi's `openai` login. Claude logins are identified through Anthropic's OAuth profile API, which has not been exercised against a real Pi login. To link T3, create the `t3-settings.json` link in the `pi-account` directory as for Codex. `pi-account list` then adds **Pi (PROFILE)** to T3's Pi driver. That path does not re-check the identity at launch, so use the list to confirm the state.
+- **DeepSeek Harness (dsh)** uses `dsh-account`. It gives each profile its own `DSH_HOME`, links the contents of `~/.dsh`, and keeps only `.credentials.yaml` separate. `dsh-account auth-login PROFILE` starts `dsh web`; sign in to ChatGPT or Claude under Settings, then press Ctrl-C. Reading the login requires PyYAML. With the same `t3-settings.json` link in the `dsh-account` directory, each profile in T3 runs `dsh-account PROFILE --profile acp` as a local ACP command and checks the registered identity on launch.
+- **Hermes Agent** keeps several logins in its own credential pool, so there are no profiles. `hermes-account auth-login LABEL openai-codex|anthropic` runs `hermes auth add` for an OAuth login, and `hermes-account list` runs `hermes auth list`. If `~/.config/hermes-account/t3-settings.json` links to T3's settings file, either command registers a single **Hermes** provider in T3. Rotation between logins and cooldown on usage limits follow Hermes's own rotation settings.
+
+Pi and Hermes started directly by T3 inherit any `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` in T3's environment. Keep those keys out of T3's environment to stay on the subscription.
+
+Before using a Claude subscription with Pi, dsh or Hermes, check Anthropic's terms for whether subscription use from third-party tools is allowed.
 
 ## Run Claude Code with separate accounts
 

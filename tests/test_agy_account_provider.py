@@ -1,16 +1,14 @@
 import hashlib
-import importlib.util
 import json
 import os
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 
-MODULE = Path(__file__).resolve().parents[1] / "scripts/agy_account_provider.py"
-SPEC = importlib.util.spec_from_file_location("agy_account_provider", MODULE)
-provider = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(provider)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import agy_account_provider as provider
 
 
 class AgyAccountProviderTests(unittest.TestCase):

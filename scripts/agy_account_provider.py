@@ -7,6 +7,8 @@ import re
 from pathlib import Path
 import subprocess
 
+from agent_account_settings import local_acp_instance
+
 
 def environment(home: Path) -> dict[str, str]:
     auth_keys = {
@@ -105,3 +107,7 @@ def launch_arguments(home: Path, arguments: list[str]) -> list[str]:
         }:
             raise ValueError(f"{option} is not supported by the isolated Antigravity profile runner")
     return arguments
+
+
+def t3_instance(name: str, home: Path, directory: Path) -> dict:
+    return local_acp_instance("Antigravity", "agy", name, directory, "acp", "--stdio")

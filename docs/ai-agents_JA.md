@@ -290,9 +290,9 @@ review 済み tree にファイルを直接上書きして更新しないでく�
 python3 scripts/agent_skill_upstreams.py check
 ```
 
-## Codex と Antigravity CLI のアカウント切替
+## Codex・Antigravity・Pi・DeepSeek Harness・Hermes のアカウント切替
 
-Bash と Zsh で `codex-account` と `agy-account` を使えます。Python 3.11 以降が必要です。各アカウントは初回にブラウザーでログインします。`default` で選んだアカウントは次回から通常の `codex` または `agy` に適用されます。プロファイル名を直接指定するとそのアカウントで起動し、`--clear` で通常のログインに戻ります。
+Bash と Zsh で `codex-account`、`agy-account`、`pi-account`、`dsh-account`、`hermes-account` を使えます。Python 3.11 以降が必要です。各アカウントは初回にブラウザーでログインします。`default` で選んだアカウントは次回から通常の `codex`、`agy`、`pi`、`dsh` に適用されます（Hermes はプロファイルを持たないため対象外です）。プロファイル名を直接指定するとそのアカウントで起動し、`--clear` で通常のログインに戻ります。
 
 ```sh
 codex-account auth-login work
@@ -312,6 +312,13 @@ agy-account default --clear
 
 - **Codex** は `CODEX_HOME` を分け、ChatGPT のログイン情報、設定、会話履歴をプロファイルごとに保存します。ユーザーとワークスペースの照合には app-server のアカウント API を使います（Codex 0.173.0 で確認）。T3 Code と連携するには `~/.config/codex-account/` を作成し、その中の `t3-settings.json` を `~/.t3/userdata/settings.json` へのシンボリックリンクにします。設定の保存先を変更している場合はパスを読み替えてください。`codex-account list` で登録済みプロファイルを同期し、`codex-account default PROFILE` で T3 の標準 Codex も切り替わります。新規ログインでも個別プロバイダーが追加されます。`--clear` は T3 の以前の設定を復元します。
 - **Antigravity** は agy 1.5.18 以降の個人 Google アカウントに対応します。名前付きで起動した agy とその子プロセスには、専用の `HOME` と XDG ディレクトリを設定します。`~/.gitconfig` などを参照するツールもこのプロファイルの設定を使います。一覧で確認するのは保存済みログインの本人情報です。Google 側で失効した場合は再ログインしてください。同じログインを T3 で使うには、Codex と同じ手順で `agy-account` ディレクトリに `t3-settings.json` へのリンクを作成します。`agy-account list` を実行すると、新しい T3 スレッドで **Antigravity (プロファイル名)** を選べます。各プロバイダーは `agy-account PROFILE acp --stdio` をローカルで起動し、登録済みの本人情報を照合します。以降の新規ログインは自動で同期されます。T3 標準の Antigravity は独自のログインを使います。[T3 のローカル ACP コマンド](https://t3.codes/docs/providers-acp#add-an-agent)
+- **Pi** は `pi-account` で使います。専用の `PI_CODING_AGENT_DIR` を作り、`~/.pi/agent` の拡張や設定はリンクで共有し、`auth.json` だけをプロファイルごとに分けます。`settings.json` は既定モデルの選択が書き込まれるため、初回にコピーしてプロファイルごとに持たせます。`pi-account auth-login PROFILE` で Pi が起動するので、`/login` で ChatGPT か Claude を選び、`/quit` で終了します。1 つのプロファイルに登録できるサブスクリプションのログインは 1 つだけです。ChatGPT はトークンに含まれるアカウント ID（Pi の `openai` ログインではユーザー ID）で照合し、Claude は Anthropic の OAuth プロファイル API で照合します。後者は Pi の実機では未確認です。T3 と連携するには、Codex と同じ手順で `pi-account` ディレクトリに `t3-settings.json` へのリンクを作成します。`pi-account list` を実行すると、T3 の Pi ドライバーに **Pi (プロファイル名)** が追加されます。この経路では起動時の照合は行われないため、一覧で状態を確認してください。
+- **DeepSeek Harness (dsh)** は `dsh-account` で使います。専用の `DSH_HOME` を作り、`~/.dsh` の内容はリンクで共有し、`.credentials.yaml` だけを分けます。`dsh-account auth-login PROFILE` は `dsh web` を起動するので、Settings で ChatGPT か Claude にログインし、Ctrl-C で終了します。照合には PyYAML が必要です。同じく `dsh-account` ディレクトリに `t3-settings.json` へのリンクを作成すると、T3 では `dsh-account PROFILE --profile acp` をローカルの ACP コマンドとして起動し、登録済みの本人情報を照合します。
+- **Hermes Agent** は Hermes 自身の認証プールに複数のログインを持てるため、プロファイルを分けません。`hermes-account auth-login LABEL openai-codex|anthropic` は `hermes auth add` で OAuth ログインを追加し、`hermes-account list` は `hermes auth list` を実行します。`~/.config/hermes-account/t3-settings.json` を T3 の設定ファイルへのシンボリックリンクにしておくと、いずれのコマンドでも T3 に **Hermes** が 1 つ登録されます。複数ログインの切り替えと上限時の待機は Hermes のローテーション設定に従います。
+
+T3 から直接起動する Pi と Hermes には、T3 の環境にある `ANTHROPIC_API_KEY` や `OPENAI_API_KEY` がそのまま渡ります。サブスクリプションだけで使う場合は、T3 の環境にこれらの API キーを置かないでください。
+
+Pi、dsh、Hermes で Claude のサブスクリプションを使う場合は、Anthropic の利用規約で第三者製ツールからのサブスクリプション利用が認められているかを、各自で確認してください。
 
 ## Claude Codeをアカウント別に起動する
 
