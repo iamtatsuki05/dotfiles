@@ -7,6 +7,24 @@
 
 ## 既存 clone を更新する
 
+別の PC で mise・Homebrew・Nix に追加した tool をこの PC にも入れて最新にするときは、
+次の 1 コマンドで済みます。
+
+```sh
+mise run update                       # CLI のみ
+mise run update -- --with-gui-apps    # GUI アプリと Homebrew cask も含める
+```
+
+`git pull --ff-only` で他 PC の変更を取り込み、`scripts/apply_updates.sh` で chezmoi・
+agent ファイル・Git hook を適用してから、`mise run package-update` と同じ更新
+（未導入 tool の導入を含む）を実行します。引数は `scripts/update_managed_versions.sh`
+へそのまま渡します。`flake.lock` は更新で作り直すため、ローカルで変更されていれば
+一時ディレクトリへ退避してから HEAD に戻して pull します（`--only mise` と
+`--only hermes` では触りません）。それ以外のローカル変更が pull と衝突した場合は
+git が止めます。
+
+段階ごとに確認しながら更新する場合は、次の手順を使います。
+
 ```sh
 cd ~/src/dotfiles
 git pull --ff-only

@@ -293,6 +293,12 @@ description = "Nix/mise/Hermes管理toolをまとめて更新"
 dir = "__DOTFILES_REPO_ROOT__"
 run = "zsh scripts/update_managed_versions.sh"
 
+[tasks.update]
+alias = "dotfiles-update"
+description = "git pullで他PCの変更を取り込み、設定適用とNix/brew/mise/Hermesの導入・更新をまとめて実行"
+dir = "__DOTFILES_REPO_ROOT__"
+run = "zsh scripts/update_dotfiles.sh"
+
 [tasks.package-doctor]
 alias = "brew-doctor"
 description = "homebrew-fallback.nixのcask/brew定義を検証・修復"

@@ -8,6 +8,24 @@ not replace an explicit Nix or mise update.
 
 ## Update an existing clone
 
+To bring this host up to date with tools that another host added to mise,
+Homebrew, or Nix, run one command:
+
+```sh
+mise run update                       # CLI only
+mise run update -- --with-gui-apps    # also GUI apps and Homebrew casks
+```
+
+It pulls with `git pull --ff-only`, applies chezmoi files, agent files, and Git
+hooks with `scripts/apply_updates.sh`, and then runs the same update as
+`mise run package-update`, which also installs missing tools. Arguments go to
+`scripts/update_managed_versions.sh` unchanged. Because the update regenerates
+`flake.lock`, a locally modified `flake.lock` is backed up to a temporary
+directory and restored to HEAD before the pull (not with `--only mise` or
+`--only hermes`). Git stops the pull if other local changes conflict.
+
+To review each layer step by step instead:
+
 ```sh
 cd ~/src/dotfiles
 git pull --ff-only

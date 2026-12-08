@@ -23,6 +23,7 @@ typeset -r -a RUNNER_TEST_FILES=(
   tests/test_pi_extensions_setup.sh
   tests/test_macos_entrypoints.sh
   tests/test_macos_update_features.sh
+  tests/test_update_dotfiles.sh
   tests/test_macos_nix_features.sh
   tests/test_agent_delegation_analysis.sh
   tests/test_agent_html_preview_review.sh
@@ -98,6 +99,7 @@ create_runner_fixture() {
   write_fixture_bash_script "$repo/tests/test_pi_extensions_setup.sh" "unit:pi-extensions-setup"
   write_fixture_zsh_script "$repo/tests/test_macos_entrypoints.sh" "unit:macos-entrypoints"
   write_fixture_zsh_script "$repo/tests/test_macos_update_features.sh" "unit:macos-updates"
+  write_fixture_zsh_script "$repo/tests/test_update_dotfiles.sh" "unit:update-dotfiles"
   write_fixture_zsh_script "$repo/tests/test_macos_nix_features.sh" "unit:macos-nix"
   write_fixture_zsh_script "$repo/scripts/helper.sh" "helper"
   write_fixture_zsh_script "$repo/tests/test_agent_delegation_analysis.sh" "unit:agent-delegation"
@@ -732,6 +734,9 @@ test_mise_tasks_include_nix_migration_flow() {
   assert_contains "$MISE_CONFIG" 'run = "zsh scripts/update_managed_versions.sh --only mise"'
   assert_contains "$MISE_CONFIG" "[tasks.package-update]"
   assert_contains "$MISE_CONFIG" 'alias = "nix-mise-upgrade"'
+  assert_contains "$MISE_CONFIG" "[tasks.update]"
+  assert_contains "$MISE_CONFIG" 'alias = "dotfiles-update"'
+  assert_contains "$MISE_CONFIG" 'run = "zsh scripts/update_dotfiles.sh"'
   assert_not_contains "$MISE_CONFIG" 'git-head-commit-rest'
   assert_contains "$MISE_CONFIG" '[tools."http:devin"]'
   assert_contains "$MISE_CONFIG" 'version_list_url = "https://static.devin.ai/cli/current/manifest.json"'
