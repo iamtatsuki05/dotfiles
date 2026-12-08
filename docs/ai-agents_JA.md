@@ -403,3 +403,58 @@ codexbar usage --provider claude --all-accounts --format json --pretty
 ```
 
 この一覧は `CLAUDE_CONFIG_DIR` を自動探索しません。setup-tokenや短命なOAuth tokenをコピーして同期する仕組みも追加していません。Webセッションの期限切れ時はCodexBar側で更新します。cookieはログイン資格情報なので、Gitやチャットへ貼り付けないでください。[CodexBarの認証・複数アカウント仕様](https://github.com/steipete/CodexBar/blob/v0.56.3/docs/claude.md)も参照してください。`claude-account work /usage` では選択profileの利用状況を直接確認できます。
+
+## 使用量に応じたアカウントの自動選択とウォームアップ
+
+`claude-account`、`codex-account`、`agy-account` は、設定で有効にしたときだけ、使用量とリセット時刻を見て起動するアカウントを選びます。使っていないアカウントには軽いリクエストを送り、5時間と週次の枠のカウントを先に始めます。設定ファイルがなければ従来どおり動きます。
+
+`~/.config/agent-account-usage/config.toml`(`XDG_CONFIG_HOME` 設定時はその配下)に、対象のツールと profile を明示します。
+
+```toml
+[claude]
+profiles = ["elyza", "personal"]
+auto_select = true   # 名前なしの claude で profile を自動選択
+warmup = true        # 未使用の profile の枠を launchd ジョブで開始
+
+[codex]
+profiles = ["work", "personal"]
+auto_select = true
+
+[agy]
+profiles = ["tatsuki", "satuki"]
+warmup = true
+```
+
+`profiles` は登録済みの profile だけを受け付けます。未登録の名前、未知のキー、真偽値以外の値は起動時にエラーにします。
+
+### 起動時の選び方
+
+`auto_select = true` のツールは、名前を付けずに起動したとき(`claude`、`codex`、`agy` のシェル関数と `run-default`)に次の順で profile を選び、選んだ理由を標準エラーに1行表示します。`claude-account work` のように名前を指定した起動は、これまでどおりその profile を使います。
+
+1. 5時間枠か週次枠の使用率が90%以上の profile を、その枠のリセットまで除外します。
+2. `--resume`・`--continue`(codex は `resume`、agy は `--conversation` も)で再開するときは、前回その会話を実行した profile を使います。Claude は各 profile の `history.jsonl`、Codex は各 profile の `sessions/` で会話 ID を探します。ID がない場合や見つからない場合(agy は常に)は、同じディレクトリで最後に使った profile を使います。
+3. 同じディレクトリで実行中の profile、または1時間以内に終了した profile があれば、それを使い続けます。同時に動かす複数の session が system prompt やツール定義の prompt cache を共有できます。
+4. 残りの候補からは、週次枠のリセットが最も早い profile を選びます。期限が近い残量から使い切るためです。使用量を取得できず推定しかない profile と、枠が始まっていない profile は後に回します。
+
+全 profile が上限付近のときは、最も早く使えるようになる profile を選びます。起動後の session は途中で別アカウントへ切り替えません。
+
+使用量の取得元は次のとおりです。取得結果は5分間キャッシュし、同時に起動した複数の session は1回の取得を共有します。
+
+- Claude: profile ごとの Keychain 項目にある OAuth アクセストークンで `https://api.anthropic.com/api/oauth/usage` を読みます。トークンの更新は Claude Code に任せ、期限切れのトークンは送信しません。
+- Codex: profile の `CODEX_HOME` で `codex app-server` を起動し、`account/rateLimits/read` を読みます。
+- Antigravity: 公式の取得手段がないため、このラッパーからの起動とウォームアップの時刻をもとに5時間枠を推定します。T3 Code など他の経路で使った分は推定に入りません。
+
+### 状態を確認する
+
+```sh
+claude-account usage            # 各 profile の使用率・リセット時刻・実行中の session と、次に選ばれる profile
+claude-account usage --refresh  # キャッシュを無視して再取得
+codex-account usage
+agy-account warmup --dry-run    # ウォームアップ対象だけを表示
+```
+
+### ウォームアップ
+
+`warmup = true` のツールは、nix-darwin の launchd ジョブ `agent-account-usage`(15分ごと)が対象の profile を確認します。枠が始まっていない profile にだけ、「OK と返して」という最小のプロンプトを送ります。Claude は Haiku でツールと MCP を無効にし、Codex は推論 effort low で、どちらも会話を保存しません。agy は既定モデルの print モードで送ります。同じ profile へのウォームアップは1時間に1回までで、手動実行と launchd ジョブが重なった場合は後から始めた方が何もせず終わります。応答が5分を超えた場合は子プロセスごと停止します。手動では `claude-account warmup` で実行できます。
+
+このプロンプトは実際の利用枠をわずかに消費します。Claude では共有の `settings.json` に登録した hook もウォームアップのたびに動きます。ジョブを有効にするには `darwin-rebuild switch` で設定を反映してください。ログは `~/Library/Logs/agent-account-usage.log` に出力します。

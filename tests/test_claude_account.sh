@@ -440,6 +440,7 @@ main() {
   test_replace_requires_confirmation_and_preserves_mapping_on_failure
   test_replace_changes_only_the_selected_identity
   test_default_selection_routes_future_launches_and_can_be_cleared
+  test_usage_config_auto_selects_a_profile_per_launch
   test_default_syncs_linked_t3_provider
   test_registered_profiles_sync_to_t3
   test_default_rejects_invalid_or_unregistered_selection_without_fallback
@@ -658,6 +659,38 @@ matching = [item for item in instances if item.get("displayName") == "Claude (se
 assert len(matching) == 1 and matching[0]["enabled"] is False, "identity mismatch left provider enabled"
 PYTHON
   assert_line "$accounts/default-profile" first.work
+}
+
+test_usage_config_auto_selects_a_profile_per_launch() {
+  setup_fixture
+  local config="$FIXTURE_HOME/.config/agent-account-usage/config.toml"
+  # The usage config needs tomllib, which the fixture PATH's system python may lack.
+  ln -s "$(command -v python3)" "$FIXTURE_BIN/python3"
+  run_account auth-login personal > "$FIXTURE_ROOT/output"
+  run_account auth-login work > "$FIXTURE_ROOT/output"
+  run_account default personal > "$FIXTURE_ROOT/output"
+  mkdir -p "${config:h}"
+  printf '[claude]\nprofiles = ["work", "personal"]\nauto_select = true\n' > "$config"
+  run_account run-default 'prompt' 2> "$FIXTURE_ROOT/stderr"
+  assert_line "$CLAUDE_LOG" "config_dir=$FIXTURE_HOME/.config/claude-account/accounts/work"
+  assert_contains "$FIXTURE_ROOT/stderr" 'claude-account: using work'
+  assert_not_contains "$FIXTURE_ROOT/stderr" 'Traceback'
+  python3 - "$FIXTURE_HOME/.config/claude-account/usage-state.json" <<'PYTHON'
+import json
+import sys
+
+[session] = json.load(open(sys.argv[1]))["sessions"]
+assert session["profile"] == "work" and session["seen"] > session["started"], "session end was not recorded"
+PYTHON
+  run_account usage > "$FIXTURE_ROOT/output"
+  assert_contains "$FIXTURE_ROOT/output" 'Next launch in this directory: work (prompt cache in this directory)'
+  run_account personal
+  assert_line "$CLAUDE_LOG" "config_dir=$FIXTURE_HOME/.config/claude-account/accounts/personal"
+  printf '[claude]\nprofiles = ["missing"]\nauto_select = true\n' > "$config"
+  if run_account run-default > "$FIXTURE_ROOT/output" 2>&1; then
+    fail 'invalid usage config fell back to the default profile'
+  fi
+  assert_contains "$FIXTURE_ROOT/output" 'profile is not registered: missing'
 }
 
 test_default_rejects_invalid_or_unregistered_selection_without_fallback() {

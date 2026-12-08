@@ -108,7 +108,7 @@ test_darwin_imports_follow_macos_feature_flag() {
     "
     eval_nix "$fixture" "$expression" "$output" "$error"
     if [[ "$enabled" == true ]]; then
-      assert_json_array "$output" '["base.nix", "defaults.nix", "homebrew.nix", "auto-update.nix"]' \
+      assert_json_array "$output" '["base.nix", "defaults.nix", "homebrew.nix", "auto-update.nix", "agent-account-usage.nix"]' \
         'enabled Darwin feature imports'
     else
       assert_json_array "$output" '["base.nix"]' 'disabled Darwin feature imports'

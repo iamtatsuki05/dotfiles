@@ -41,6 +41,7 @@ tests/test_skill_distribution.py
   tests/test_agent_skill_upstreams.sh
   tests/test_claude_account.sh
   tests/test_agent_accounts.py
+  tests/test_agent_account_usage.py
   tests/test_codex_account_provider.py
   tests/test_agy_account_provider.py
   tests/test_chezmoi_migration.sh
@@ -118,6 +119,7 @@ create_runner_fixture() {
   write_fixture_zsh_script "$repo/tests/test_agent_skill_upstreams.sh" "unit:skill-upstreams"
   write_fixture_zsh_script "$repo/tests/test_claude_account.sh" "unit:claude-account"
   print -r -- 'print("unit:agent_accounts")' > "$repo/tests/test_agent_accounts.py"
+  print -r -- 'print("unit:agent_account_usage")' > "$repo/tests/test_agent_account_usage.py"
   print -r -- 'print("unit:codex_account_provider")' > "$repo/tests/test_codex_account_provider.py"
   print -r -- 'print("unit:agy_account_provider")' > "$repo/tests/test_agy_account_provider.py"
   write_fixture_zsh_script "$repo/tests/test_chezmoi_migration.sh" "unit:chezmoi"

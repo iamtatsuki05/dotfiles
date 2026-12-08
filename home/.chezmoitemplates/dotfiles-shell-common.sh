@@ -327,7 +327,7 @@ hermes-account() {
 }
 
 codex() {
-  if [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/codex-account/default.json" ] || [ -L "${XDG_CONFIG_HOME:-$HOME/.config}/codex-account/default.json" ]; then
+  if [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/codex-account/default.json" ] || [ -L "${XDG_CONFIG_HOME:-$HOME/.config}/codex-account/default.json" ] || [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/agent-account-usage/config.toml" ]; then
     codex-account run-default "$@"
   else
     command codex "$@"
@@ -335,7 +335,7 @@ codex() {
 }
 
 agy() {
-  if [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/agy-account/default.json" ] || [ -L "${XDG_CONFIG_HOME:-$HOME/.config}/agy-account/default.json" ]; then
+  if [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/agy-account/default.json" ] || [ -L "${XDG_CONFIG_HOME:-$HOME/.config}/agy-account/default.json" ] || [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/agent-account-usage/config.toml" ]; then
     agy-account run-default "$@"
   else
     command agy "$@"

@@ -115,6 +115,7 @@ run_unit_tests() {
   "$TEST_ZSH_BIN" "$REPO_ROOT/tests/test_agent_skill_upstreams.sh"
   "$TEST_ZSH_BIN" "$REPO_ROOT/tests/test_claude_account.sh"
   "$TEST_PYTHON_BIN" "$REPO_ROOT/tests/test_agent_accounts.py"
+  "$TEST_PYTHON_BIN" "$REPO_ROOT/tests/test_agent_account_usage.py"
   "$TEST_PYTHON_BIN" "$REPO_ROOT/tests/test_codex_account_provider.py"
   "$TEST_PYTHON_BIN" "$REPO_ROOT/tests/test_agy_account_provider.py"
   "$TEST_ZSH_BIN" "$REPO_ROOT/tests/test_chezmoi_migration.sh"

@@ -40,6 +40,9 @@ for line in sys.stdin:
         assert request["params"]=={"refreshToken":False}
         print(json.dumps({"method":"notice","params":{}}),flush=True)
         print(json.dumps({"id":request["id"],"result":json.loads(os.environ["TEST_ACCOUNT"])}),flush=True)
+    elif request.get("method")=="account/rateLimits/read":
+        assert "params" not in request
+        print(json.dumps({"id":request["id"],"result":{"rateLimits":{"primary":{"usedPercent":5}}}}),flush=True)
 """
         )
         executable.chmod(0o755)
@@ -112,6 +115,10 @@ for line in sys.stdin:
         call = json.loads((self.home / "call.json").read_text())
         with self.assertRaises(ProcessLookupError):
             os.kill(call["pid"], 0)
+
+    def test_rate_limits_use_the_isolated_home(self):
+        self.assertEqual(provider.rate_limits(self.home), {"rateLimits": {"primary": {"usedPercent": 5}}})
+        self.assertEqual(json.loads((self.home / "call.json").read_text())["home"], str(self.home))
 
     def test_symlinked_config_is_rejected_without_changing_its_target(self):
         source = self.home / "shared-config"

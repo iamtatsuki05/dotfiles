@@ -1230,6 +1230,9 @@ test_home_manager_and_darwin_modules_define_profiles_without_homebrew() {
   assert_contains "$DARWIN_MODULE" './defaults.nix'
   assert_contains "$DARWIN_MODULE" './homebrew.nix'
   assert_contains "$DARWIN_MODULE" './auto-update.nix'
+  assert_contains "$DARWIN_MODULE" './agent-account-usage.nix'
+  assert_contains "$REPO_ROOT/config/nix/darwin/agent-account-usage.nix" 'launchd.user.agents.agent-account-usage'
+  assert_contains "$REPO_ROOT/config/nix/darwin/agent-account-usage.nix" 'scripts/agent_account_usage.py'
 
   assert_contains "$DARWIN_BASE_MODULE" 'system.stateVersion'
   assert_contains "$DARWIN_BASE_MODULE" 'nix.enable = false'

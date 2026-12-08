@@ -9,5 +9,6 @@ in
     ./defaults.nix
     ./homebrew.nix
     ./auto-update.nix
+    ./agent-account-usage.nix
   ];
 }

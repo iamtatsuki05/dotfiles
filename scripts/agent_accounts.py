@@ -18,7 +18,7 @@ from agent_account_settings import stage_file, update_t3
 
 def validate_name(name):
     if (not re.fullmatch(r"[a-z0-9_][a-z0-9_.-]*", name)
-            or name in {"help", "default", "list", "run-default", "auth-login"}):
+            or name in {"help", "default", "list", "run-default", "auth-login", "usage", "warmup"}):
         raise ValueError(f"invalid or reserved profile name: {name}")
     return name
 
@@ -243,7 +243,8 @@ def main(tool, arguments):
     if tool not in ("agy", "codex", "dsh", "hermes", "pi"):
         raise ValueError("expected agy, codex, dsh, hermes or pi")
     if tool != "hermes" and (not arguments or arguments[0] in ("help", "--help", "-h")):
-        print(f"Usage: {tool}-account auth-login PROFILE [--replace] | list | default [PROFILE|--clear] | PROFILE [ARGS...]")
+        usage = " | usage [--refresh] | warmup [--dry-run]" if tool in ("codex", "agy") else ""
+        print(f"Usage: {tool}-account auth-login PROFILE [--replace] | list | default [PROFILE|--clear]{usage} | PROFILE [ARGS...]")
         return 0
     if sys.version_info < (3, 11):
         raise ValueError(f"{tool}-account requires Python 3.11 or later")
@@ -260,8 +261,21 @@ def main(tool, arguments):
         if args:
             accounts.select(None if args[0] == "--clear" else args[0])
         print(accounts.selected() or "No default profile selected (native login).")
+    elif cmd in ("usage", "warmup") and tool in ("codex", "agy"):
+        return importlib.import_module("agent_account_usage").main([tool, *arguments])
     elif cmd == "run-default":
-        return accounts.run(accounts.selected(), args)
+        if tool not in ("codex", "agy"):
+            return accounts.run(accounts.selected(), args)
+        usage = importlib.import_module("agent_account_usage")
+        chosen = usage.select(tool, args, os.getpid())
+        if chosen is None:
+            return accounts.run(accounts.selected(), args)
+        status = accounts.run(chosen, args)
+        try:
+            usage.touch(tool, os.getpid())
+        except (ValueError, OSError) as error:
+            print(f"WARNING: could not record the session end: {error}", file=sys.stderr)
+        return status
     else:
         return accounts.run(validate_name(cmd), args)
     return 0

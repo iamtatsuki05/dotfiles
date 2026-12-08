@@ -15,6 +15,8 @@ Usage:
   claude-account default [<profile>|--clear]
   claude-account repair <profile>
   claude-account list
+  claude-account usage [--refresh]
+  claude-account warmup [--dry-run]
   claude-account ps [<profile>]
   claude-account kill <profile>|--all --force
   claude-account help | --help | -h
@@ -27,6 +29,10 @@ Local transcripts are shared for explicit --resume across profiles.
 --replace requires confirmation before replacing an existing identity.
 The shell's claude function and linked T3 Code provider use the saved default.
 With T3 settings linked, auth-login and list also sync named Claude providers.
+
+usage and warmup need a [claude] section in
+$XDG_CONFIG_HOME/agent-account-usage/config.toml. With auto_select = true,
+the shell's claude function picks a profile per launch instead of the default.
 
 ps lists current-user lock holders and their descendants (PID, PPID, TTY).
 kill requires --force and sends SIGKILL; unfinished work can be lost.
@@ -46,7 +52,7 @@ validate_profile() {
       echo "ERROR: invalid profile name: $profile" >&2
       return 2
       ;;
-    auth-login|repair|default|run-default|list|ps|kill|man|help|add|add-token|token|__auth-login|__repair-login|__run-login|__list-login)
+    auth-login|repair|default|run-default|list|usage|warmup|ps|kill|man|help|add|add-token|token|__auth-login|__repair-login|__run-login|__list-login)
       echo "ERROR: reserved profile name: $profile" >&2
       return 2
       ;;
@@ -135,6 +141,7 @@ except BlockingIOError:
 
 environment = os.environ.copy()
 environment["CLAUDE_ACCOUNT_LOCK_HELD"] = lock_mode
+record_end = environment.pop("CLAUDE_ACCOUNT_USAGE_TOUCH", None) == "1"
 process = subprocess.Popen([script, *arguments], env=environment)
 
 
@@ -146,7 +153,12 @@ def forward_signal(signum, _frame):
 signal.signal(signal.SIGINT, lambda _signum, _frame: None)
 signal.signal(signal.SIGTERM, forward_signal)
 signal.signal(signal.SIGHUP, forward_signal)
-raise SystemExit(process.wait())
+status = process.wait()
+if record_end:
+    # Mark when this auto-selected session ended so later launches can reuse its prompt cache.
+    usage_script = os.path.join(os.path.dirname(script), "agent_account_usage.py")
+    subprocess.run([sys.executable, usage_script, "claude", "touch", "--pid", str(os.getpid())], check=False)
+raise SystemExit(status)
 PY
 }
 
@@ -685,8 +697,17 @@ main() {
       [[ $# -le 2 ]] || { usage >&2; return 2; }
       default_profile "${2:-}"
       ;;
+    usage|warmup)
+      exec python3 "$(dirname "${BASH_SOURCE[0]}")/agent_account_usage.py" claude "$@"
+      ;;
     run-default)
       shift
+      profile="$(python3 "$(dirname "${BASH_SOURCE[0]}")/agent_account_usage.py" claude select --pid "$$" -- "$@")" || return 1
+      if [[ -n "$profile" ]]; then
+        select_profile "$profile"
+        export CLAUDE_ACCOUNT_USAGE_TOUCH=1
+        run_with_login_lock shared __run-login "$profile" "$@"
+      fi
       if [[ ! -e "$CONFIG_DIR/default-profile" && ! -L "$CONFIG_DIR/default-profile" ]]; then
         exec claude "$@"
       fi

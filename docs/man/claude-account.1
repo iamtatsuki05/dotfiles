@@ -18,6 +18,12 @@ claude-account \- run Claude Code with isolated account profiles
 .br
 .B claude-account list
 .br
+.B claude-account usage
+.RB [ --refresh ]
+.br
+.B claude-account warmup
+.RB [ --dry-run ]
+.br
 .B claude-account ps
 .RI [ profile ]
 .br
@@ -56,6 +62,20 @@ Repair onboarding state after verifying the registered identity.
 List registered login profiles.
 With T3 settings linked, also synchronize one named Claude provider per profile.
 Profiles requiring login are disabled. Successful auth-login enables the provider.
+.TP
+.BR "usage " [ --refresh ]
+Show each configured profile's five-hour and weekly usage, reset times and
+running sessions, and the profile the next launch in this directory would use.
+Requires a [claude] section in agent-account-usage/config.toml.
+With auto_select = true, run-default picks a profile per launch instead of the
+default: resumed sessions keep their profile, a profile used in the same
+directory within an hour is kept for prompt caching, and otherwise the profile
+whose weekly window resets first is used. Profiles at 90% or more are skipped.
+.TP
+.BR "warmup " [ --dry-run ]
+Send a minimal Haiku prompt to configured profiles whose windows have not
+started. The agent-account-usage launchd job does this every 15 minutes when
+warmup = true. Each warm-up consumes a little quota.
 .TP
 .BI "ps " [profile]
 List current-user processes attached to profile login locks
@@ -99,6 +119,7 @@ claude-account kill --all --force
 .B XDG_CONFIG_HOME
 Absolute configuration root; defaults to $HOME/.config.
 Profiles live under claude-account/accounts/PROFILE.
+Usage selection reads agent-account-usage/config.toml.
 .SH EXIT STATUS
 Zero indicates success, including no matching processes.
 Nonzero indicates an invalid argument, discovery error or signal failure.

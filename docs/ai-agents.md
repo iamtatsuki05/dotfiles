@@ -406,3 +406,58 @@ codexbar usage --provider claude --all-accounts --format json --pretty
 ```
 
 This list does not discover `CLAUDE_CONFIG_DIR` profiles. No synchronization of setup-tokens or short-lived OAuth tokens is added. Renew expired Web sessions in CodexBar. Cookies are login credentials: never put them in Git or chat. See [CodexBar's authentication and multi-account documentation](https://github.com/steipete/CodexBar/blob/v0.56.3/docs/claude.md). You can also run `claude-account work /usage` to inspect the selected profile directly.
+
+## Usage-aware account selection and warm-up
+
+When enabled in a config file, `claude-account`, `codex-account` and `agy-account` choose the account for each launch from its usage and reset times. They also send a small request to idle accounts so that their five-hour and weekly windows start counting down. Without the config file nothing changes.
+
+Name the tools and profiles explicitly in `~/.config/agent-account-usage/config.toml` (under `XDG_CONFIG_HOME` when set):
+
+```toml
+[claude]
+profiles = ["elyza", "personal"]
+auto_select = true   # pick a profile for unnamed claude launches
+warmup = true        # start idle profiles' windows from the launchd job
+
+[codex]
+profiles = ["work", "personal"]
+auto_select = true
+
+[agy]
+profiles = ["tatsuki", "satuki"]
+warmup = true
+```
+
+`profiles` accepts registered profiles only. Unregistered names, unknown keys and non-boolean values are errors.
+
+### How a launch picks a profile
+
+With `auto_select = true`, unnamed launches (the `claude`, `codex` and `agy` shell functions and `run-default`) pick a profile in this order and print the reason on stderr. Named launches such as `claude-account work` still use that profile.
+
+1. Skip profiles whose five-hour or weekly window is at 90% or more, until that window resets.
+2. When resuming with `--resume` or `--continue` (also `resume` for codex and `--conversation` for agy), use the profile that ran the conversation. Claude looks up the session ID in each profile's `history.jsonl`, and Codex in each profile's `sessions/`. Without an ID, when it is not found, and always for agy, the profile last used in the same directory is used.
+3. Keep a profile that is running in the same directory, or that ended there within the last hour. Concurrent sessions then share the prompt cache for the system prompt and tool definitions.
+4. Otherwise pick the profile whose weekly window resets first, so quota that is about to expire is spent first. Profiles with only an estimate, and profiles whose windows have not started, come later.
+
+If every profile is near its limit, the one that becomes usable first is chosen. A running session never moves to another account.
+
+Usage comes from the following sources. Readings are cached for five minutes, and concurrent launches share one fetch.
+
+- Claude: the profile's Keychain OAuth access token reads `https://api.anthropic.com/api/oauth/usage`. Claude Code keeps refreshing the token; expired tokens are never sent.
+- Codex: `codex app-server` runs with the profile's `CODEX_HOME` and answers `account/rateLimits/read`.
+- Antigravity: there is no official usage source, so the five-hour window is estimated from launches and warm-ups made through this wrapper. Usage from other launchers such as T3 Code is not counted.
+
+### Inspect the state
+
+```sh
+claude-account usage            # usage, reset times and running sessions per profile, plus the next pick
+claude-account usage --refresh  # ignore the cache
+codex-account usage
+agy-account warmup --dry-run    # list the profiles a warm-up would touch
+```
+
+### Warm-up
+
+With `warmup = true`, the nix-darwin launchd job `agent-account-usage` checks the profiles every 15 minutes. It sends a minimal "reply OK" prompt only to profiles whose windows have not started. Claude uses Haiku without tools or MCP servers, Codex uses low reasoning effort, and neither saves the session. agy uses its default model in print mode. Each profile is warmed up at most once an hour; when a manual run overlaps the launchd job, the later one does nothing. A reply slower than five minutes stops the whole process group. Run `claude-account warmup` to do it by hand.
+
+The prompt consumes a little real quota. For Claude, hooks registered in the shared `settings.json` also run on each warm-up. Apply the job with `darwin-rebuild switch`. Logs go to `~/Library/Logs/agent-account-usage.log`.

@@ -100,7 +100,7 @@ def login(home: Path) -> None:
         raise RuntimeError(f"Codex login failed with exit status {result.returncode}")
 
 
-def read_account(home: Path) -> dict:
+def app_server_request(home: Path, method: str, params: dict | None = None) -> dict:
     process = subprocess.Popen(
         ["codex", *launch_arguments(home, []), "app-server"],
         env=environment(home), cwd=home, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -112,7 +112,7 @@ def read_account(home: Path) -> dict:
             "capabilities": {"experimentalApi": True},
         }},
         {"method": "initialized"},
-        {"id": 2, "method": "account/read", "params": {"refreshToken": False}},
+        {"id": 2, "method": method, **({} if params is None else {"params": params})},
     ]
     try:
         process.stdin.write(b"".join((json.dumps(message) + "\n").encode() for message in messages))
@@ -126,7 +126,7 @@ def read_account(home: Path) -> dict:
                     break
                 chunk = os.read(process.stdout.fileno(), 65536)
                 if not chunk:
-                    raise RuntimeError("Codex app-server exited before returning account status")
+                    raise RuntimeError(f"Codex app-server exited before answering {method}")
                 buffer += chunk
                 while b"\n" in buffer:
                     line, buffer = buffer.split(b"\n", 1)
@@ -134,13 +134,13 @@ def read_account(home: Path) -> dict:
                     if response.get("id") not in (1, 2):
                         continue
                     if "error" in response:
-                        raise RuntimeError("Codex app-server could not read account status")
+                        raise RuntimeError(f"Codex app-server could not answer {method}")
                     if response["id"] == 2:
                         result = response.get("result")
                         if not isinstance(result, dict):
-                            raise RuntimeError("Codex app-server returned invalid account status")
+                            raise RuntimeError(f"Codex app-server returned an invalid {method} result")
                         return result
-        raise RuntimeError("Codex account status timed out")
+        raise RuntimeError(f"Codex app-server {method} timed out")
     finally:
         process.terminate()
         try:
@@ -150,6 +150,14 @@ def read_account(home: Path) -> dict:
             process.wait()
         process.stdin.close()
         process.stdout.close()
+
+
+def read_account(home: Path) -> dict:
+    return app_server_request(home, "account/read", {"refreshToken": False})
+
+
+def rate_limits(home: Path) -> dict:
+    return app_server_request(home, "account/rateLimits/read")
 
 
 def identity(home: Path) -> str | None:
