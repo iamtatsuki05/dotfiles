@@ -79,6 +79,10 @@ jobs:
         with:
           python-version: "3.13"
 
+      - name: Install Python test dependencies
+        # dsh-account reads DeepSeek Harness credentials with PyYAML.
+        run: python -m pip install pyyaml==6.0.2
+
       - name: Set up Node.js 22
         uses: actions/setup-node@v4
         with:
