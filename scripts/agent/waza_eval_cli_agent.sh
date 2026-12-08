@@ -265,6 +265,10 @@ run_direct_or_mise() {
     return
   fi
 
+  if [[ "$mise_tool" == "shell:hermes" ]]; then
+    fail "hermes CLI is not on PATH. Install it with: curl -fsSL https://hermesagent.com/install.sh | bash"
+  fi
+
   command -v mise >/dev/null 2>&1 || fail "$bin CLI is not on PATH and mise is not available"
   MISE_CONFIG_FILE="${MISE_CONFIG_FILE:-$REPO_ROOT/config/mise/config.toml}" mise exec "$mise_tool" -- "$bin" "$@"
 }
@@ -342,7 +346,7 @@ run_cli_agent() {
         "$prompt" >"$stdout_file" 2>"$stderr_file"
       ;;
     hermes)
-      (cd "$workspace" && HERMES_ACCEPT_HOOKS=1 run_direct_or_mise "pipx:git+https://github.com/NousResearch/hermes-agent.git" hermes \
+      (cd "$workspace" && HERMES_ACCEPT_HOOKS=1 run_direct_or_mise "shell:hermes" hermes \
         --accept-hooks \
         --yolo \
         -z "$prompt") >"$stdout_file" 2>"$stderr_file"

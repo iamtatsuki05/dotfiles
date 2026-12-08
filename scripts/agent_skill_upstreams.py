@@ -46,7 +46,7 @@ MISE_TOOLS_BY_REVIEW_AGENT = {
     "deepseek": "npm:@deepseek-ai/dsh",
     "cursor-agent": "http:cursor-agent",
     "devin": "http:devin",
-    "hermes": "pipx:git+https://github.com/NousResearch/hermes-agent.git",
+    "hermes": "shell:hermes",
     "opencode": "opencode",
     "openclaw": "npm:openclaw",
     "pi": "npm:@earendil-works/pi-coding-agent",
@@ -287,6 +287,8 @@ def run_direct_or_mise(
         return run_command(command, cwd, env)
 
     mise_tool = MISE_TOOLS_BY_REVIEW_AGENT[review_agent]
+    if mise_tool == "shell:hermes":
+        raise UpstreamError("hermes CLI is not on PATH. Install it with: curl -fsSL https://hermesagent.com/install.sh | bash")
     if mise_tool.startswith("brew-cask:"):
         cask = mise_tool.removeprefix("brew-cask:")
         raise UpstreamError(f"{command[0]} CLI is not on PATH. Install it with: brew install --cask {cask}")
