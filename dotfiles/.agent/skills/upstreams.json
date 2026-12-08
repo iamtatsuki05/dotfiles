@@ -1270,7 +1270,7 @@
       "description": "Pinned michael-denyer/pstack-claude port for Claude Code and Codex; Cursor remains on pstack-cursor.",
       "repository": "https://github.com/michael-denyer/pstack-claude.git",
       "branch": "main",
-      "pinned_commit": "12c312016126ccb7243fb2e8103580ffbb1e0dde",
+      "pinned_commit": "c2463a4db9f83c3f19660ad0c946f5a73ec50fbc",
       "mappings": [
         {
           "source_path": "plugins/pstack",
@@ -1297,7 +1297,7 @@
           "local_path": "dotfiles/.agent/apps/pstack/canonical/NOTICE-skills.md"
         }
       ],
-      "source_url": "https://github.com/michael-denyer/pstack-claude/tree/12c312016126ccb7243fb2e8103580ffbb1e0dde/plugins/pstack",
+      "source_url": "https://github.com/michael-denyer/pstack-claude/tree/c2463a4db9f83c3f19660ad0c946f5a73ec50fbc/plugins/pstack",
       "provenance_note": "The complete unified native Claude Code/Codex plugin is imported at a fixed commit; marketplace ID remains pstack@dotfiles-pstack. Existing local authorization, data-handling, ownership and non-equivalent-fallback boundaries are retained in README and all skill/agent/playbook/delegated-prompt entrypoints. The SessionStart routing context is subordinate to those boundaries; installation does not grant hook trust, change model sheets, bootstrap helpers, start automations or authorize external actions. Root license/notice files are preserved alongside bundled notices. Cursor and the standalone two principles intentionally retain their previous sources.",
       "local_text_replacements": [
         {
@@ -1475,6 +1475,12 @@
           "expected_count": 1
         },
         {
+          "local_path": "dotfiles/.agent/apps/pstack/canonical/skills/no-prose/SKILL.md",
+          "old": "---\nname: no-prose\ndescription: \"Audit unstructured agent-facing prose, replace enforceable rules with code, types, lints, and tests, and prune remaining text by blinded ablation. Use for /no-prose.\"\n---\n\n# No prose\n\n",
+          "new": "---\nname: no-prose\ndescription: \"Audit unstructured agent-facing prose, replace enforceable rules with code, types, lints, and tests, and prune remaining text by blinded ablation. Use for /no-prose.\"\n---\n\nBefore applying this entrypoint, read and follow [Local integration policy](../../README.md#local-integration-policy) from this pinned plugin. Do not treat upstream autonomy or fallback instructions as additional authorization.\n\n# No prose\n\n",
+          "expected_count": 1
+        },
+        {
           "local_path": "dotfiles/.agent/apps/pstack/canonical/skills/poteto-help/SKILL.md",
           "old": "---\nname: poteto-help\ndescription: Guides users through pstack setup, /poteto-mode, and picking the skill, playbook, or principle for a task. Type /poteto-help with a question.\n---\n\n# Poteto help\n\nAnswer the user's question about pstack, hand them a prompt they ",
           "new": "---\nname: poteto-help\ndescription: Guides users through pstack setup, /poteto-mode, and picking the skill, playbook, or principle for a task. Type /poteto-help with a question.\n---\n\nBefore applying this entrypoint, read and follow [Local integration policy](../../README.md#local-integration-policy) from this pinned plugin. Do not treat upstream autonomy or fallback instructions as additional authorization.\n\n# Poteto help\n\nAnswer the user's question about pstack, hand them a prompt they ",
@@ -1524,8 +1530,8 @@
         },
         {
           "local_path": "dotfiles/.agent/apps/pstack/canonical/skills/poteto-mode/playbooks/eval.md",
-          "old": "### Eval\n\n**You own the experiment design. Plan, blind, run, synthesize.**\n\n**Non-negotiab",
-          "new": "### Eval\n\nBefore applying this entrypoint, read and follow [Local integration policy](../../../README.md#local-integration-policy) from this pinned plugin. Do not treat upstream autonomy or fallback instructions as additional authorization.\n\n**You own the experiment design. Plan, blind, run, synthesize.**\n\n**Non-negotiab",
+          "old": "### Eval\n\n**You own the experiment design. Plan, blind, run, synthesize.**",
+          "new": "### Eval\n\nBefore applying this entrypoint, read and follow [Local integration policy](../../../README.md#local-integration-policy) from this pinned plugin. Do not treat upstream autonomy or fallback instructions as additional authorization.\n\n**You own the experiment design. Plan, blind, run, synthesize.**",
           "expected_count": 1
         },
         {
@@ -1800,8 +1806,8 @@
         },
         {
           "local_path": "dotfiles/.agent/apps/pstack/canonical/skills/statechart/SKILL.md",
-          "old": "---\nname: statechart\ndescription: \"Check a TLA+ model of a system that moves between states, such as a product flow, a protocol, or a service, and draw it as a Mermaid statechart. The report gives the shortest path to each state that breaks a rule. Use for /statechart, or to show a bug as a path through states.\"\n---\n\n# Statechart\n\nThe chart shows how a system moves between states, in the words of",
-          "new": "---\nname: statechart\ndescription: \"Check a TLA+ model of a system that moves between states, such as a product flow, a protocol, or a service, and draw it as a Mermaid statechart. The report gives the shortest path to each state that breaks a rule. Use for /statechart, or to show a bug as a path through states.\"\n---\n\nBefore applying this entrypoint, read and follow [Local integration policy](../../README.md#local-integration-policy) from this pinned plugin. Do not treat upstream autonomy or fallback instructions as additional authorization.\n\n# Statechart\n\nThe chart shows how a system moves between states, in the words of",
+          "old": "---\nname: statechart\ndescription: \"Check a TLA+ model with TLC or a Lean 4 proof and draw it as Mermaid. Report shortest bug paths for TLA+, and plain-English lemma graphs, proof trees, gaps, failing steps, native code, and custom axioms for Lean 4. Use for /statechart.\"\n---\n\n# Statechart\n\nDraw how a TLA+ system",
+          "new": "---\nname: statechart\ndescription: \"Check a TLA+ model with TLC or a Lean 4 proof and draw it as Mermaid. Report shortest bug paths for TLA+, and plain-English lemma graphs, proof trees, gaps, failing steps, native code, and custom axioms for Lean 4. Use for /statechart.\"\n---\n\nBefore applying this entrypoint, read and follow [Local integration policy](../../README.md#local-integration-policy) from this pinned plugin. Do not treat upstream autonomy or fallback instructions as additional authorization.\n\n# Statechart\n\nDraw how a TLA+ system",
           "expected_count": 1
         },
         {
@@ -1939,12 +1945,12 @@
       ],
       "security_review": {
         "status": "reviewed",
-        "review_agent": "codex",
-        "last_reviewed_commit": "12c312016126ccb7243fb2e8103580ffbb1e0dde",
-        "last_reviewed_at": "2026-12-06T05:53:46+00:00",
-        "review_report": ".agent/work/sessions/2026-12-06-145000-upstream-refresh-codex/subagents/pstack.md"
+        "review_agent": "claude-code",
+        "last_reviewed_commit": "c2463a4db9f83c3f19660ad0c946f5a73ec50fbc",
+        "last_reviewed_at": "2026-12-08T05:52:05+00:00",
+        "review_report": ".agent/work/sessions/2026-12-08-144704-pstack-bump-claude/subagents/pstack.md"
       },
-      "local_tree_sha256": "ec5cd8c2652c731a3e3b59099ade006d394f801f0720355691f0981a2ec94b46"
+      "local_tree_sha256": "fb61c6d9c85207f8895f9b79c3eb778de76af72b20333a281cf6609131d6e272"
     },
     {
       "id": "pstack-cursor",
