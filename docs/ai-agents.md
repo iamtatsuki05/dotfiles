@@ -189,6 +189,20 @@ The official Notion CLI `ntn` is a mise tool (`"npm:ntn" = "latest"`). The share
 Authenticate with `ntn login`, or export a personal access token as `NOTION_API_TOKEN`. Both methods act with your own Notion permissions, so an agent can read every page your account can read and change every page it can edit. Guests and restricted members can neither log in nor create personal access tokens. With several workspaces, select one per command with `NOTION_WORKSPACE_ID`, or pass a per-workspace token in `NOTION_API_TOKEN` only to the command that needs it. Avoid exporting a token in shell startup files.
 Start a new agent conversation to discover the added skill.
 
+## Graphify code knowledge graphs
+
+The [Graphify](https://github.com/Graphify-Labs/graphify) (Apache-2.0) CLI is a mise tool (`"pipx:graphifyy"`, version `0.9.128`). Only the CLI is installed; `graphify install` is not run. That command writes guidance into each project's `AGENTS.md` or `CLAUDE.md` and registers hooks before Read and Bash calls, which conflicts with the existing rules and pstack routing.
+
+Run it by hand in the target repository when reading a large codebase.
+
+```sh
+GRAPHIFY_BACKEND=none graphify extract . --code-only
+graphify query "<question>"
+graphify path "A" "B"
+```
+
+Code is parsed locally with tree-sitter and is not sent anywhere. The semantic pass over docs, PDFs and images picks a provider from the API keys that are set; Kimi routes to servers in China. Pass `GRAPHIFY_BACKEND=none` and `--code-only` to avoid sending content. Output goes to `graphify-out/` in the target repository; add it to `.gitignore` when needed.
+
 ## Pstack workflows
 
 Claude Code and Codex use the pinned [michael-denyer/pstack-claude](https://github.com/michael-denyer/pstack-claude) port (`c2463a4db9f8`, version `0.9.179`) in `dotfiles/.agent/apps/pstack/canonical`. Cursor retains `cursor/plugins@ab87fbc2134c`, version `0.15.51`, in `dotfiles/.agent/apps/pstack/cursor`. The two standalone principles retain their separate source and explicit-invocation policy.

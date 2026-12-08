@@ -13,6 +13,8 @@ poetry = "latest"
 "pipx:markitdown" = "latest"
 "pipx:google-colab-cli" = "latest"
 "pipx:arxiv-latex-cleaner" = "1.4.2"
+# graphify は CLI のみ導入。`graphify install` による常時オン化(AGENTS.md・hook 書き込み)はしない。
+"pipx:graphifyy" = { version = "0.9.128", uvx_args = "--python 3.13" }
 rust = "latest"
 chezmoi = "latest"
 # ai

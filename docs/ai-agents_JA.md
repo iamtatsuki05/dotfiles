@@ -187,6 +187,20 @@ Notion公式CLIの `ntn` を、miseのツール（`"npm:ntn" = "latest"`）と�
 認証は `ntn login` か、個人用アクセストークンを `NOTION_API_TOKEN` に設定して行います。どちらの方法でも本人のNotion権限で動くため、Agentはあなたのアカウントで閲覧できるページを読み、編集できるページを変更できます。ゲストと制限付きメンバーは、ログインも個人用アクセストークンの作成もできません。複数のworkspaceを使う場合は、`NOTION_WORKSPACE_ID` でコマンドごとに対象を指定するか、workspaceごとのトークンを必要なコマンドにだけ `NOTION_API_TOKEN` で渡してください。shellの起動ファイルでトークンを常時exportすることは避けてください。
 追加したskillは新しいAgentの会話で読み込んでください。
 
+## Graphifyによるコードベースの知識グラフ
+
+[Graphify](https://github.com/Graphify-Labs/graphify)（Apache-2.0）のCLIを、miseのツール（`"pipx:graphifyy"`、version `0.9.128`）として導入します。入れるのはCLIだけで、`graphify install` は実行しません。このコマンドは各プロジェクトの `AGENTS.md` や `CLAUDE.md` への指示の書き込みと、ReadやBashの前に動くhookの登録を行い、既存の規約やpstackの誘導と競合するためです。
+
+大きなコードベースを読むときに、対象のリポジトリで手動で実行します。
+
+```sh
+GRAPHIFY_BACKEND=none graphify extract . --code-only
+graphify query "<question>"
+graphify path "A" "B"
+```
+
+コードはtree-sitterでローカルに解析し、外部へ送信しません。文書・PDF・画像の解析は設定済みのAPIキーから送信先を自動で選び、Kimiを選んだ場合は中国のサーバーへ送ります。送信を避けるときは `GRAPHIFY_BACKEND=none` と `--code-only` を指定してください。結果は対象リポジトリの `graphify-out/` に書き出されるため、必要に応じて `.gitignore` に追加してください。
+
 ## Pstackのワークフロー
 
 Claude CodeとCodexには、固定した [michael-denyer/pstack-claude](https://github.com/michael-denyer/pstack-claude) 版（`c2463a4db9f8`、version `0.9.179`）を `dotfiles/.agent/apps/pstack/canonical` から配布します。Cursorは `cursor/plugins@ab87fbc2134c`、version `0.15.51` を `dotfiles/.agent/apps/pstack/cursor` に保持します。独立した2個の原則skillは、従来の導入元と明示呼び出しの方針を維持します。
