@@ -15,6 +15,8 @@ poetry = "latest"
 "pipx:arxiv-latex-cleaner" = "1.4.2"
 # graphify は CLI のみ導入。`graphify install` による常時オン化(AGENTS.md・hook 書き込み)はしない。
 "pipx:graphifyy" = { version = "0.9.128", uvx_args = "--python 3.13" }
+# pif (erodner/pif, AGPL-3.0) は PyPI 未公開のため GitHub tag から導入。extra なしの rules-only 構成。
+"pipx:erodner/pif" = { version = "v2.0.0", uvx_args = "--python 3.13" }
 rust = "latest"
 chezmoi = "latest"
 # ai
