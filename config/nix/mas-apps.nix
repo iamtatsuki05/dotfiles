@@ -1,6 +1,5 @@
 {
   "BetterSnapTool" = 417375580;
-  "Blackmagic Disk Speed Test" = 425264550;
   "CleverFiles Duplicates Finder" = 1152611077;
   "Compressor" = 424390742;
   "DaVinci Resolve" = 571213070;
@@ -20,9 +19,7 @@
   "Notion Web Clipper" = 1559269364;
   "Numbers" = 409203825;
   "Pages" = 409201541;
-  "Perplexity" = 6714467650;
   "Pieoneer" = 6739781207;
-  "Prime Video" = 545519333;
   "RunCat Neo" = 6757801838;
   "ScreenPointer" = 1368204906;
   "Speedtest" = 1153157709;
