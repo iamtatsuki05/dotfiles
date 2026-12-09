@@ -10,7 +10,6 @@ daisydisk
 firefox
 git-credential-manager
 google-chrome
-iterm2
 keycastr
 ngrok
 notion

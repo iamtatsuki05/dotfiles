@@ -15,7 +15,6 @@ cask	amazon-photos	no-nixpkg-mapping
 cask	android-studio	nix-package-is-linux-only
 cask	antigravity	no-nixpkg-mapping
 cask	battery	no-nixpkg-mapping
-cask	chatgpt-atlas	no-nixpkg-mapping
 cask	claude	no-nixpkg-mapping
 cask	claude-code@latest	managed-by-mise:claude-code
 cask	cleanshot	no-nixpkg-mapping
@@ -42,10 +41,8 @@ cask	pliim	no-nixpkg-mapping
 cask	popclip	no-nixpkg-mapping
 cask	qtspim	nix-package-is-linux-only
 cask	sensei	no-nixpkg-mapping
-cask	sourcetree	no-nixpkg-mapping
 cask	stablyai/orca/orca	no-nixpkg-mapping
 cask	steermouse	no-nixpkg-mapping
-cask	superset	no-nixpkg-mapping
 cask	superwhisper	no-nixpkg-mapping
 cask	t3-code	no-nixpkg-mapping
 cask	tailscale-app	requires-macos-pkg-and-system-extension

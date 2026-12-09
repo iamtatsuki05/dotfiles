@@ -620,8 +620,6 @@ test_repository_migration_moves_available_formulae_and_gui_apps_to_nix() {
     "alt-tab-macos"
     "betterdisplay"
     "daisydisk"
-    "dotfiles.rancher-desktop"
-    "iterm2"
     "mas"
     "raycast"
     "rectangle-pro"
@@ -652,7 +650,10 @@ test_repository_migration_moves_available_formulae_and_gui_apps_to_nix() {
   assert_not_contains "$NIX_GUI_COMMON_PACKAGE_NAMES_FILE" '"claude-code"'
   assert_not_contains "$NIX_GUI_MACOS_PACKAGE_NAMES_FILE" '"karabiner-elements"'
   assert_contains "$REPO_ROOT/config/nix/cask-to-nix.tsv" $'firefox\tfirefox\tcommon'
-  assert_contains "$REPO_ROOT/config/nix/cask-to-nix.tsv" $'rancher\tdotfiles.rancher-desktop\tmacos'
+  assert_not_contains "$REPO_ROOT/config/nix/cask-to-nix.tsv" $'rancher\t'
+  assert_not_contains "$NIX_GUI_MACOS_PACKAGE_NAMES_FILE" '"dotfiles.rancher-desktop"'
+  assert_not_contains "$NIX_GUI_MACOS_PACKAGE_NAMES_FILE" '"iterm2"'
+  assert_not_contains "$NIX_GUI_COMMON_PACKAGE_NAMES_FILE" '"neohtop"'
   assert_contains "$REPO_ROOT/config/nix/cask-to-nix.tsv" $'zed\tzed-editor\tlinux'
 
   for nix_attr in "${common_gui_attrs[@]}"; do
@@ -689,13 +690,15 @@ test_repository_migration_moves_available_formulae_and_gui_apps_to_nix() {
   assert_contains "$UNMAPPED_HOMEBREW_FILE" $'brew	claude-code	managed-by-mise:claude-code'
   assert_contains "$UNMAPPED_HOMEBREW_FILE" $'brew	codex	managed-by-mise:codex'
   assert_contains "$MIGRATED_MAS_APPS_FILE" $'Alfred	nix	alfred'
-  assert_contains "$MIGRATED_MAS_APPS_FILE" $'Affinity Photo	brew	affinity-photo'
+  assert_not_contains "$MIGRATED_MAS_APPS_FILE" 'affinity-photo'
   assert_contains "$HOMEBREW_FALLBACK_FILE" 'taps = ['
   assert_contains "$HOMEBREW_FALLBACK_FILE" '"cloudflare/cloudflare"'
   assert_contains "$HOMEBREW_FALLBACK_FILE" '"stablyai/orca"'
   assert_contains "$HOMEBREW_FALLBACK_FILE" 'casks = ['
   assert_contains "$HOMEBREW_FALLBACK_FILE" '"affinity"'
-  assert_contains "$HOMEBREW_FALLBACK_FILE" '"affinity-photo"'
+  for cask in chatgpt chatgpt-atlas goland rustrover webstorm datagrip pycharm affinity-designer affinity-photo affinity-publisher superset comet windows-app sourcetree iriunwebcam moom; do
+    assert_not_contains "$HOMEBREW_FALLBACK_FILE" "\"$cask\""
+  done
   assert_not_contains "$HOMEBREW_FALLBACK_FILE" '"background-music"'
   assert_contains "$HOMEBREW_FALLBACK_FILE" '"ghostty"'
   assert_contains "$HOMEBREW_FALLBACK_FILE" '"karabiner-elements"'
@@ -714,11 +717,12 @@ test_repository_migration_moves_available_formulae_and_gui_apps_to_nix() {
   assert_contains "$HOMEBREW_FALLBACK_FILE" '"adpyke.codesnap"'
   assert_contains "$HOMEBREW_FALLBACK_FILE" 'unsupportedUvPackages = ['
   assert_contains "$HOMEBREW_FALLBACK_FILE" '"claude-monitor"'
-  assert_contains "$DOTFILES_PACKAGES_FILE" 'pname = "rancher-desktop"'
-  assert_contains "$DOTFILES_PACKAGES_FILE" 'Rancher.Desktop-${version}-mac.aarch64.zip'
-  assert_contains "$DOTFILES_PACKAGES_FILE" 'Rancher.Desktop-${version}-mac.x86_64.zip'
+  assert_not_contains "$DOTFILES_PACKAGES_FILE" 'rancher-desktop'
   assert_file "$MAS_APPS_FILE"
   assert_not_contains "$MAS_APPS_FILE" '"Messenger"'
+  assert_not_contains "$MAS_APPS_FILE" '"Perplexity"'
+  assert_not_contains "$MAS_APPS_FILE" '"Prime Video"'
+  assert_not_contains "$MAS_APPS_FILE" '"Blackmagic Disk Speed Test"'
   assert_contains "$MAS_APPS_FILE" '"Xcode" = 497799835;'
   assert_not_contains "$MAS_APPS_FILE" '"Alfred"'
 }

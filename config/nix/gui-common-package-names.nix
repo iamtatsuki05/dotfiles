@@ -6,7 +6,6 @@
   "git-credential-manager"
   "google-chrome"
   "jetbrains-toolbox"
-  "neohtop"
   "ngrok"
   "obs-studio"
   "obsidian"

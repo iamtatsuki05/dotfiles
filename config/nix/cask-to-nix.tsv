@@ -15,14 +15,12 @@ freefilesync	freefilesync	linux
 ghostty	ghostty	linux
 git-credential-manager	git-credential-manager	common
 google-chrome	google-chrome	common
-iterm2	iterm2	macos
 keycastr	keycastr	macos
 lyraphase/pcloud/pcloud-drive	pcloud	linux
 ngrok	ngrok	common
 notion	notion-app	macos
 orbstack	orbstack	macos
 qtspim	qtspim	linux
-rancher	dotfiles.rancher-desktop	macos
 raycast	raycast	macos
 rectangle-pro	rectangle-pro	macos
 slack	slack	common
