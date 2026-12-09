@@ -203,6 +203,19 @@ graphify path "A" "B"
 
 Code is parsed locally with tree-sitter and is not sent anywhere. The semantic pass over docs, PDFs and images picks a provider from the API keys that are set; Kimi routes to servers in China. Pass `GRAPHIFY_BACKEND=none` and `--code-only` to avoid sending content. Output goes to `graphify-out/` in the target repository; add it to `.gitignore` when needed.
 
+## PDF prompt-injection scan
+
+The [pif](https://github.com/erodner/pif) (AGPL-3.0) CLI is a mise tool (`"pipx:erodner/pif"`, tag `v2.0.0`). It is not published on PyPI, so mise installs it from the GitHub tag. Only the base package is installed, so scans use the rule and rendering checks and run offline. The `ml` and `ocr` extras are not installed; the OCR extra has no Python 3.13 wheels.
+
+Scan a PDF or a directory before an agent reads it.
+
+```sh
+pif scan paper.pdf
+pif scan docs/ -f sarif --fail-on medium
+```
+
+`--fail-on` exits with code 1 when a finding reaches the given severity. A finding is a lead, not proof of an attack, so review the reported text.
+
 ## Pstack workflows
 
 Claude Code and Codex use the pinned [michael-denyer/pstack-claude](https://github.com/michael-denyer/pstack-claude) port (`c2463a4db9f8`, version `0.9.179`) in `dotfiles/.agent/apps/pstack/canonical`. Cursor retains `cursor/plugins@ab87fbc2134c`, version `0.15.51`, in `dotfiles/.agent/apps/pstack/cursor`. The two standalone principles retain their separate source and explicit-invocation policy.
