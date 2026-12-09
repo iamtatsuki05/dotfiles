@@ -23,7 +23,7 @@ do
   fi
 done
 if [ -n "${USER:-}" ]; then
-  dotfiles_hm_vars="{{ shellQuote .shell.path.nix_user_profile_root }}/$USER/etc/profile.d/hm-session-vars.sh"
+  dotfiles_hm_vars="{{ .shell.path.nix_user_profile_root }}/$USER/etc/profile.d/hm-session-vars.sh"
   if [ -r "$dotfiles_hm_vars" ]; then
     . "$dotfiles_hm_vars"
   fi
@@ -48,11 +48,11 @@ fi
 unset dotfiles_saved_editor dotfiles_saved_xdg_config_home dotfiles_saved_xdg_cache_home \
   dotfiles_saved_xdg_data_home dotfiles_saved_xdg_state_home
 
-export EDITOR="${EDITOR:-{{ shellQuote .shell.editor }}}"
-export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/{{ shellQuote .shell.xdg.config }}}"
-export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/{{ shellQuote .shell.xdg.cache }}}"
-export XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/{{ shellQuote .shell.xdg.data }}}"
-export XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/{{ shellQuote .shell.xdg.state }}}"
+export EDITOR="${EDITOR:-{{ .shell.editor }}}"
+export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/{{ .shell.xdg.config }}}"
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/{{ .shell.xdg.cache }}}"
+export XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/{{ .shell.xdg.data }}}"
+export XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/{{ .shell.xdg.state }}}"
 # eMudhra 中間CA侵害(Mozilla Bug 2083449)対策: OS同梱の cert.pem は AAA 経由の信頼経路を残すため、
 # 対策済みの certifi バンドルを OpenSSL 系ツールに使わせる。ファイルは端末ごとの手動配置。
 if [ -z "${SSL_CERT_FILE:-}" ] && [ -r "$HOME/.config/ca-bundle/cacert-certifi-2026.10.19.pem" ]; then
@@ -82,41 +82,41 @@ dotfiles_macos_arch=""
 if [ "$(uname -s)" = "Darwin" ]; then
 {{- if .features.macos }}
   dotfiles_macos_arch="$(uname -m)"
-  if [ "$dotfiles_macos_arch" = "arm64" ] && [ -d "{{ shellQuote .shell.path.darwin_arm64_homebrew_bin }}" ]; then
-    dotfiles_prepend_path "{{ shellQuote .shell.path.darwin_arm64_homebrew_sbin }}"
-    dotfiles_prepend_path "{{ shellQuote .shell.path.darwin_arm64_homebrew_bin }}"
-  elif [ "$dotfiles_macos_arch" = "x86_64" ] && [ -d "{{ shellQuote .shell.path.darwin_x86_64_homebrew_bin }}" ]; then
-    dotfiles_prepend_path "{{ shellQuote .shell.path.darwin_x86_64_homebrew_sbin }}"
-    dotfiles_prepend_path "{{ shellQuote .shell.path.darwin_x86_64_homebrew_bin }}"
-  elif [ -d "{{ shellQuote .shell.path.darwin_arm64_homebrew_bin }}" ]; then
-    dotfiles_prepend_path "{{ shellQuote .shell.path.darwin_arm64_homebrew_sbin }}"
-    dotfiles_prepend_path "{{ shellQuote .shell.path.darwin_arm64_homebrew_bin }}"
-  elif [ -d "{{ shellQuote .shell.path.darwin_x86_64_homebrew_bin }}" ]; then
-    dotfiles_prepend_path "{{ shellQuote .shell.path.darwin_x86_64_homebrew_sbin }}"
-    dotfiles_prepend_path "{{ shellQuote .shell.path.darwin_x86_64_homebrew_bin }}"
+  if [ "$dotfiles_macos_arch" = "arm64" ] && [ -d "{{ .shell.path.darwin_arm64_homebrew_bin }}" ]; then
+    dotfiles_prepend_path "{{ .shell.path.darwin_arm64_homebrew_sbin }}"
+    dotfiles_prepend_path "{{ .shell.path.darwin_arm64_homebrew_bin }}"
+  elif [ "$dotfiles_macos_arch" = "x86_64" ] && [ -d "{{ .shell.path.darwin_x86_64_homebrew_bin }}" ]; then
+    dotfiles_prepend_path "{{ .shell.path.darwin_x86_64_homebrew_sbin }}"
+    dotfiles_prepend_path "{{ .shell.path.darwin_x86_64_homebrew_bin }}"
+  elif [ -d "{{ .shell.path.darwin_arm64_homebrew_bin }}" ]; then
+    dotfiles_prepend_path "{{ .shell.path.darwin_arm64_homebrew_sbin }}"
+    dotfiles_prepend_path "{{ .shell.path.darwin_arm64_homebrew_bin }}"
+  elif [ -d "{{ .shell.path.darwin_x86_64_homebrew_bin }}" ]; then
+    dotfiles_prepend_path "{{ .shell.path.darwin_x86_64_homebrew_sbin }}"
+    dotfiles_prepend_path "{{ .shell.path.darwin_x86_64_homebrew_bin }}"
   fi
 {{- else }}
   :
 {{- end }}
 else
-  if [ -d "$HOME/{{ shellQuote .shell.path.linuxbrew_user_bin }}" ]; then
-    dotfiles_prepend_path "$HOME/{{ shellQuote .shell.path.linuxbrew_user_sbin }}"
-    dotfiles_prepend_path "$HOME/{{ shellQuote .shell.path.linuxbrew_user_bin }}"
-  elif [ -d "{{ shellQuote .shell.path.linuxbrew_system_bin }}" ]; then
-    dotfiles_prepend_path "{{ shellQuote .shell.path.linuxbrew_system_sbin }}"
-    dotfiles_prepend_path "{{ shellQuote .shell.path.linuxbrew_system_bin }}"
+  if [ -d "$HOME/{{ .shell.path.linuxbrew_user_bin }}" ]; then
+    dotfiles_prepend_path "$HOME/{{ .shell.path.linuxbrew_user_sbin }}"
+    dotfiles_prepend_path "$HOME/{{ .shell.path.linuxbrew_user_bin }}"
+  elif [ -d "{{ .shell.path.linuxbrew_system_bin }}" ]; then
+    dotfiles_prepend_path "{{ .shell.path.linuxbrew_system_sbin }}"
+    dotfiles_prepend_path "{{ .shell.path.linuxbrew_system_bin }}"
   fi
 fi
 unset dotfiles_macos_arch
 
-dotfiles_prepend_path "$HOME/{{ shellQuote .shell.path.home_local_bin }}"
-dotfiles_prepend_path "$HOME/{{ shellQuote .shell.path.home_nix_profile_bin }}"
+dotfiles_prepend_path "$HOME/{{ .shell.path.home_local_bin }}"
+dotfiles_prepend_path "$HOME/{{ .shell.path.home_nix_profile_bin }}"
 if [ -n "${USER:-}" ]; then
-  dotfiles_prepend_path "{{ shellQuote .shell.path.nix_user_profile_root }}/$USER/{{ shellQuote .shell.path.nix_user_profile_bin }}"
+  dotfiles_prepend_path "{{ .shell.path.nix_user_profile_root }}/$USER/{{ .shell.path.nix_user_profile_bin }}"
 fi
-dotfiles_prepend_path "{{ shellQuote .shell.path.nix_system_bin }}"
-dotfiles_prepend_path "{{ shellQuote .shell.path.nix_default_bin }}"
-dotfiles_prepend_path "${XDG_STATE_HOME:-$HOME/{{ shellQuote .shell.xdg.state }}}/{{ shellQuote .shell.path.nix_state_relative }}"
+dotfiles_prepend_path "{{ .shell.path.nix_system_bin }}"
+dotfiles_prepend_path "{{ .shell.path.nix_default_bin }}"
+dotfiles_prepend_path "${XDG_STATE_HOME:-$HOME/{{ .shell.xdg.state }}}/{{ .shell.path.nix_state_relative }}"
 export PATH
 
 if [ -r "$HOME/.nix-profile/etc/profile.d/z.sh" ]; then
@@ -290,9 +290,9 @@ fgrs() {
   done
 }
 
-alias ginit={{ shellQuote (printf "%s %s" (index .shell.aliases.ginit 0) (index .shell.aliases.ginit 1)) }}
-alias gauth={{ shellQuote (printf "%s %s %s" (index .shell.aliases.gauth 0) (index .shell.aliases.gauth 1) (index .shell.aliases.gauth 2)) }}
-alias gls={{ shellQuote (printf "%s %s %s %s" (index .shell.aliases.gls 0) (index .shell.aliases.gls 1) (index .shell.aliases.gls 2) (index .shell.aliases.gls 3)) }}
+alias ginit={{ squote (printf "%s %s" (index .shell.aliases.ginit 0) (index .shell.aliases.ginit 1)) }}
+alias gauth={{ squote (printf "%s %s %s" (index .shell.aliases.gauth 0) (index .shell.aliases.gauth 1) (index .shell.aliases.gauth 2)) }}
+alias gls={{ squote (printf "%s %s %s %s" (index .shell.aliases.gls 0) (index .shell.aliases.gls 1) (index .shell.aliases.gls 2) (index .shell.aliases.gls 3)) }}
 
 if command -v claude >/dev/null 2>&1; then
   alias claude-auto='claude --dangerously-skip-permissions'

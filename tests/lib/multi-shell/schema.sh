@@ -268,7 +268,8 @@ test_source() {
   assert_not_contains "$common" '__DOTFILES_REPO_ROOT__'
   assert_contains "$common" 'DOTFILES_REPO_ROOT={{ $dotfilesRepoRoot.prequoted }}'
   assert_contains "$common" 'export DOTFILES_REPO_ROOT'
-  assert_contains "$wrapper" '{{- $dotfilesRepoRoot := dict "raw" $repoRoot "prequoted" (shellQuote $repoRoot) -}}'
+  assert_contains "$wrapper" '"prequoted" (printf'
+  assert_contains "$wrapper" "(replace \"'\""
   assert_contains "$wrapper" '{{- $shellCommonContext := dict "shell" .shell "features" .features "dotfilesRepoRoot" $dotfilesRepoRoot -}}'
   assert_contains "$wrapper" 'includeTemplate ".chezmoitemplates/dotfiles-shell-common.sh" $shellCommonContext'
   assert_not_contains "$wrapper" 'includeTemplate ".chezmoitemplates/dotfiles-shell-common.sh" .'
@@ -281,7 +282,6 @@ test_source() {
   done
   assert_contains "$wrapper" 'regexMatch "[[:cntrl:]]" $repoRoot'
   assert_not_contains "$wrapper" 'replace "__DOTFILES_REPO_ROOT__"'
-  [[ "$(grep -Fc 'shellQuote $repoRoot' "$wrapper")" -eq 1 ]] || fail 'repo root must be shell-quoted exactly once in the wrapper context'
   assert_not_contains "$wrapper" '{{ include ".chezmoitemplates/dotfiles-shell-common.sh"'
   assert_contains "$fish" 'status is-interactive'
   assert_contains "$fish" 'DOTFILES_MISE_ACTIVATE_FISH_FAILED'
