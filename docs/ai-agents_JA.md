@@ -201,6 +201,19 @@ graphify path "A" "B"
 
 コードはtree-sitterでローカルに解析し、外部へ送信しません。文書・PDF・画像の解析は設定済みのAPIキーから送信先を自動で選び、Kimiを選んだ場合は中国のサーバーへ送ります。送信を避けるときは `GRAPHIFY_BACKEND=none` と `--code-only` を指定してください。結果は対象リポジトリの `graphify-out/` に書き出されるため、必要に応じて `.gitignore` に追加してください。
 
+## PDFのプロンプトインジェクション検査
+
+[pif](https://github.com/erodner/pif)（AGPL-3.0）のCLIを、miseのツール（`"pipx:erodner/pif"`、tag `v2.0.0`）として導入します。PyPIでは公開されていないため、GitHubのtagから導入します。入れるのは基本パッケージだけで、検査はルールと描画の確認によりオフラインで行います。`ml` と `ocr` のextraは入れません。OCRのextraにはPython 3.13向けのwheelがありません。
+
+Agentに読ませる前に、PDFやディレクトリを検査します。
+
+```sh
+pif scan paper.pdf
+pif scan docs/ -f sarif --fail-on medium
+```
+
+`--fail-on` を指定すると、指定した重大度以上の検出があったときに終了コード1を返します。検出結果は攻撃の可能性を示す手がかりにとどまるため、報告された文面を確認してください。
+
 ## Pstackのワークフロー
 
 Claude CodeとCodexには、固定した [michael-denyer/pstack-claude](https://github.com/michael-denyer/pstack-claude) 版（`c2463a4db9f8`、version `0.9.179`）を `dotfiles/.agent/apps/pstack/canonical` から配布します。Cursorは `cursor/plugins@ab87fbc2134c`、version `0.15.51` を `dotfiles/.agent/apps/pstack/cursor` に保持します。独立した2個の原則skillは、従来の導入元と明示呼び出しの方針を維持します。
