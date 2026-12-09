@@ -166,3 +166,27 @@ mise run package-cleanup -- --include-mise --apply
 The task can delete old Nix generations and caches. Removing generations
 reduces rollback history. `--include-mise` also prunes unused mise tool versions
 and stale mise caches. Review the printed targets before applying cleanup.
+
+When the disk is nearly full, `storage-cleanup` (alias `cleanup`) runs the same
+package cleanup with `--include-mise` but keeps only 14 days of Nix generations
+(30 days in `package-cleanup`). It also clears caches that tools download again
+on demand: npm, bun, Go modules, the Hugging Face hub/xet/datasets caches
+(tokens are kept), gcloud logs, and the Chrome cache. Symlinked cache
+directories are skipped. On macOS it then thins Time Machine local snapshots,
+because they keep deleted data on disk until they expire; this removes local
+restore points but not backups on the Time Machine disk.
+
+```sh
+mise run cleanup                          # dry-run; shows cache directory sizes
+mise run cleanup -- --apply
+mise run cleanup -- --apply --with-sudo   # also old Nix system generations
+```
+
+`docker system prune --all --force` removes every unused image, stopped
+container, network, and build cache on the daemon, including those of other
+users on a shared Linux host. Volumes are kept. Clearing the Hugging Face cache
+means models download again on next use. `--with-sudo` runs
+`sudo nix-collect-garbage --delete-older-than 14d`, which removes rollback
+targets of every profile older than 14 days (`--older-than` changes both
+limits). Device backups, agent conversation logs, and documents are never
+touched.

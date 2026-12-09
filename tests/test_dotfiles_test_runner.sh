@@ -24,6 +24,7 @@ typeset -r -a RUNNER_TEST_FILES=(
   tests/test_macos_entrypoints.sh
   tests/test_macos_update_features.sh
   tests/test_update_dotfiles.sh
+  tests/test_cleanup_storage.sh
   tests/test_macos_nix_features.sh
   tests/test_agent_delegation_analysis.sh
   tests/test_agent_html_preview_review.sh
@@ -100,6 +101,7 @@ create_runner_fixture() {
   write_fixture_zsh_script "$repo/tests/test_macos_entrypoints.sh" "unit:macos-entrypoints"
   write_fixture_zsh_script "$repo/tests/test_macos_update_features.sh" "unit:macos-updates"
   write_fixture_zsh_script "$repo/tests/test_update_dotfiles.sh" "unit:update-dotfiles"
+  write_fixture_zsh_script "$repo/tests/test_cleanup_storage.sh" "unit:cleanup-storage"
   write_fixture_zsh_script "$repo/tests/test_macos_nix_features.sh" "unit:macos-nix"
   write_fixture_zsh_script "$repo/scripts/helper.sh" "helper"
   write_fixture_zsh_script "$repo/tests/test_agent_delegation_analysis.sh" "unit:agent-delegation"
@@ -702,6 +704,9 @@ test_mise_tasks_include_nix_migration_flow() {
   assert_contains "$MISE_CONFIG" "[tasks.package-cleanup]"
   assert_contains "$MISE_CONFIG" 'alias = "nix-brew-cleanup"'
   assert_contains "$MISE_CONFIG" 'run = "zsh scripts/cleanup_package_caches.sh"'
+  assert_contains "$MISE_CONFIG" "[tasks.storage-cleanup]"
+  assert_contains "$MISE_CONFIG" 'alias = "cleanup"'
+  assert_contains "$MISE_CONFIG" 'run = "zsh scripts/cleanup_storage.sh"'
   assert_contains "$MISE_CONFIG" "[tasks.lock-update]"
   assert_contains "$MISE_CONFIG" 'alias = "nix-lock-update"'
   assert_contains "$MISE_CONFIG" 'run = "zsh scripts/update_managed_versions.sh --only lock"'
