@@ -229,6 +229,12 @@ description = "Nix/Homebrew cacheを掃除"
 dir = "__DOTFILES_REPO_ROOT__"
 run = "zsh scripts/cleanup_package_caches.sh"
 
+[tasks.storage-cleanup]
+alias = "cleanup"
+description = "再取得できるcache(Nix/brew/mise/npm/bun/go/docker/HF/Chrome等)を掃除しディスクを空ける"
+dir = "__DOTFILES_REPO_ROOT__"
+run = "zsh scripts/cleanup_storage.sh"
+
 [tasks.lock-update]
 alias = "nix-lock-update"
 description = "flake.lockを更新"

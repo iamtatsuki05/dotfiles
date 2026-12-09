@@ -163,3 +163,27 @@ mise run package-cleanup -- --include-mise --apply
 削除すると rollback 履歴が減ります。`--include-mise` は、未使用の mise tool
 version と古い mise cache も対象にします。適用前に表示された対象を確認して
 ください。
+
+ディスクが逼迫したときは `storage-cleanup`（alias `cleanup`）を使います。上の
+cleanup を `--include-mise` 付きで実行しますが、Nix generation は 14 日分だけ
+残します（`package-cleanup` は 30 日分）。そのうえで、必要になれば再取得される
+cache も削除します。対象は npm、bun、Go module、Hugging Face の hub・xet・datasets
+cache（token は残します）、gcloud のログ、Chrome cache です。symlink になっている
+cache ディレクトリは飛ばします。macOS では最後に Time Machine のローカル
+スナップショットを間引きます。スナップショットが残っていると、削除したデータの
+領域が解放されないためです。これでローカルの復元ポイントは消えますが、Time
+Machine ディスク上のバックアップは残ります。
+
+```sh
+mise run cleanup                          # dry-run。cache ディレクトリのサイズを表示
+mise run cleanup -- --apply
+mise run cleanup -- --apply --with-sudo   # 古い Nix system generation も削除
+```
+
+`docker system prune --all --force` は、daemon 上の未使用 image、停止中の
+container、network、build cache をすべて削除します。共有の Linux host では他の
+ユーザーの分も対象です。volume は残します。Hugging Face cache を消すと、次に
+使うときにモデルを再ダウンロードします。`--with-sudo` は
+`sudo nix-collect-garbage --delete-older-than 14d` を実行し、すべての profile で
+14 日より古い rollback 先を削除します（`--older-than` で両方の期限を変更でき
+ます）。端末のバックアップ、agent の会話ログ、書類は対象にしません。

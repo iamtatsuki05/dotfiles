@@ -97,6 +97,7 @@ run_unit_tests() {
   "$TEST_ZSH_BIN" "$REPO_ROOT/tests/test_macos_entrypoints.sh"
   "$TEST_ZSH_BIN" "$REPO_ROOT/tests/test_macos_update_features.sh"
   "$TEST_ZSH_BIN" "$REPO_ROOT/tests/test_update_dotfiles.sh"
+  "$TEST_ZSH_BIN" "$REPO_ROOT/tests/test_cleanup_storage.sh"
   "$TEST_ZSH_BIN" "$REPO_ROOT/tests/test_macos_nix_features.sh"
   "$TEST_ZSH_BIN" "$REPO_ROOT/tests/test_agent_delegation_analysis.sh"
   "$TEST_ZSH_BIN" "$REPO_ROOT/tests/test_agent_html_preview_review.sh"
