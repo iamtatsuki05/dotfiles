@@ -1,19 +1,19 @@
 {{- $shell := .shell -}}
 {{- includeTemplate ".chezmoitemplates/shell-data-validate" (dict "shell" $shell "features" .features) -}}
 if not set -q EDITOR; or test -z "$EDITOR"
-    set -gx EDITOR {{ shellQuote .shell.editor }}
+    set -gx EDITOR {{ .shell.editor }}
 end
 if not set -q XDG_CONFIG_HOME; or test -z "$XDG_CONFIG_HOME"
-    set -gx XDG_CONFIG_HOME "$HOME/{{ shellQuote .shell.xdg.config }}"
+    set -gx XDG_CONFIG_HOME "$HOME/{{ .shell.xdg.config }}"
 end
 if not set -q XDG_CACHE_HOME; or test -z "$XDG_CACHE_HOME"
-    set -gx XDG_CACHE_HOME "$HOME/{{ shellQuote .shell.xdg.cache }}"
+    set -gx XDG_CACHE_HOME "$HOME/{{ .shell.xdg.cache }}"
 end
 if not set -q XDG_DATA_HOME; or test -z "$XDG_DATA_HOME"
-    set -gx XDG_DATA_HOME "$HOME/{{ shellQuote .shell.xdg.data }}"
+    set -gx XDG_DATA_HOME "$HOME/{{ .shell.xdg.data }}"
 end
 if not set -q XDG_STATE_HOME; or test -z "$XDG_STATE_HOME"
-    set -gx XDG_STATE_HOME "$HOME/{{ shellQuote .shell.xdg.state }}"
+    set -gx XDG_STATE_HOME "$HOME/{{ .shell.xdg.state }}"
 end
 # eMudhra 中間CA侵害(Mozilla Bug 2083449)対策: 対策済みの certifi バンドルを OpenSSL 系ツールに使わせる。
 if not set -q SSL_CERT_FILE; or test -z "$SSL_CERT_FILE"
@@ -37,45 +37,45 @@ end
 set -l dotfiles_macos_arch (uname -m 2>/dev/null)
 if test (uname -s 2>/dev/null) = Darwin
 {{- if .features.macos }}
-    if test "$dotfiles_macos_arch" = arm64; and test -d "{{ shellQuote .shell.path.darwin_arm64_homebrew_bin }}"
-        dotfiles_prepend_path "{{ shellQuote .shell.path.darwin_arm64_homebrew_sbin }}"
-        dotfiles_prepend_path "{{ shellQuote .shell.path.darwin_arm64_homebrew_bin }}"
-    else if test "$dotfiles_macos_arch" = x86_64; and test -d "{{ shellQuote .shell.path.darwin_x86_64_homebrew_bin }}"
-        dotfiles_prepend_path "{{ shellQuote .shell.path.darwin_x86_64_homebrew_sbin }}"
-        dotfiles_prepend_path "{{ shellQuote .shell.path.darwin_x86_64_homebrew_bin }}"
-    else if test -d "{{ shellQuote .shell.path.darwin_arm64_homebrew_bin }}"
-        dotfiles_prepend_path "{{ shellQuote .shell.path.darwin_arm64_homebrew_sbin }}"
-        dotfiles_prepend_path "{{ shellQuote .shell.path.darwin_arm64_homebrew_bin }}"
-    else if test -d "{{ shellQuote .shell.path.darwin_x86_64_homebrew_bin }}"
-        dotfiles_prepend_path "{{ shellQuote .shell.path.darwin_x86_64_homebrew_sbin }}"
-        dotfiles_prepend_path "{{ shellQuote .shell.path.darwin_x86_64_homebrew_bin }}"
+    if test "$dotfiles_macos_arch" = arm64; and test -d "{{ .shell.path.darwin_arm64_homebrew_bin }}"
+        dotfiles_prepend_path "{{ .shell.path.darwin_arm64_homebrew_sbin }}"
+        dotfiles_prepend_path "{{ .shell.path.darwin_arm64_homebrew_bin }}"
+    else if test "$dotfiles_macos_arch" = x86_64; and test -d "{{ .shell.path.darwin_x86_64_homebrew_bin }}"
+        dotfiles_prepend_path "{{ .shell.path.darwin_x86_64_homebrew_sbin }}"
+        dotfiles_prepend_path "{{ .shell.path.darwin_x86_64_homebrew_bin }}"
+    else if test -d "{{ .shell.path.darwin_arm64_homebrew_bin }}"
+        dotfiles_prepend_path "{{ .shell.path.darwin_arm64_homebrew_sbin }}"
+        dotfiles_prepend_path "{{ .shell.path.darwin_arm64_homebrew_bin }}"
+    else if test -d "{{ .shell.path.darwin_x86_64_homebrew_bin }}"
+        dotfiles_prepend_path "{{ .shell.path.darwin_x86_64_homebrew_sbin }}"
+        dotfiles_prepend_path "{{ .shell.path.darwin_x86_64_homebrew_bin }}"
     end
 {{- end }}
-else if test -d "$HOME/{{ shellQuote .shell.path.linuxbrew_user_bin }}"
-    dotfiles_prepend_path "$HOME/{{ shellQuote .shell.path.linuxbrew_user_sbin }}"
-    dotfiles_prepend_path "$HOME/{{ shellQuote .shell.path.linuxbrew_user_bin }}"
-else if test -d "{{ shellQuote .shell.path.linuxbrew_system_bin }}"
-    dotfiles_prepend_path "{{ shellQuote .shell.path.linuxbrew_system_sbin }}"
-    dotfiles_prepend_path "{{ shellQuote .shell.path.linuxbrew_system_bin }}"
+else if test -d "$HOME/{{ .shell.path.linuxbrew_user_bin }}"
+    dotfiles_prepend_path "$HOME/{{ .shell.path.linuxbrew_user_sbin }}"
+    dotfiles_prepend_path "$HOME/{{ .shell.path.linuxbrew_user_bin }}"
+else if test -d "{{ .shell.path.linuxbrew_system_bin }}"
+    dotfiles_prepend_path "{{ .shell.path.linuxbrew_system_sbin }}"
+    dotfiles_prepend_path "{{ .shell.path.linuxbrew_system_bin }}"
 end
 set -e dotfiles_macos_arch
-dotfiles_prepend_path "$HOME/{{ shellQuote .shell.path.home_local_bin }}"
-dotfiles_prepend_path "$HOME/{{ shellQuote .shell.path.home_nix_profile_bin }}"
+dotfiles_prepend_path "$HOME/{{ .shell.path.home_local_bin }}"
+dotfiles_prepend_path "$HOME/{{ .shell.path.home_nix_profile_bin }}"
 if set -q USER; and test -n "$USER"
-    dotfiles_prepend_path "{{ shellQuote .shell.path.nix_user_profile_root }}/$USER/{{ shellQuote .shell.path.nix_user_profile_bin }}"
+    dotfiles_prepend_path "{{ .shell.path.nix_user_profile_root }}/$USER/{{ .shell.path.nix_user_profile_bin }}"
 end
-dotfiles_prepend_path "{{ shellQuote .shell.path.nix_system_bin }}"
-dotfiles_prepend_path "{{ shellQuote .shell.path.nix_default_bin }}"
-dotfiles_prepend_path "$XDG_STATE_HOME/{{ shellQuote .shell.path.nix_state_relative }}"
+dotfiles_prepend_path "{{ .shell.path.nix_system_bin }}"
+dotfiles_prepend_path "{{ .shell.path.nix_default_bin }}"
+dotfiles_prepend_path "$XDG_STATE_HOME/{{ .shell.path.nix_state_relative }}"
 functions -e dotfiles_prepend_path
 
 set -g DOTFILES_MISE_ACTIVATE_FISH_FAILED 0
 
 {{- if eq .shell.mise.fish "interactive-only" }}
 if status is-interactive
-    alias ginit={{ shellQuote (printf "%s %s" (index .shell.aliases.ginit 0) (index .shell.aliases.ginit 1)) }}
-    alias gauth={{ shellQuote (printf "%s %s %s" (index .shell.aliases.gauth 0) (index .shell.aliases.gauth 1) (index .shell.aliases.gauth 2)) }}
-    alias gls={{ shellQuote (printf "%s %s %s %s" (index .shell.aliases.gls 0) (index .shell.aliases.gls 1) (index .shell.aliases.gls 2) (index .shell.aliases.gls 3)) }}
+    alias ginit={{ squote (printf "%s %s" (index .shell.aliases.ginit 0) (index .shell.aliases.ginit 1)) }}
+    alias gauth={{ squote (printf "%s %s %s" (index .shell.aliases.gauth 0) (index .shell.aliases.gauth 1) (index .shell.aliases.gauth 2)) }}
+    alias gls={{ squote (printf "%s %s %s %s" (index .shell.aliases.gls 0) (index .shell.aliases.gls 1) (index .shell.aliases.gls 2) (index .shell.aliases.gls 3)) }}
 
     function dotfiles_mise_activate_fish
         set -l dotfiles_mise_output (mise activate fish | string collect)

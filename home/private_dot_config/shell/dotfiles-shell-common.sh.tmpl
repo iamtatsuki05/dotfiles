@@ -5,6 +5,6 @@
 {{- if regexMatch "[[:cntrl:]]" $repoRoot -}}
 {{- fail "DOTFILES_REPO_ROOT contains a control byte" -}}
 {{- end -}}
-{{- $dotfilesRepoRoot := dict "raw" $repoRoot "prequoted" (shellQuote $repoRoot) -}}
+{{- $dotfilesRepoRoot := dict "raw" $repoRoot "prequoted" (printf "'%s'" (replace "'" "'\"'\"'" $repoRoot)) -}}
 {{- $shellCommonContext := dict "shell" .shell "features" .features "dotfilesRepoRoot" $dotfilesRepoRoot -}}
 {{- includeTemplate ".chezmoitemplates/dotfiles-shell-common.sh" $shellCommonContext -}}

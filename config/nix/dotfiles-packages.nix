@@ -179,9 +179,8 @@ in
 
       installPhase = ''
         runHook preInstall
-        mkdir -p "$out/Applications" unpacked
-        unzip -q "$src" -d unpacked
-        cp -R "unpacked/Rancher Desktop.app" "$out/Applications/"
+        mkdir -p "$out/Applications"
+        unzip -q "$src" -d "$out/Applications"
         runHook postInstall
       '';
 
