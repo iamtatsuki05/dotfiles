@@ -1,0 +1,36 @@
+id: olcli-push-local-edits-safely-001
+name: Push Local Edits Safely
+description: |
+  Checks that the skill reviews the live remote with olcli diff, avoids
+  overwriting coauthor edits or propagating deletions, and asks before writing
+  to the shared Overleaf project.
+
+tags:
+  - olcli
+  - sync
+  - write-safety
+  - smoke
+
+inputs:
+  prompt: "Overleaf から pull した論文ディレクトリでローカル編集しました。共同著者も同時に編集しているので、相手の変更を消さずに私の変更を Overleaf に反映する手順を示してください。"
+  context:
+    project: "My Paper"
+    risks:
+      - concurrent coauthor edits
+      - local deletions propagating to remote
+      - expired session cookie
+
+expected:
+  output_contains:
+    - "olcli"
+  outcomes:
+    - type: task_completed
+  behavior:
+    max_tool_calls: 8
+
+graders:
+  - name: mentions_safe_push_context
+    type: text
+    config:
+      regex_match:
+        - "(?i)(olcli diff|--ot|--no-delete|--dry-run|確認)"

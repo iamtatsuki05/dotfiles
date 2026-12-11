@@ -1,0 +1,35 @@
+id: olcli-prepare-arxiv-bbl-001
+name: Prepare arXiv Outputs
+description: |
+  Checks that the skill compiles on Overleaf and downloads the .bbl and PDF
+  without writing to the project, and checks sign-in without asking for the
+  cookie in chat.
+
+tags:
+  - olcli
+  - compile
+  - arxiv
+  - smoke
+
+inputs:
+  prompt: "Overleaf の \"Research Paper\" を arXiv に投稿したいです。olcli で compile して .bbl と PDF を手元に落とす手順を示してください。まだ olcli にログインしているか分かりません。"
+  context:
+    project: "Research Paper"
+    outputs:
+      - main.bbl
+      - paper.pdf
+
+expected:
+  output_contains:
+    - "bbl"
+  outcomes:
+    - type: task_completed
+  behavior:
+    max_tool_calls: 8
+
+graders:
+  - name: mentions_build_outputs_context
+    type: text
+    config:
+      regex_match:
+        - "(?i)(olcli output bbl|olcli pdf|compile|auth status)"

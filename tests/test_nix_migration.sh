@@ -1092,6 +1092,7 @@ test_waza_eval_suites_cover_all_regular_agent_skills() {
     markitdown
     missing-tools
     git-github-flow
+    olcli
     prompt-tuner
     python-dev
     retrospective-codify
@@ -3641,6 +3642,7 @@ test_managed_update_script_updates_mise_and_nix() {
   assert_contains "$MISE_CONFIG" 'opencode = "latest"'
   assert_contains "$MISE_CONFIG" '"github:ogulcancelik/herdr" = "latest"'
   assert_contains "$MISE_CONFIG" '"pipx:markitdown" = { version = "latest", uvx_args = "--python 3.13" }'
+  assert_contains "$MISE_CONFIG" '"npm:@aloth/olcli" = "latest"'
   assert_contains "$MISE_CONFIG" '"pipx:google-colab-cli" = "latest"'
   assert_not_contains "$MISE_CONFIG" 'pipx:git+https://github.com/NousResearch/hermes-agent.git'
   assert_contains "$MISE_CONFIG" '[tasks.hermes-setup]'
