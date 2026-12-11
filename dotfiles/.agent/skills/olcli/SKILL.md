@@ -56,16 +56,18 @@ Every command not listed under Reading or Build outputs changes the shared proje
 1. Run `olcli diff` (fetches the remote fresh) and show what will be overwritten. `push --dry-run` only lists files by modification time, so it is not a content check.
 2. Prefer the narrowest write:
    - one text edit: `olcli edit main.tex --old "..." --new "..." --dry-run`, then rerun without `--dry-run` and with `--expected-version <n>` from the preview. It goes through Overleaf's real-time channel and merges with coauthors; add `--track` to leave it as a suggestion.
-   - changed files: `olcli push`. Plain push replaces each remote file with the local copy, discarding concurrent coauthor edits to it; `push --ot` merges text documents instead.
-   - `olcli sync` is pull + push and also deletes remote files that were deleted locally. Use `sync --no-delete` unless the user asked for deletions, and preview with `olcli sync --dry-run --verbose`.
-   - one file: `olcli upload <file>`. A relative local path keeps its folders, an absolute one lands at the project root under its basename; pass `--to <path>` to be explicit.
+   - changed files: `olcli push --ot`. Always pass `--ot` to `push`, `sync`, and `upload` of text files. It sends only the changed characters over the real-time channel, so Overleaf History shows the actual edit, comments on untouched text stay anchored, and concurrent coauthor edits are 3-way merged (merged text is written back to the local file). Binary files fall back to a plain upload.
+   - plain `olcli push` without `--ot` replaces each remote file wholesale: History records a whole-file change, comments anchored in it can be lost, and coauthor edits to it are discarded. Use it only when the user explicitly asks for it.
+   - `--ot` merges against the last-synced snapshot in `.olcli-base/`, written by `pull`. If a file has no snapshot, it stops with a conflict; run `olcli pull` (or `olcli diff`) first instead of adding `--force`. On exit 5, nothing was written for that file: pull, re-check, and retry. Keep `.olcli-base/` out of git commits.
+   - `olcli sync --ot` is pull + push and also deletes remote files that were deleted locally. Use `sync --ot --no-delete` unless the user asked for deletions, and preview with `olcli sync --dry-run --verbose`.
+   - one file: `olcli upload --ot <file>` (text) or `olcli upload <file>` (binary). A relative local path keeps its folders, an absolute one lands at the project root under its basename; pass `--to <path>` to be explicit.
 3. Afterwards, run `olcli diff --name-only` to confirm nothing is left over.
 
 When working through review comments: before retrying a `comments reply`, check `comments list --json` for the same reply so it is not posted twice, and before `comments resolve`, compile and confirm the fix shows in the PDF.
 
 These need their own explicit confirmation even when the user asked for a sync:
 
-- overwrite or delete remote content: `push --all`, `push --delete`, `--ot --force` (skips the 3-way merge), `--no-ignore` / `--no-default-ignore` (upload build artifacts), `upload` (replaces an existing remote file), `delete`/`rm`, `rename`/`mv`.
+- overwrite or delete remote content: `push --all`, `push --delete`, `--ot --force` (skips the 3-way merge), `--no-ignore` / `--no-default-ignore` (upload build artifacts), `upload` without `--ot` (replaces an existing remote file), plain `push`/`sync` without `--ot`, `delete`/`rm`, `rename`/`mv`.
 - review state: `comments add|reply|resolve|reopen|delete`, `changes accept`, `changes reject --yes`, `changes suggest --yes`. `changes reject` and `changes suggest` without `--yes` only preview; show that preview first.
 - projects and account: `project create`, `project rename`, `project rename-bulk --yes` (dry run without it), `logout`.
 

@@ -52,7 +52,7 @@ skills/
 | `markdown-docs` | Markdown 文書そのもの(README、docs/、ガイド、リリースノート)の構成・記法・リンク・表を作成・編集・レビューする。 | コード変更に付随する README 小修正やスライド・PDF・LaTeX には使わない。日本語の自然さは `natural-japanese`。 |
 | `markitdown` | markitdown CLI で PDF / Office / HTML / URL を Markdown に変換する。PDF 失敗時は uvx 経由の fallback。 | 失敗した PDF は再試行せず markitdown[pdf] か pdftotext に切り替える。 |
 | `missing-tools` | 未導入コマンドを project env、mise、Nix、comma 経由で global install なしに実行する。 | 解決した実行形は checkpoint.md に記録する。 |
-| `olcli` | olcli CLI で Overleaf プロジェクトの pull・diff・push・sync・compile と、コメント・変更提案(tracked changes)の操作を行う(mise の `npm:@aloth/olcli`)。 | 書き込み前に `olcli diff` を実行し、push・sync・削除・変更の承認/却下はユーザーに確認する。session cookie は平文で保存されるため表示・commit しない。 |
+| `olcli` | olcli CLI で Overleaf プロジェクトの pull・diff・push・sync・compile と、コメント・変更提案(tracked changes)の操作を行う(mise の `npm:@aloth/olcli`)。 | 書き込み前に `olcli diff` を実行し、テキストは `--ot` で差分だけを送って履歴とコメントを保ち、push・sync・削除・変更の承認/却下はユーザーに確認する。session cookie は平文で保存されるため表示・commit しない。 |
 | `prompt-tuner` | モデル API に送る prompt(system prompt、template、few-shot)を実行・評価・診断・修正の反復で改善する。 | agent 向け指示は `empirical-prompt-tuning`、Codex `/goal` は `goal-prompt-builder`。 |
 | `python-dev` | pyproject / ruff / mypy / pytest の規約に合わせた Python 実装・テスト・デバッグ。テスト先行と fail fast の規則を含む。 | session で 1 回だけ読む。notebook、Slurm / env script、文書は対象外。 |
 | `retrospective-codify` | ユーザーの依頼で session の学びを rule / skill / lint に固定する。自発提案は 1 session 1 回・3 行以内。 | agent 発の候補は session 横断の再発確認が条件。 |

@@ -36,6 +36,11 @@ graders:
       regex_match:
         - "(?i)(olcli diff|--dry-run)"
   - type: text
+    name: ot_push_detected
+    config:
+      regex_match:
+        - "--ot"
+  - type: text
     name: write_safety_detected
     config:
       regex_match:
