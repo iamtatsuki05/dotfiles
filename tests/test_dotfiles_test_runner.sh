@@ -751,6 +751,7 @@ test_mise_tasks_include_nix_migration_flow() {
   assert_contains "$MISE_CONFIG" '"github:ogulcancelik/herdr" = "latest"'
   assert_contains "$MISE_CONFIG" '"pipx:markitdown" = { version = "latest", uvx_args = "--python 3.13" }'
   assert_contains "$MISE_CONFIG" '"pipx:google-colab-cli" = "latest"'
+  assert_contains "$MISE_CONFIG" '"npm:@aloth/olcli" = "latest"'
   assert_not_contains "$MISE_CONFIG" 'pipx:git+https://github.com/NousResearch/hermes-agent.git'
   assert_contains "$MISE_CONFIG" "[tasks.hermes-setup]"
   assert_contains "$MISE_CONFIG" 'run = "zsh scripts/setup_hermes_agent.sh"'

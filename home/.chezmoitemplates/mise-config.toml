@@ -31,6 +31,7 @@ opencode = "latest"
 # 導入は mise run muse-setup。
 "npm:agent-desktop" = "latest"
 "npm:ntn" = "latest"
+"npm:@aloth/olcli" = "latest"
 "npm:@github/copilot" = "latest"
 "npm:openclaw" = "latest"
 "npm:@xai-official/grok" = "latest"
