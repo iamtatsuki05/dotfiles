@@ -1,0 +1,4 @@
+interface:
+  display_name: "Overleaf CLI (olcli)"
+  short_description: "Sync, diff & compile Overleaf projects"
+  default_prompt: "Use $olcli to pull my Overleaf project, show what changed, and compile the PDF."
