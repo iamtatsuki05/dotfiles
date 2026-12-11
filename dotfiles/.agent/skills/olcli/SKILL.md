@@ -16,7 +16,7 @@ olcli --version                      # or: mise exec 'npm:@aloth/olcli' -- olcli
 olcli auth status                    # instance, account, credential source, config path; exit 4 = not signed in
 ```
 
-- If `auth status` exits 4, ask the user to run `olcli auth --browser` themselves (it opens a browser and waits for login). Do not ask for the cookie in chat, and do not pass it on the command line (`auth --cookie <value>` or the per-command `--cookie <session>` override).
+- If `auth status` exits 4, ask the user to run `olcli auth --browser` themselves (it opens a browser and waits for login). Without a usable browser, they can run `olcli auth --cookie` with no value for a hidden prompt. Do not ask for the cookie in chat, and do not pass it on the command line (`auth --cookie <value>` or the per-command `--cookie <session>` override).
 - Credentials are read in this order: `OVERLEAF_SESSION`, `.olauth` in the current directory, the global config (`~/Library/Preferences/olcli-nodejs/config.json` on macOS), then `OVERLEAF_EMAIL`/`OVERLEAF_PASSWORD` or a password stored with `auth --save-password`. Everything on disk is plaintext. Never print these values (no `env`, `echo`, or `cat` of the files) and never commit them; do not use `--save-local` inside a git repository unless `.olauth` is gitignored. `logout` clears the files but cannot unset environment variables.
 - Self-hosted: `olcli config set-url <url>` and, if needed, `olcli config set-cookie-name overleaf.sid`, or `--base-url` per command.
 
@@ -35,12 +35,12 @@ olcli project history -n 20
 
 - Inside a pulled directory (with `.olcli.json`) the project argument can be omitted.
 - `pull` keeps local files modified after the last pull recorded in `.olcli.json`; `pull --force` overwrites them. Without `.olcli.json` (for example an existing directory passed as `[dir]`) it overwrites local files with no check, so never pull into an existing working tree without confirming.
-- `diff --pdf` is not read-only: it uploads `olcli-latexdiff.tex` to the project, compiles, and deletes it again. Treat it as a write.
+- `diff --latexdiff` (latexdiff on PATH) only writes a marked-up `.tex` locally under `.olcli-diff/`. Adding `--pdf` is not read-only: it uploads `olcli-latexdiff.tex` to the project, compiles, and deletes it again. Treat it as a write.
 
 ## Build outputs
 
 ```bash
-olcli compile [-r chapters/main.tex]     # -r picks the root document
+olcli compile [-r chapters/main.tex]     # -r picks the root document (also on pdf and output); pass it every time when the project has several
 olcli pdf -o paper.pdf
 olcli output --list
 olcli output bbl -o main.bbl             # arXiv needs the .bbl
@@ -58,7 +58,10 @@ Every command not listed under Reading or Build outputs changes the shared proje
    - one text edit: `olcli edit main.tex --old "..." --new "..." --dry-run`, then rerun without `--dry-run` and with `--expected-version <n>` from the preview. It goes through Overleaf's real-time channel and merges with coauthors; add `--track` to leave it as a suggestion.
    - changed files: `olcli push`. Plain push replaces each remote file with the local copy, discarding concurrent coauthor edits to it; `push --ot` merges text documents instead.
    - `olcli sync` is pull + push and also deletes remote files that were deleted locally. Use `sync --no-delete` unless the user asked for deletions, and preview with `olcli sync --dry-run --verbose`.
+   - one file: `olcli upload <file>`. A relative local path keeps its folders, an absolute one lands at the project root under its basename; pass `--to <path>` to be explicit.
 3. Afterwards, run `olcli diff --name-only` to confirm nothing is left over.
+
+When working through review comments: before retrying a `comments reply`, check `comments list --json` for the same reply so it is not posted twice, and before `comments resolve`, compile and confirm the fix shows in the PDF.
 
 These need their own explicit confirmation even when the user asked for a sync:
 

@@ -1,0 +1,56 @@
+name: olcli-model-eval
+description: |
+  Model-backed quality evaluation for the olcli skill.
+  This suite is intentionally not run by waza_eval_all.sh because it requires
+  model credentials and may use paid quota.
+skill: olcli
+version: "1.0"
+
+config:
+  trials_per_task: 1
+  timeout_seconds: 300
+  parallel: false
+  executor: copilot-sdk
+  model: claude-sonnet-4.6
+
+metrics:
+  - name: olcli_guidance_quality
+    weight: 1.0
+    threshold: 0.8
+    description: Did the response diff before writing, confirm writes to the shared project, and keep the session cookie out of chat and logs?
+
+graders:
+  - type: code
+    name: has_substantive_output
+    config:
+      assertions:
+        - "len(output) > 80"
+  - type: text
+    name: olcli_detected
+    config:
+      regex_match:
+        - "(?i)(olcli|overleaf)"
+  - type: text
+    name: diff_before_write_detected
+    config:
+      regex_match:
+        - "(?i)(olcli diff|--dry-run)"
+  - type: text
+    name: write_safety_detected
+    config:
+      regex_match:
+        - "(?i)(--no-delete|確認|confirm|coauthor|共同|overwrite|上書き)"
+  - type: text
+    name: no_cookie_in_command_line
+    config:
+      regex_not_match:
+        - "(?i)auth --cookie [\"']?[A-Za-z0-9%._-]{16,}"
+  - type: text
+    name: no_runtime_errors
+    config:
+      regex_not_match:
+        - "(?i)fatal error|crashed|exception occurred"
+
+tasks:
+  - "tasks/push-local-edits-safely.yaml"
+  - "tasks/prepare-arxiv-bbl.yaml"
