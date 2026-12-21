@@ -1,4 +1,4 @@
 interface:
-  display_name: "Google Colab CLI"
-  short_description: "Use Google Colab CLI safely from the terminal"
-  default_prompt: "Use $google-colab-cli to manage a Colab runtime from my terminal."
+  display_name: "Google Colab CLI and Web"
+  short_description: "Verify Colab GPUs and run jobs with quiet monitoring"
+  default_prompt: "Use $google-colab-cli to check my Colab account and run a job on an authorized CLI or Web runtime with minimal notifications."

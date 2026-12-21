@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+cli=$(command -v colab) || { echo 'colab is not installed' >&2; exit 1; }
+here=$(cd "$(dirname "$0")" && pwd)
+python_bin="$(dirname "$(realpath "$cli")")/python"
+if [[ ! -x "$python_bin" ]]; then
+  echo "Use the Python interpreter with google-colab-cli installed to run $here/control.py" >&2
+  exit 1
+fi
+exec "$python_bin" -I -B "$here/control.py" "$@"
