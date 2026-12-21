@@ -1,77 +1,63 @@
 ---
 name: google-colab-cli
-description: "Use when installing, authenticating, switching accounts, or operating google-colab-cli (colab new/run/exec/upload/download/stop) for Colab VM execution, file transfer, GPU/TPU runs, or compute-unit-sensitive sessions. Do not use for the Colab browser UI, local Jupyter, or colab update --install unless the user asks."
+description: "Use for Google Colab CLI and Colab Web GPU/TPU allocation, account selection, 503 diagnosis, verified Web-to-CLI handoff, job execution, file transfers, quiet monitoring and safe runtime release. Excludes local Jupyter and managing GCP infrastructure."
 ---
 
-# google-colab-cli
+# Google Colab
 
-Operate Google Colab VMs from the terminal with `colab` (0.6.0 verified). A session is a billable VM plus a live kernel: `new` allocates, `stop` releases, and nothing else reclaims it.
+## Choose the operation
 
-## Install and identity
+- For a status question, read the service once. Check the job's latest output or exit marker separately. Leave the running session and any existing monitor alone.
+- For an authorized CLI GPU job, use the controller below. For a Web allocation or CLI/Web comparison, read [Web handoff](references/web.md) first.
+- For an existing session, use its original account, state directory and name. For CPU, TPU, or an explicitly requested native CLI workflow, see [native CLI and accounts](references/cli.md).
 
-Managed by mise (`"pipx:google-colab-cli" = "latest"`).
+## Before using compute
 
-```bash
-colab version                                   # or: mise exec 'pipx:google-colab-cli' -- colab version
-colab --auth=oauth2 whoami                      # email, scopes, expiry
-colab --auth=oauth2 sessions                    # live VMs on this account
-```
-
-Always pass `--auth=oauth2` or `--auth=adc` before the subcommand. `colab --help` reports `oauth2` as default while the bundled guide says `adc`; never rely on it. Run `whoami` and `sessions` before anything that costs compute units or touches Drive, and confirm with the user: account, accelerator, expected duration, files transferred, Drive/GCP exposure, and who stops the VM.
-
-## Command forms
+Use the installed CLI (mise manages google-colab-cli). Pass the intended authentication method on every call. For personal Colab use OAuth2.
 
 ```bash
-colab --auth=oauth2 new -s work --gpu T4                        # CPU if --gpu/--tpu omitted
-colab --auth=oauth2 exec -s work -f train.py --timeout 3600     # default --timeout is 30 seconds
-echo 'import torch; print(torch.cuda.is_available())' | colab --auth=oauth2 exec -s work
-colab --auth=oauth2 upload -s work ./data.csv /content/data.csv
-colab --auth=oauth2 download -s work /content/out.txt ./out.txt
-colab --auth=oauth2 install -s work pandas                     # or: -r requirements.txt
-colab --auth=oauth2 status -s work
-colab --auth=oauth2 log -s work -n 20                          # structured events; read on failure
-colab --auth=oauth2 stop -s work
-
-# one-shot: new + exec + stop; script args after the path are passed verbatim
-colab --auth=oauth2 run --gpu T4 --timeout 3600 train.py --epochs 3 > out.txt
-```
-
-- `--gpu`: `T4`, `L4`, `G4`, `H100`, `A100`. `--tpu`: `v5e1`, `v6e1`. An unknown `--gpu` value silently becomes `A100`; a `400` on `new` with an accelerator means no entitlement, so fall back to `--gpu T4` or CPU.
-- Always name sessions with `-s`; auto-generated names make later commands ambiguous.
-- `exec` takes `-f <file>` or stdin only; there is no inline code argument. Kernel state persists across `exec` calls until `stop` or `restart-kernel`. Working directory is `/content`; use absolute paths.
-- Set `--timeout` explicitly for anything longer than a smoke test; the 30-second default kills training runs.
-- `run` writes its own `[colab] ...` lines to stderr and the script's stdout to stdout, and propagates the script's exit code. Add `--keep` to keep the VM for follow-up `exec`.
-- `repl`, `console`, `auth`, and `drivemount` need a TTY. Never run them from an agent; ask the user to run `colab drivemount -s work` themselves when Drive is needed.
-- For anything else, read `colab skill` (the bundled operator guide) instead of walking every `--help`.
-
-## Account switching
-
-OAuth2 (token at `~/.config/colab-cli/token.json`):
-
-```bash
+colab version
+colab --auth=oauth2 whoami
 colab --auth=oauth2 sessions
-colab --auth=oauth2 stop -s <session-name>      # for every listed session
-rm ~/.config/colab-cli/token.json
-colab --auth=oauth2 whoami                      # browser consent for the new account
+colab --auth=oauth2 usage
 ```
 
-ADC: re-mint credentials with all four scopes, then verify.
+Match the account privately. Check existing assignments, remaining compute units (CU), hourly burn, expected duration, input files and who will collect results and release the VM. Respect existing authorization. A comparison or particular GPU request does not authorize a purchase, an account switch, a different GPU, mounting Drive or GCP billing. Ask only for missing decisions that change scope. Never paste credentials, account details or signed URLs into a report.
+
+## One job on a dedicated GPU
+
+Use the absolute skill directory as SKILL_DIR. The bundled [controller](scripts/colab-control) runs [control.py](scripts/control.py) in the CLI's Python environment. It uses the OAuth2 library shipped with google-colab-cli 0.8.1. Check compatibility before using other releases. The state directory contains credentials. Keep it private and outside repositories.
 
 ```bash
-gcloud auth application-default login \
-  --scopes=openid,https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/userinfo.email,https://www.googleapis.com/auth/colaboratory
-colab --auth=adc whoami
+ctl="$SKILL_DIR/scripts/colab-control"
+job=$(mktemp -d)
+"$ctl" "$job" init
+# CLI allocation only. For Web follow references/web.md instead.
+"$ctl" "$job" new --gpu A100 --min-mib 39000
+"$ctl" "$job" put ./train.py /content/train.py
+"$ctl" "$job" start /content/train.py --epochs 3
 ```
 
-`--config <path>` isolates session state (parallel agents), not the credential.
+Choose the authorized GPU and the workload's minimum VRAM in MiB. Stop on any failed command. The controller checks server assignment, GPU name and memory via nvidia-smi. A verified GPU does not mean training has started. The start command launches one Python process in /content and reserves its job tag before dispatch. Never repeat an ambiguous launch. Check the PID, run.log and exit marker in /content/colab-job-<tag>.
 
-## Failures
+## Quiet by default
 
-- `403` against `colab.pa.googleapis.com` or `keep_alive_stopped reason=consecutive_4xx_errors`: missing `colaboratory` scope. Re-auth as above; do not retry blindly.
-- Wrong email in `whoami`: stop sessions, remove `token.json`, re-auth.
-- `Session not found` / `404` / `401` on `exec`: the VM was pruned. `colab sessions`, then `new` again.
-- Hung kernel or timeout: `colab restart-kernel -s work` keeps the VM; otherwise `stop` then `new`.
+Use **one local worker**. Prefer its exit status or the scheduler's completion event. If the user needs a completion signal for a detached controller job, run this once as a background task with a sufficient lifetime.
 
-## Teardown
+```bash
+"$ctl" "$job" watch --deadline 14400
+```
 
-Finish every job with `colab --auth=... stop -s <name>` and confirm with `sessions`. Treat downloads, logs, notebook outputs, tokens, and Drive content as sensitive. `colab update --install` is a Linux-only pip upgrade; run it only on explicit request.
+The watcher checks a small job marker every 15 minutes by default and emits one compact terminal event. It never runs training, sends keep-alives, stops a VM or calls a model. Set the deadline in seconds to fit the job and budget. A deadline stops the watcher only. Use a shorter interval near a costly job's expected end. Do not start parallel agent timers, stream logs into chat, or notify on routine retries, successful polls or every job in a batch. For batches, keep per-job results locally and wake the agent only on a blocking failure, an agreed budget threshold or final completion. Report a single snapshot when asked.
+
+## Collect and release
+
+```bash
+name=$(cat "$job/name")
+colab --auth=oauth2 --config "$job/sessions.json" download -s "$name" "/content/colab-job-$name/run.log" ./run.log
+colab --auth=oauth2 --config "$job/sessions.json" download -s "$name" /content/result.json ./result.json
+# After verifying expected artifacts, their hashes and any required tracking sync
+"$ctl" "$job" release
+```
+
+Use the actual output paths. A failed run also needs log collection and cleanup. Check the server listing after release. Stop only the owned runtime. If state is ambiguous or a required artifact is missing, preserve the mapping, raise one actionable alert and avoid reallocating. Remove private state only after release and recovery are confirmed. For an authorized 30-minute allocation retry loop with a CU floor, see [transfers, queues and failure handling](references/operations.md).
