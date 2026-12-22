@@ -373,7 +373,7 @@ export const shortName = (name: string): string => {
 
 export const firstSentence = (doc: string): string => {
   const clean = doc.replace(/\s+/g, " ").trim();
-  const match = clean.match(/^(.+?[.!?])(?:\s|$)/);
+  const match = clean.match(/^(.+?(?<!\b(?:cf|e\.g|i\.e|resp|viz|vs|w\.r\.t))[.!?])(?:\s|$)/i);
   return match ? match[1] : clean;
 };
 
@@ -434,7 +434,9 @@ export const stripCasePrefix = (input: {
 export const humanCaseTag = (tag: string): string =>
   tag
     .split(".")
-    .map((segment) => STANDARD_CASE_TAGS[segment] ?? segment)
+    .map((segment) =>
+      Object.hasOwn(STANDARD_CASE_TAGS, segment) ? STANDARD_CASE_TAGS[segment] : segment,
+    )
     .join(" / ");
 
 export const formatPlace = (at: Place | undefined): string => (at ? `${at.line}:${at.column}` : "");

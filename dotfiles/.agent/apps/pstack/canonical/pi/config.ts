@@ -16,6 +16,9 @@ export const DEPTH_FLAG = "pstack-depth";
 // Under agentDir, holds each session's agent sessions and prompts. The worktree
 // audit scans it by this name, so a rename must reach that script too.
 export const PSTACK_STATE_DIR = "pstack";
+// The session entry that records an agent, and the message that reports its end.
+export const AGENTS_ENTRY = "pstack-agents";
+export const NOTICE_TYPE = "pstack-agent";
 // Under agentDir, beside the pstack-models.md sheet, holds the user's agent
 // files. Not Pi's `agents`, which other subagent extensions read with their
 // own frontmatter.
@@ -82,10 +85,8 @@ interface Sheet {
   // Drops agent, send_message, list_agents, stop_agent and /pstack-agents for a
   // profile that delegates through another extension, such as pi-subagents.
   agentToolsOff: boolean;
-  hcHost: boolean;
-  t3Host: boolean;
-  orcaHost: boolean;
-  rexHost: boolean;
+  // The names on its `pi agent host:` lines, whether or not hosts.ts knows them.
+  agentHosts: ReadonlySet<string>;
   piModels: Map<string, string>;
 }
 
@@ -105,10 +106,7 @@ export function parseSheet(text: string): Sheet {
     hookOff: isSessionHookOff(lines),
     askToolOff: lines.some((l) => l === "pi ask tool: off"),
     agentToolsOff: lines.some((l) => l === "pi agent tools: off"),
-    hcHost: lines.some((l) => l === "pi agent host: hc"),
-    t3Host: lines.some((l) => l === "pi agent host: t3"),
-    orcaHost: lines.some((l) => l === "pi agent host: orca"),
-    rexHost: lines.some((l) => l === "pi agent host: rex"),
+    agentHosts: new Set(lines.flatMap((l) => /^pi agent host: (\S+)$/.exec(l)?.[1] ?? [])),
     piModels,
   };
 }
@@ -146,12 +144,13 @@ export function readSheet(agentDir: string, cwd?: string): Sheet | undefined {
 
 // The parts of models.json the extension reads; the generator checks the rest.
 const singleModelTiers = Type.Object({ default: Type.String(), strongest: Type.String(), worker: Type.String() });
+const modelTables = Type.Record(Type.String(), Type.Record(Type.String(), Type.String()));
 const modelsConfig = Type.Object({
   tiers: Type.Optional(singleModelTiers),
   codex: Type.Optional(singleModelTiers),
   available: Type.Array(Type.String()),
   efforts: Type.Array(Type.String()),
-  pi: Type.Object({ fallback: Type.String(), models: Type.Record(Type.String(), Type.Record(Type.String(), Type.String())) }),
+  pi: Type.Object({ fallback: Type.String(), minimaxFlagship: Type.Optional(Type.String()), preferred: Type.Optional(modelTables), models: modelTables }),
 });
 
 function readModels(modelsFile: string): Static<typeof modelsConfig> {
@@ -195,8 +194,14 @@ export function resolveModel(
     const preferred = tier && models.codex?.[tier];
     if (preferred && registry.find(provider, preferred)) return `${provider}/${preferred}`;
   }
-  const table = models.pi.models[Object.hasOwn(models.pi.models, provider) ? provider : models.pi.fallback];
-  const id = table[requested];
+  if ((provider === "minimax" || provider === "minimax-cn") && requested === models.tiers?.strongest) {
+    const flagship = models.pi.minimaxFlagship;
+    if (flagship && registry.find(provider, flagship)) return `${provider}/${flagship}`;
+  }
+  const column = Object.hasOwn(models.pi.models, provider) ? provider : models.pi.fallback;
+  const newer = models.pi.preferred?.[column]?.[requested];
+  if (newer && registry.find(column, newer.slice(column.length + 1))) return newer;
+  const id = models.pi.models[column][requested];
   if (!id) {
     throw new InvalidValueError(`No Pi model mapped for "${requested}": add a "pi models: ${requested}=<provider>/<id>" line to the override sheet.`);
   }

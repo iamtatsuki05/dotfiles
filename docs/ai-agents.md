@@ -218,7 +218,7 @@ pif scan docs/ -f sarif --fail-on medium
 
 ## Pstack workflows
 
-Claude Code and Codex use the pinned [michael-denyer/pstack-claude](https://github.com/michael-denyer/pstack-claude) port (`c2463a4db9f8`, version `0.9.179`) in `dotfiles/.agent/apps/pstack/canonical`. Cursor retains `cursor/plugins@ab87fbc2134c`, version `0.15.51`, in `dotfiles/.agent/apps/pstack/cursor`. The two standalone principles retain their separate source and explicit-invocation policy.
+Claude Code and Codex use the pinned [michael-denyer/pstack-claude](https://github.com/michael-denyer/pstack-claude) port (`ca2100de0213`, version `1.0.1`) in `dotfiles/.agent/apps/pstack/canonical`. Cursor retains `cursor/plugins@0e62c9820c8b`, version `0.15.51`, in `dotfiles/.agent/apps/pstack/cursor`. The two standalone principles retain their separate source and explicit-invocation policy.
 
 Run `mise run pstack-setup` to register the corresponding package with installed Claude Code, Codex and Cursor Agent clients; `--agent claude|codex|cursor` limits the target and `--dry-run` previews without writing. Full setup also runs this task after mise tools. The local marketplace ID remains `pstack@dotfiles-pstack`. Both native marketplaces point to the unified `canonical` package and select its runtime-specific manifest. Claude installation is followed by a scoped update so both its source path and cached version metadata change. Existing Claude account profiles are included unless `CLAUDE_CONFIG_DIR` selects one profile.
 
