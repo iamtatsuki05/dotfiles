@@ -120,14 +120,14 @@ test_reviewed_updates_preserve_local_security_and_compatibility_overlays() {
   local pin
 
   pin="$(python3 -c 'import json,sys; data=json.load(open(sys.argv[1])); print(next(item["pinned_commit"] for item in data["skills"] if item["id"] == sys.argv[2]))' "$MANIFEST" superpowers)"
-  [[ "$pin" == "22f0b463e7a5e579904dd6211a520321035526f7" ]] || fail "unexpected superpowers pin: $pin"
+  [[ "$pin" == "522986dabe61efd8bee711a6ffe30df679cf6195" ]] || fail "unexpected superpowers pin: $pin"
   pin="$(python3 -c 'import json,sys; data=json.load(open(sys.argv[1])); print(next(item["pinned_commit"] for item in data["skills"] if item["id"] == sys.argv[2]))' "$MANIFEST" empirical-prompt-tuning)"
-  [[ "$pin" == "fe0655eef133d71839251aecf8fd13ca6a9eeb80" ]] || fail "unexpected empirical-prompt-tuning pin: $pin"
+  [[ "$pin" == "333f64154b9466d3f91cc5676c1f63e2d170f4a4" ]] || fail "unexpected empirical-prompt-tuning pin: $pin"
   pin="$(python3 -c 'import json,sys; data=json.load(open(sys.argv[1])); print(next(item["pinned_commit"] for item in data["skills"] if item["id"] == sys.argv[2]))' "$MANIFEST" herdr)"
   [[ "$pin" == "fc0f99a5c54e40e60270c4f91c20ebaef03bb924" ]] || fail "unexpected herdr pin: $pin"
 
   pin="$(python3 -c 'import json,sys; data=json.load(open(sys.argv[1])); print(next(item["pinned_commit"] for item in data["skills"] if item["id"] == sys.argv[2]))' "$MANIFEST" mattpocock-skills)"
-  [[ "$pin" == "f72828b1963140a33111a18bb3c4c64ebac305bc" ]] || fail "unexpected mattpocock-skills pin: $pin"
+  [[ "$pin" == "6634aff3416b6cd9cc6ac825ab68349096ff35eb" ]] || fail "unexpected mattpocock-skills pin: $pin"
 
   assert_file "$skills_root/dispatching-parallel-agents/LICENSE"
   assert_file "$skills_root/test-driven-development/LICENSE"

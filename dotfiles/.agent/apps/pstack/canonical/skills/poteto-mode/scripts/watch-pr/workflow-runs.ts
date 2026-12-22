@@ -1,5 +1,11 @@
 import type { ParsedSuiteRead } from "./check-suites.ts";
-import { isRecord, missing } from "./query-error.ts";
+import {
+  list,
+  missing,
+  optionalString,
+  record,
+  string,
+} from "./query-error.ts";
 import type { SuiteCheck, SuiteRead } from "./types.ts";
 
 interface WorkflowRun {
@@ -11,10 +17,29 @@ interface WorkflowRun {
   readonly status: string;
   readonly conclusion: string | null;
   readonly createdAt: string;
+  readonly runAttempt: number;
+  readonly runStartedAt: string | null;
+  readonly updatedAt: string | null;
   readonly name: string;
   readonly path: string;
   readonly link: string;
 }
+
+// The fields that decide where a run sorts. replay/record.ts builds one from
+// raw gh output, so the run histories it prints as evidence use compareRuns.
+export type RunOrderKey = Pick<
+  WorkflowRun,
+  | "id"
+  | "status"
+  | "conclusion"
+  | "createdAt"
+  | "runAttempt"
+  | "runStartedAt"
+  | "updatedAt"
+>;
+
+/** The Actions workflow runs of one head, as parseWorkflowRunPages reads them. */
+export type HeadRuns = readonly WorkflowRun[];
 
 export interface WorkflowRunResolution {
   readonly checks: readonly SuiteCheck[];
@@ -40,13 +65,19 @@ function positiveInteger(value: unknown, path: string): number {
   return value;
 }
 
-function string(value: unknown, path: string): string {
-  if (typeof value !== "string") missing(path, value);
-  return value;
+function optionalPositiveInteger(
+  value: unknown,
+  path: string,
+  fallback: number
+): number {
+  return value === undefined ? fallback : positiveInteger(value, path);
 }
 
-function optionalString(value: unknown, path: string): string | null {
-  return value === null ? null : string(value, path);
+function optionalIsoDate(value: unknown, path: string): string | null {
+  if (value === undefined || value === null) return null;
+  const text = string(value, path);
+  if (!Number.isFinite(Date.parse(text))) missing(path, text);
+  return text;
 }
 
 function workflowDisplayName(run: Record<string, unknown>): string {
@@ -76,6 +107,16 @@ function parseWorkflowRun(run: Record<string, unknown>): WorkflowRun {
     status,
     conclusion,
     createdAt,
+    runAttempt: optionalPositiveInteger(
+      run.run_attempt,
+      "workflow run.run_attempt",
+      1
+    ),
+    runStartedAt: optionalIsoDate(
+      run.run_started_at,
+      "workflow run.run_started_at"
+    ),
+    updatedAt: optionalIsoDate(run.updated_at, "workflow run.updated_at"),
     name: workflowDisplayName(run),
     path: typeof run.path === "string" ? run.path : "",
     link:
@@ -87,9 +128,38 @@ function parseWorkflowRun(run: Record<string, unknown>): WorkflowRun {
   };
 }
 
-function compareRuns(left: WorkflowRun, right: WorkflowRun): number {
-  const timeDiff = Date.parse(left.createdAt) - Date.parse(right.createdAt);
-  return timeDiff !== 0 ? timeDiff : left.id - right.id;
+// A re-run attempt keeps attempt 1's created_at while advancing run_started_at
+// (falling back to updated_at only when run_started_at is null, such as a
+// queued re-run or a zero-job startup_failure). Attempt 1 keeps created_at so
+// runner scheduling delay does not reorder two initial runs, and updated_at is
+// never used once run_started_at is set so late cancel updates cannot move an
+// older re-run ahead of the run that cancelled it.
+function runOrderTime(run: RunOrderKey): number {
+  const created = Date.parse(run.createdAt);
+  if (run.runAttempt <= 1) return created;
+  if (run.runStartedAt !== null)
+    return Math.max(created, Date.parse(run.runStartedAt));
+  if (run.updatedAt !== null)
+    return Math.max(created, Date.parse(run.updatedAt));
+  return created;
+}
+
+// Strict total-order tie-break key within the same second: attempt-1 runs
+// (and cancelled re-runs) sort by monotonic id in bucket 0; a non-cancelled
+// re-run (older id, attempt > 1) sorts in bucket 1 so it follows a same-second
+// cancelled attempt-1 run without breaking transitivity or reordering two
+// attempt-1 runs.
+const sameSecondBucket = (run: RunOrderKey): number =>
+  run.runAttempt > 1 &&
+  !(run.status === "completed" && run.conclusion === "cancelled")
+    ? 1
+    : 0;
+
+export function compareRuns(left: RunOrderKey, right: RunOrderKey): number {
+  const timeDiff = runOrderTime(left) - runOrderTime(right);
+  if (timeDiff !== 0) return timeDiff;
+  const bucketDiff = sameSecondBucket(left) - sameSecondBucket(right);
+  return bucketDiff !== 0 ? bucketDiff : left.id - right.id;
 }
 
 function runIdentity(run: WorkflowRun): string {
@@ -116,18 +186,14 @@ function ownCorrelatedSuites(
 
 // Every run in the pages of an `actions/runs?head_sha=` read, which must all
 // be on `head`.
-function runsOnHead(pages: unknown, head: string): WorkflowRun[] {
+export function parseWorkflowRunPages(pages: unknown, head: string): HeadRuns {
   if (!Array.isArray(pages) || pages.length === 0)
     missing("workflow run pages", pages);
   const runs: WorkflowRun[] = [];
   for (const page of pages) {
-    if (!isRecord(page)) missing("workflow_runs", page);
-    if (!("workflow_runs" in page)) missing("workflow_runs");
-    if (!Array.isArray(page.workflow_runs))
-      missing("workflow_runs", page.workflow_runs);
-    for (const value of page.workflow_runs) {
-      if (!isRecord(value)) missing("workflow run", value);
-      const run = parseWorkflowRun(value);
+    const rows = record(page, "workflow_runs").workflow_runs;
+    for (const value of list(rows, "workflow_runs")) {
+      const run = parseWorkflowRun(record(value, "workflow run"));
       if (run.headSha !== head)
         missing(
           "workflow run.head_sha must match the queried head",
@@ -139,39 +205,49 @@ function runsOnHead(pages: unknown, head: string): WorkflowRun[] {
   return runs;
 }
 
-// The IDs of the runs on `head` that a later, finished run of the same
-// workflow and event supersedes. resolveWorkflowRunChecks also counts a run
-// still in progress, and hides a cancelled suite beside an earlier success;
-// this does neither.
-export function replacedRunIds(
-  pages: unknown,
-  head: string
-): ReadonlySet<number> {
-  const runs = runsOnHead(pages, head).sort(compareRuns);
-  return new Set(
-    runs
-      .filter((run, index) =>
-        runs
-          .slice(index + 1)
-          .some(
-            (later) =>
-              later.status === "completed" &&
-              runIdentity(later) === runIdentity(run) &&
-              canSupersede(later)
-          )
-      )
-      .map((run) => run.id)
-  );
+export interface HeadRunStates {
+  /** Runs a later, finished run of the same workflow and event supersedes. */
+  readonly replaced: ReadonlySet<number>;
+  /** Runs, not replaced, that have not finished, or that a later, unfinished run of the same workflow and event follows. */
+  readonly unfinished: ReadonlySet<number>;
+  /** Latest known attempt number for each run ID on the head. */
+  readonly attempts: ReadonlyMap<number, number>;
 }
 
-// The suites on `head` of an agent's workflow, such as Copilot's code review,
-// which gh pr checks leaves out. A run with no path is not an agent's.
-export function agentSuiteIds(
-  pages: unknown,
-  head: string
-): ReadonlySet<number> {
+// The runs whose outcome a later run of the same workflow and event decides, or
+// may still decide. resolveWorkflowRunChecks also counts a run still in progress
+// as superseding, and hides a cancelled suite beside an earlier success; this
+// does neither.
+export function headRunStates(headRuns: HeadRuns): HeadRunStates {
+  const runs = headRuns.toSorted(compareRuns);
+  const replaced = new Set<number>();
+  const unfinished = new Set<number>();
+  const attempts = new Map<number, number>();
+  runs.forEach((run, index) => {
+    attempts.set(run.id, run.runAttempt);
+    const later = runs
+      .slice(index + 1)
+      .filter((candidate) => runIdentity(candidate) === runIdentity(run));
+    if (
+      later.some(
+        (candidate) =>
+          candidate.status === "completed" && canSupersede(candidate)
+      )
+    )
+      replaced.add(run.id);
+    else if (
+      [run, ...later].some((candidate) => candidate.status !== "completed")
+    )
+      unfinished.add(run.id);
+  });
+  return { replaced, unfinished, attempts };
+}
+
+// The suites of an agent's workflow, such as Copilot's code review, which gh pr
+// checks leaves out. A run with no path is not an agent's.
+export function agentSuiteIds(headRuns: HeadRuns): ReadonlySet<number> {
   return new Set(
-    runsOnHead(pages, head)
+    headRuns
       .filter((run) => run.path.startsWith("dynamic/agents/"))
       .map((run) => run.checkSuiteId)
   );
@@ -184,12 +260,9 @@ export function agentSuiteIds(
 // pending run, success, or startup_failure supersedes an earlier run for the
 // same workflow, event, and head.
 export function resolveWorkflowRunChecks(
-  pages: unknown,
-  suites: ParsedSuiteRead,
-  head: string
+  headRuns: HeadRuns,
+  suites: ParsedSuiteRead
 ): WorkflowRunResolution {
-  if (!Array.isArray(pages) || pages.length === 0)
-    missing("workflow run pages", pages);
   const startupSuiteIds: number[] = [];
   for (const suite of suites.startupFailureSuites) {
     if (suite.latestCheckRunsCount === null)
@@ -198,7 +271,7 @@ export function resolveWorkflowRunChecks(
     startupSuiteIds.push(suite.id);
   }
   const runs: WorkflowRun[] = [];
-  for (const run of runsOnHead(pages, head)) {
+  for (const run of headRuns) {
     if (!suites.actionsSuites.has(run.checkSuiteId)) continue;
     if (run.status === "completed") {
       if (run.conclusion === null)
