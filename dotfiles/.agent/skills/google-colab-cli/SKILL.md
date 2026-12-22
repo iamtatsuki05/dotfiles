@@ -9,6 +9,7 @@ description: "Use for Google Colab CLI and Colab Web GPU/TPU allocation, account
 
 - For a status question, read the service once. Check the job's latest output or exit marker separately. Leave the running session and any existing monitor alone.
 - For an authorized CLI GPU job, use the controller below. For a Web allocation or CLI/Web comparison, read [Web handoff](references/web.md) first.
+- GPU availability can change over time. A later CLI request may succeed after an HTTP 503, even with the same account and GPU type. If retries are authorized, use the [bounded allocation wait](references/operations.md) for 502/503/504 responses. It waits 30 minutes between attempts and rechecks that both session lists are empty and the CU balance meets the configured minimum. Stop retrying if an assignment appears or its status is unclear.
 - For an existing session, use its original account, state directory and name. For CPU, TPU, or an explicitly requested native CLI workflow, see [native CLI and accounts](references/cli.md).
 
 ## Before using compute
