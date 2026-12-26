@@ -37,6 +37,7 @@ typeset -r -a RUNNER_TEST_FILES=(
 tests/test_managed_skill_sync.py
 tests/test_skill_distribution.py
   tests/test_colab_control.py
+  tests/test_kaggle_control.py
   tests/test_pi_integration.mjs
   tests/test_deepseek_integration.mjs
   tests/test_selective_setup.sh
@@ -116,6 +117,7 @@ create_runner_fixture() {
   print -r -- 'print("unit:managed-skill-sync")' > "$repo/tests/test_managed_skill_sync.py"
   print -r -- 'print("unit:skill-distribution")' > "$repo/tests/test_skill_distribution.py"
   print -r -- 'print("unit:colab-control")' > "$repo/tests/test_colab_control.py"
+  print -r -- 'print("unit:kaggle-control")' > "$repo/tests/test_kaggle_control.py"
   print -r -- 'printf "%s\n" "unit:tokeneconomizer-setup"' > "$repo/tests/test_tokeneconomizer_setup.sh"
   print -r -- 'printf "%s\n" "unit:hallmark-setup"' > "$repo/tests/test_hallmark_setup.sh"
   print -r -- 'printf "%s\n" "unit:pstack-setup"' > "$repo/tests/test_pstack_setup.sh"
@@ -164,6 +166,7 @@ test_test_runner_exists_and_lists_checks() {
   assert_contains "$TEST_RUNNER" "tests/test_agent_run_compact.py"
   assert_contains "$TEST_RUNNER" "tests/test_gemini_notebook.py"
   assert_contains "$TEST_RUNNER" "tests/test_colab_control.py"
+  assert_contains "$TEST_RUNNER" "tests/test_kaggle_control.py"
   assert_contains "$TEST_RUNNER" "tests/test_agent_sync.sh"
   assert_contains "$TEST_RUNNER" "tests/test_agent_support_matrix.sh"
   assert_contains "$TEST_RUNNER" "tests/test_agent_skill_upstreams.sh"
@@ -556,6 +559,7 @@ test_test_runner_skip_chezmoi_keeps_fast_checks() {
   assert_output_contains "$output" "unit:html-preview-review"
   assert_output_contains "$output" "unit:agent-run-compact"
   assert_output_contains "$output" "unit:colab-control"
+  assert_output_contains "$output" "unit:kaggle-control"
   assert_output_contains "$output" "unit:gemini-notebook"
   assert_output_contains "$output" "unit:pi-integration"
   assert_output_contains "$output" "unit:pi-extensions-setup"

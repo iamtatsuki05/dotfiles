@@ -1,0 +1,4 @@
+interface:
+  display_name: "Kaggle CLI"
+  short_description: "Run private Kaggle jobs and collect versioned outputs"
+  default_prompt: "Use $kaggle-cli to check my quota and plan a private GPU run with quiet monitoring and verified outputs."
