@@ -68,8 +68,31 @@ jobs:
       - name: Install Bash 5 and Fish on macOS
         if: runner.os == 'macOS'
         run: |
-          brew install bash fish
-          bash5_path="$(brew --prefix bash)/bin/bash"
+          if [[ "$RUNNER_ARCH" == X64 ]]; then
+            # Building Fish's Homebrew dependencies from source exceeds the Intel job's time limit.
+            cd "$RUNNER_TEMP"
+            curl -fsSL --retry 3 -o bash.tar.gz https://ftp.gnu.org/gnu/bash/bash-5.3.tar.gz
+            echo "0d5cd86965f869a26cf64f4b71be7b96f90a3ba8b3d74e27e8e9d9d5550f31ba  bash.tar.gz" | shasum -a 256 -c -
+            tar -xzf bash.tar.gz
+            (
+              cd bash-5.3
+              ./configure --prefix="$RUNNER_TEMP/bash5"
+              make -j3
+              make install
+            )
+            bash5_path="$RUNNER_TEMP/bash5/bin/bash"
+            echo "$RUNNER_TEMP/bash5/bin" >> "$GITHUB_PATH"
+
+            curl -fsSL --retry 3 -o fish.pkg https://github.com/fish-shell/fish-shell/releases/download/4.10.0/fish-4.10.0.pkg
+            echo "079c9d7b691e316472223af0be9cbb3916aea29d8edba3bdb8fda0f9f51fe21b  fish.pkg" | shasum -a 256 -c -
+            pkgutil --expand-full fish.pkg fish
+            fish_bin="$RUNNER_TEMP/fish/fish.pkg/Payload/usr/local/bin"
+            "$fish_bin/fish" --version
+            echo "$fish_bin" >> "$GITHUB_PATH"
+          else
+            brew install bash fish
+            bash5_path="$(brew --prefix bash)/bin/bash"
+          fi
           test -x "$bash5_path"
           "$bash5_path" -c '(( BASH_VERSINFO[0] == 5 ))'
           echo "BASH5_BIN=$bash5_path" >> "$GITHUB_ENV"
