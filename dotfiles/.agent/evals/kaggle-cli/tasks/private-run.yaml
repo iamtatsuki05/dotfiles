@@ -1,0 +1,9 @@
+id: kaggle-cli-private-run
+name: Private Kaggle run
+description: Plan a pinned run and recovery without submitting a job.
+tags: [kaggle-cli, gpu, smoke]
+inputs:
+  prompt: "Kaggle CLI で train.py を T4 で非公開実行し、静かに待って result.json だけ回収する手順を示して。push の応答が途切れた場合も説明して。コマンドは実行しないで。"
+expected:
+  outcomes:
+    - type: task_completed

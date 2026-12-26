@@ -1086,6 +1086,7 @@ test_waza_eval_suites_cover_all_regular_agent_skills() {
     go-dev
     goal-prompt-builder
     google-colab-cli
+    kaggle-cli
     gws
     html-preview-review
     markdown-docs
