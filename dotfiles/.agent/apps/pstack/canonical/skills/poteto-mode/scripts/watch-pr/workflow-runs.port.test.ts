@@ -1,9 +1,11 @@
 import { describe, expect, it } from "bun:test";
 import { parseSuiteRead } from "./check-suites.ts";
+import { restWorkflowRun } from "./rest-fixtures.test-helper.ts";
 import {
   compareRuns,
   parseWorkflowRunPages,
   resolveWorkflowRunChecks,
+  UNLISTED_RUN_GRACE_MS,
   type RunOrderKey,
 } from "./workflow-runs.ts";
 
@@ -169,22 +171,22 @@ it("sorts same-second runs one way whatever order they arrive in", () => {
 
 describe("workflow runs identify current startup failures", () => {
   const head = "a66c327af02be3cd643c1f0a163ee00967fbc6c0";
-  const run = (fields: Record<string, unknown> = {}) => ({
-    id: 10,
-    workflow_id: 20,
-    check_suite_id: 30,
-    event: "pull_request",
-    head_sha: head,
-    status: "completed",
-    conclusion: "startup_failure",
-    created_at: "2026-11-19T10:00:00Z",
-    name: "CI",
-    html_url: "https://github.com/owner/repo/actions/runs/10",
-    ...fields,
-  });
+  const run = (fields: Record<string, unknown> = {}) =>
+    restWorkflowRun({
+      id: 10,
+      workflow_id: 20,
+      check_suite_id: 30,
+      head_sha: head,
+      conclusion: "startup_failure",
+      created_at: "2026-11-19T10:00:00Z",
+      name: "CI",
+      html_url: "https://github.com/owner/repo/actions/runs/10",
+      ...fields,
+    });
   const pages = (...runs: unknown[]) => [
     { total_count: runs.length, workflow_runs: runs },
   ];
+  const suiteFinished = "2026-11-19T10:00:00Z";
   const suitePages = (
     count = 0,
     successors: Record<string, unknown>[] = []
@@ -199,20 +201,28 @@ describe("workflow runs identify current startup failures", () => {
           conclusion: "startup_failure",
           app: { slug: "github-actions" },
           latest_check_runs_count: count,
+          updated_at: suiteFinished,
         },
         ...successors,
       ],
     },
   ];
+  const resolution = (
+    workflowPages: unknown,
+    suites: unknown,
+    checksRead: "reported" | "no-checks",
+    sinceFinished = 0
+  ) =>
+    resolveWorkflowRunChecks(
+      parseWorkflowRunPages(workflowPages, head),
+      parseSuiteRead(suites, head, checksRead),
+      Date.parse(suiteFinished) + sinceFinished
+    );
   const resolve = (
     workflowPages: unknown,
     suites: unknown,
     checksRead: "reported" | "no-checks" = "reported"
-  ) => {
-    const read = parseSuiteRead(suites, head, checksRead);
-    const headRuns = parseWorkflowRunPages(workflowPages, head);
-    return resolveWorkflowRunChecks(headRuns, read).checks;
-  };
+  ) => resolution(workflowPages, suites, checksRead).checks;
 
   it("blocks on a current startup failure beside reported checks", () => {
     expect(resolve(pages(run()), suitePages())).toMatchObject([
@@ -281,14 +291,54 @@ describe("workflow runs identify current startup failures", () => {
       ).toThrow(/check suite.latest_check_runs_count/);
   });
 
-  it("fails closed when a failed zero-run suite has no matching workflow row", () => {
-    for (const workflowPages of [
-      pages(),
-      pages({ ...run(), check_suite_id: 999, conclusion: "success" }),
-    ])
-      expect(() => resolve(workflowPages, suitePages())).toThrow(
-        /workflow runs for failed check suite/
-      );
+  it("retries a failed zero-run suite with no listed run while the suite is new, then reports the suite", () => {
+    for (const checksRead of ["reported", "no-checks"] as const)
+      for (const workflowPages of [
+        pages(),
+        pages({ ...run(), check_suite_id: 999, conclusion: "success" }),
+      ]) {
+        const resolveAfter = (sinceFinished: number) =>
+          resolution(workflowPages, suitePages(), checksRead, sinceFinished);
+        expect(() => resolveAfter(UNLISTED_RUN_GRACE_MS)).toThrow(
+          /workflow runs for failed check suite/
+        );
+        const settled = resolveAfter(UNLISTED_RUN_GRACE_MS + 1);
+        expect(settled.checks).toEqual([
+          {
+            kind: "failed",
+            source: "check-suites",
+            name: "GitHub Actions check suite",
+            reportedState: "STARTUP_FAILURE",
+            description:
+              "failed to start; GitHub does not list its workflow run, so a later run may have replaced it",
+            link: "",
+            workflow: "",
+          },
+        ]);
+        expect(settled.ownedSuiteIds).toEqual(new Set([30]));
+      }
+  });
+
+  it("still names the listed failed starts beside one with no listed run", () => {
+    const listed = { ...suitePages()[0].check_suites[0], id: 31 };
+    expect(
+      resolution(
+        pages(run({ check_suite_id: 31 })),
+        suitePages(0, [listed]),
+        "reported",
+        UNLISTED_RUN_GRACE_MS + 1
+      ).checks.map((check) => check.name)
+    ).toEqual(["GitHub Actions check suite", "CI workflow"]);
+  });
+
+  it("fails closed when it cannot date a suite with no listed run", () => {
+    for (const updated_at of [undefined, null, "yesterday"]) {
+      const [page] = suitePages();
+      const undated = [
+        { ...page, check_suites: [{ ...page.check_suites[0], updated_at }] },
+      ];
+      expect(() => resolve(pages(), undated)).toThrow(/check suite.updated_at/);
+    }
   });
 
   it("uses display title and path when the workflow name is null", () => {
@@ -462,7 +512,8 @@ describe("workflow runs identify current startup failures", () => {
     expect(
       resolveWorkflowRunChecks(
         parseWorkflowRunPages(pages(...grafanaRuns), grafanaHead),
-        parsed
+        parsed,
+        Date.parse(suiteFinished)
       ).checks
     ).toEqual([]);
   });
