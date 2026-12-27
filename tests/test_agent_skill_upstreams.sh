@@ -127,7 +127,7 @@ test_reviewed_updates_preserve_local_security_and_compatibility_overlays() {
   [[ "$pin" == "fc0f99a5c54e40e60270c4f91c20ebaef03bb924" ]] || fail "unexpected herdr pin: $pin"
 
   pin="$(python3 -c 'import json,sys; data=json.load(open(sys.argv[1])); print(next(item["pinned_commit"] for item in data["skills"] if item["id"] == sys.argv[2]))' "$MANIFEST" mattpocock-skills)"
-  [[ "$pin" == "6634aff3416b6cd9cc6ac825ab68349096ff35eb" ]] || fail "unexpected mattpocock-skills pin: $pin"
+  [[ "$pin" == "688f28b1fffc493a91d0d92f4a41ec1a8a853194" ]] || fail "unexpected mattpocock-skills pin: $pin"
 
   assert_file "$skills_root/dispatching-parallel-agents/LICENSE"
   assert_file "$skills_root/test-driven-development/LICENSE"
