@@ -49,6 +49,7 @@ skills/
 | `goal-prompt-builder` | 依頼を、範囲・checkpoint・検証可能な停止条件を持つ Codex `/goal` prompt に変換する。 | `$goal-prompt-builder` で呼ぶ。本番・課金・権限判断を委ねる goal は拒否する。 |
 | `gws` | gws CLI の helper と低レベル API で Google Calendar / Drive / Gmail / Tasks を扱う。 | 読み取りは即実行、書き込みは dry-run か下書きで確認し、承認後に実行する。 |
 | `html-preview-review` | ユーザーが preview を求めたときだけ、検証済み結果を private な local HTML review board にして 1 つの presenter で表示する。 | OS ブラウザへの fallback 禁止。未表示は未達として報告する。 |
+| `huggingface-jobs` | Hugging Face Jobs での学習計画、TRL によるファインチューニング、監視と非公開の成果物回収を扱う。 | mise 管理の `pipx:hf` を使い、投入前に料金と実行設定を確認する。 |
 | `kaggle-cli` | Kaggle の GPU・TPU 利用枠を確認し、非公開スクリプトの実行から監視、バージョンを指定した出力回収まで行う。 | mise 管理の `pipx:kaggle` を使い、同じジョブの二重投入を防ぐ。 |
 | `markdown-docs` | Markdown 文書そのもの(README、docs/、ガイド、リリースノート)の構成・記法・リンク・表を作成・編集・レビューする。 | コード変更に付随する README 小修正やスライド・PDF・LaTeX には使わない。日本語の自然さは `natural-japanese`。 |
 | `markitdown` | markitdown CLI で PDF / Office / HTML / URL を Markdown に変換する。PDF 失敗時は uvx 経由の fallback。 | 失敗した PDF は再試行せず markitdown[pdf] か pdftotext に切り替える。 |

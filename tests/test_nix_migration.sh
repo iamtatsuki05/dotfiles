@@ -1089,6 +1089,7 @@ test_waza_eval_suites_cover_all_regular_agent_skills() {
     kaggle-cli
     gws
     html-preview-review
+    huggingface-jobs
     markdown-docs
     markitdown
     missing-tools

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Hugging Face Jobs"
+  short_description: "Plan, run and monitor GPU training with HF Jobs and TRL"
+  default_prompt: "Use $huggingface-jobs to plan a private TRL fine-tuning run, estimate compute cost and preview the command without submitting."

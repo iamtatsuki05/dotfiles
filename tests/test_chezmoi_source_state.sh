@@ -44,6 +44,7 @@ test_templates_keep_static_integrity() {
   assert_contains "$REPO_ROOT/home/private_dot_config/mise/private_config.toml.tmpl" 'replace "__MISE_OPEN__" "{{"'
   assert_contains "$REPO_ROOT/home/.chezmoitemplates/mise-config.toml" '__MISE_OPEN__ version __MISE_CLOSE__'
   assert_contains "$REPO_ROOT/home/.chezmoitemplates/mise-config.toml" '"pipx:kaggle" = "latest"'
+  assert_contains "$REPO_ROOT/home/.chezmoitemplates/mise-config.toml" '"pipx:hf" = "latest"'
   assert_contains "$REPO_ROOT/home/.chezmoitemplates/mise-config.toml" '[tasks.agent-skill-update]'
   assert_contains "$REPO_ROOT/home/.chezmoitemplates/mise-config.toml" '[tasks.chezmoi-status]'
   assert_contains "$REPO_ROOT/home/dot_bashrc.tmpl" '.chezmoitemplates/bashrc'

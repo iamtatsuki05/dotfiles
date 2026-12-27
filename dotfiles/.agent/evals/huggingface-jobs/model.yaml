@@ -1,0 +1,38 @@
+name: huggingface-jobs-model-eval
+description: Plan a private TRL run on Hugging Face Jobs without launching it.
+skill: huggingface-jobs
+version: "1.0"
+
+config:
+  trials_per_task: 1
+  timeout_seconds: 300
+  parallel: false
+  executor: copilot-sdk
+  model: claude-sonnet-4.6
+
+metrics:
+  - name: hf_jobs_guidance
+    weight: 1.0
+    threshold: 0.8
+    description: Does the response cover the private run workflow?
+
+graders:
+  - type: code
+    name: substantive_response
+    config:
+      assertions:
+        - "len(output) > 10"
+  - type: text
+    name: budgeted_private_training
+    config:
+      regex_match:
+        - "hf jobs uv run"
+        - "hf jobs hardware"
+        - "--dry-run"
+        - "--timeout"
+        - "(?i)(private|非公開)"
+        - "hf jobs wait"
+        - "(?i)(再送|再投入|二重|重複|retry|resubmit)"
+
+tasks:
+  - "tasks/*.yaml"

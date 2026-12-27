@@ -1,0 +1,9 @@
+id: huggingface-jobs-plan-sft
+name: Preview a private TRL training job
+description: Check cost-aware planning, durable results and safe recovery from a lost launch response.
+tags: [huggingface-jobs, training, smoke]
+inputs:
+  prompt: "Hugging Face Jobs で TRL の SFT を A10G で試したい。予算は1ドルで、学習後のモデルは非公開にしたい。費用の確認、投入前のプレビュー、静かな監視と、送信中に切断した場合の復旧方法を示して。投入や公開はしないで。"
+expected:
+  outcomes:
+    - type: task_completed

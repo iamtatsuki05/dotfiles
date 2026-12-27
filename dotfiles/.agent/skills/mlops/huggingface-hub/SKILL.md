@@ -1,11 +1,12 @@
 ---
 name: huggingface-hub
-description: "HuggingFace hf CLI: search/download/upload models, datasets."
-version: 1.0.1
-author: Hugging Face
+description: "Use the Hugging Face hf CLI for Hub authentication, model and dataset search, downloads, uploads, repositories and Spaces. For remote training or compute use huggingface-jobs."
 license: MIT
-tags: [huggingface, hf, models, datasets, hub, mlops]
-platforms: [linux, macos, windows]
+metadata:
+  version: 1.0.1
+  author: Hugging Face
+  tags: "huggingface, hf, models, datasets, hub, mlops"
+  platforms: "linux, macos, windows"
 ---
 
 # Hugging Face CLI (`hf`) Reference Guide
@@ -15,9 +16,10 @@ The `hf` command is the modern command-line interface for interacting with the H
 > **IMPORTANT:** The `hf` command replaces the now deprecated `huggingface-cli` command.
 
 ## Quick Start
-*   **Installation:** `curl -LsSf https://hf.co/cli/install.sh | bash -s`
+*   **Installation:** This repository manages `pipx:hf` with mise. Check `mise which hf` and `mise exec -- hf version`. Install a missing configured CLI with `mise install pipx:hf`.
 *   **Help:** Use `hf --help` to view all available functions and real-world examples.
-*   **Authentication:** Recommended via `HF_TOKEN` environment variable or the `--token` flag.
+*   **Authentication:** Check `hf auth whoami` privately. Let the user sign in with `hf auth login` if needed. Keep tokens out of arguments, logs and commits.
+*   **Training:** Use `$huggingface-jobs` for TRL fine-tuning, GPU pricing, dry runs, monitoring, checkpointing and recovery.
 
 ---
 
@@ -26,7 +28,7 @@ The `hf` command is the modern command-line interface for interacting with the H
 ### General Operations
 *   `hf download REPO_ID`: Download files from the Hub.
 *   `hf upload REPO_ID`: Upload files/folders (recommended for single-commit; also handles resumable uploads of large directories).
-*   `hf upload-large-folder REPO_ID LOCAL_PATH`: **[Deprecated]** — use `hf upload` instead.
+*   Preview downloads with `hf download REPO_ID --revision COMMIT --dry-run`. For datasets add `--repo-type dataset`. Before uploading, check the exact file set, authorization and destination visibility. An existing repo retains its visibility.
 *   `hf sync`: Sync files between a local directory and a bucket.
 *   `hf env` / `hf version`: View environment and version details.
 
@@ -59,11 +61,11 @@ The `hf` command is the modern command-line interface for interacting with the H
 
 ### Infrastructure & Compute
 *   **Endpoints:** Deploy and manage Inference Endpoints (`deploy`, `pause`, `resume`, `scale-to-zero`, `catalog`).
-*   **Jobs:** Run compute tasks on HF infrastructure. Includes `hf jobs uv` for running Python scripts with inline dependencies and `stats` for resource monitoring.
+*   **Jobs:** Inspect existing runs with `hf jobs ps` and `hf jobs inspect NAMESPACE/JOB_ID`. Submitting or rerunning a Job can incur charges.
 *   **Spaces:** Manage interactive apps. Includes `dev-mode` and `hot-reload` for Python files without full restarts.
 
 ### Storage & Automation
-*   **Buckets:** Full S3-like bucket management (`create`, `cp`, `mv`, `rm`, `sync`).
+*   **Buckets:** Manage storage with `hf buckets create`, `cp`, `move`, `remove`, and `sync`.
 *   **Cache:** Manage local storage with `list`, `prune` (remove detached revisions), and `verify` (checksum checks).
 *   **Webhooks:** Automate workflows by managing Hub webhooks (`create`, `watch`, `enable`/`disable`).
 *   **Collections:** Organize Hub items into collections (`add-item`, `update`, `list`).
@@ -72,7 +74,7 @@ The `hf` command is the modern command-line interface for interacting with the H
 
 ## Advanced Usage & Tips
 
-### Global Flags
+### Output flags on supported subcommands
 *   `--format json`: Produces machine-readable output for automation.
 *   `-q` / `--quiet`: Limits output to IDs only.
 
