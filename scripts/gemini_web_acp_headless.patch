@@ -1,0 +1,46 @@
+--- browser.mjs
++++ browser.mjs
+@@ -607,0 +608 @@
++      (current.running && procCmd.split(/\s+/).includes('--headless') !== hidden) ||
+@@ -614,2 +615 @@
+-      if (hidden && current.pid) unhideManagedBrowserWithoutFocusOnMac(current.pid);
+-      else if (!hidden && current.pid) this.focusManagedWindow();
++      if (!hidden && current.pid) this.focusManagedWindow();
+@@ -646,36 +646 @@
+-    const appBundlePath = (hidden && process.platform === 'darwin')
+-      ? resolveMacAppBundlePath(target.executable)
+-      : null;
+-    if (appBundlePath && existsSync(appBundlePath)) {
+-      const openRes = spawnSync(
+-        '/usr/bin/open',
+-        buildMacOpenBackgroundArgs({ appBundlePath, chromiumArgs: args }),
+-        { encoding: 'utf8', timeout: 8_000 },
+-      );
+-      if (openRes.status === 0) {
+-        const metaSeed = {
+-          profileDir: this.profileDir,
+-          executable: target.executable,
+-          appName: target.appName,
+-        };
+-        const discovered = waitForManagedBrowserPid(metaSeed, this.profileDir, 4_000);
+-        const meta = {
+-          pid: discovered.pid,
+-          pgid: discovered.pgid,
+-          ...metaSeed,
+-          startedAt: Date.now(),
+-        };
+-        writeFileSync(this.metaPath, `${JSON.stringify(meta, null, 2)}\n`, { mode: 0o600 });
+-        if (discovered.pid) unhideManagedBrowserWithoutFocusOnMac(discovered.pid);
+-        const latest = this.status();
+-        return {
+-          ...latest,
+-          pid: latest.pid ?? discovered.pid,
+-          running: latest.running || Boolean(discovered.pid),
+-          reused: false,
+-          launchedViaMacOpen: true,
+-          replacedBrandedChrome: Boolean(current.shouldReplaceWithUnpacked),
+-        };
+-      }
+-    }
+-
++    if (hidden) args.unshift('--headless');

@@ -18,12 +18,15 @@ from agent_accounts import validate_name
 
 VERSION = "0.5.5"
 CONTENT_SHA256 = "ecc7bc5a65b541e8c9c0ce14d1a5a5fd58123ad94f2db9de04d4f2c1ab37920e"
+UPSTREAM_BROWSER_SHA256 = "cf85ae6606bab6ff9bceeb7a00b1ac972d6dc47773e41e4c2963cee24ee9ee62"
+HEADLESS_BROWSER_SHA256 = "b58df3f7c0f069304ccd23725c37c19e4929a30313ca5e9b8d717c301a5d7299"
 BRIDGE_SHA256 = "eb78b21e8df7ed3643edb7ebf5f3e33561b55527675fe6e17151924a5effe3fd"
 CHROME = "159.0.8154.112"
 CHROME_SHA256 = "5e17989f49537c43cc79c976d395f59fdae24d3e5c819922fd7ead662d9ad743"
 BROWSER = "chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"
 PROVIDER = "gemini-web-acp"
 CONFIG = Path(__file__).resolve().parents[1] / "config/gemini-web-acp.toml"
+BROWSER_PATCH = Path(__file__).resolve().with_name("gemini_web_acp_headless.patch")
 
 
 def profiles():
@@ -50,6 +53,19 @@ def patch_extension(extension):
     patch = Path(__file__).resolve().with_name("gemini_web_acp.patch")
     subprocess.run(["/usr/bin/patch", "-s", "-f", "-F", "0", "content.js", patch],
                    cwd=extension, check=True)
+
+
+def patch_browser(module):
+    digest = hashlib.sha256(module.read_bytes()).hexdigest()
+    if digest == HEADLESS_BROWSER_SHA256:
+        return
+    if digest != UPSTREAM_BROWSER_SHA256:
+        raise SystemExit(f"Unexpected Gemini browser module at {module}")
+    updated = subprocess.check_output(["/usr/bin/patch", "-s", "-f", "-F", "0", "-o", "-", module, BROWSER_PATCH])
+    if hashlib.sha256(updated).hexdigest() != HEADLESS_BROWSER_SHA256:
+        raise SystemExit("Unexpected headless browser patch result")
+    with ExitStack() as stack:
+        stage_file(stack, module, updated).replace(module)
 
 
 def install(root, *, with_browser):
@@ -108,6 +124,7 @@ def setup_profile(home, node, key, port):
         raise SystemExit(f"Unexpected installation at {root}")
     if hashlib.sha256((root / "extension/content.js").read_bytes()).hexdigest() != CONTENT_SHA256:
         raise SystemExit(f"Unexpected Gemini extension at {root}. Check the installed patch before continuing.")
+    patch_browser(root / "src/browser.mjs")
     script = f"""#!/bin/bash
 set -eu
 umask 077
