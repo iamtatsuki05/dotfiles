@@ -50,10 +50,22 @@ After `mise install`, run `arxiv_latex_cleaner "path/to/paper"` from any working
 ## Gemini Task in T3 Code (optional)
 
 On an Apple Silicon Mac, start T3 Code once and make sure Python 3.11+ and Node.js 24+ are available.
-Run `python3 scripts/setup_gemini_web_acp.py` from this repository, then sign in to the dedicated browser
-with `~/.local/bin/gemini-web-acp launch-browser --show`. In a new T3 Code thread, select **Gemini Task**,
-**Task** mode and **Supervised** permissions. Refresh providers if the entry is missing.
+Run `python3 scripts/setup_gemini_web_acp.py` from this repository. On first use, open each dedicated
+browser and sign in with a different Google account.
+
+| T3 Code provider | Sign-in command | Local port |
+|---|---|---|
+| Gemini Task | `gemini-web-acp launch-browser --show` | 18769 |
+| Gemini Task (tatsuki) | `gemini-web-acp-tatsuki launch-browser --show` | 18771 |
+
+In a new T3 Code thread, select the desired provider, **Task** mode and **Supervised** permissions.
+Refresh providers if the entry is missing.
 Rerun setup when the path to Node.js changes.
+
+To add another profile, enter a name and an unused port such as `work = 18772` under
+`[profiles]` in the [profile configuration](config/gemini-web-acp.toml), then rerun setup.
+For this example, sign in with `gemini-web-acp-work launch-browser --show`.
+Ports 18769 and 18770 are reserved. Keep email addresses and credentials out of this file.
 
 [gemini-web-acp](https://github.com/Ch4nch1/gemini-web-acp) uses unofficial browser automation.
 Use a test account because Google may restrict it. Prompts, workspace paths, tool descriptions and results go to Google.
@@ -61,9 +73,10 @@ Setup pins the versions and SHA-256 hashes of Chrome for Testing and the bridge.
 The [extension patch](scripts/gemini_web_acp.patch) recognizes Japanese mode and cancellation controls,
 waits longer for model and submission confirmation, and stops before sending if model selection fails.
 The dedicated browser does not update automatically. The bridge uses loopback and requires
-no Tailscale Funnel. Stop it with `gemini-web-acp stop-browser` and `gemini-web-acp stop-daemon`.
-Remove **Gemini Task** from T3 Code to disconnect it. Sign-in state and history remain under
-`~/.local/share/gemini-web-acp/runtime-data/`.
+no Tailscale Funnel. Run the profile's command with `stop-browser` and then `stop-daemon` to stop it.
+To disconnect an additional profile, remove its configuration line and its T3 Code provider.
+Profiles share the Chrome binary. Each retains its own sign-in state and history under
+`~/.local/share/<command-name>/runtime-data/`.
 
 ## Common commands
 
