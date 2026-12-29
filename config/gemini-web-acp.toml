@@ -1,2 +1,7 @@
 [profiles]
 tatsuki = 18771
+
+# Optional concurrent Task caps for each profile. Omit to keep the bridge default.
+[parallel]
+# default = 1
+# tatsuki = 2

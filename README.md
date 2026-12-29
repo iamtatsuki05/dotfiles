@@ -47,7 +47,7 @@ The macOS GUI setup installs Antigravity App. Launch it with `open /Applications
 
 After `mise install`, run `arxiv_latex_cleaner "path/to/paper"` from any working directory to prepare LaTeX sources for submission. The cleaner keeps the source and replaces the adjacent `paper_arXiv/` directory on each run.
 
-## Gemini Task in T3 Code (optional)
+## Gemini Task in T3 Code and the CLI (optional)
 
 On an Apple Silicon Mac, start T3 Code once and make sure Python 3.11+ and Node.js 24+ are available.
 Run `python3 scripts/setup_gemini_web_acp.py` from this repository. T3 Code launches Chrome headlessly
@@ -61,28 +61,46 @@ Use a different Google account for each profile.
 
 After sign-in, quit the browser or run the same command without `--show` to return to headless mode.
 Switching modes restarts that profile's Chrome process, so wait for active tasks to finish.
-For existing installations, finish pending tasks, run each profile's command with `stop-browser`
-and `stop-daemon`, then rerun setup to apply the [headless patch](scripts/gemini_web_acp_headless.patch).
+Before an upgrade, wait for tasks to finish, run each profile's command with `stop-browser`
+and then `stop-daemon`, and rerun setup. Repeat this when the path to Node.js changes.
 
-In a new T3 Code thread, select the desired provider, **Task** mode and **Supervised** permissions.
-Refresh providers if the entry is missing.
-Rerun setup when the path to Node.js changes.
+In a new T3 Code thread, select the provider, **Task** mode and **Supervised** permissions.
+Model and **Reasoning** are independent selectors. They default to **Neon / High**.
+If Reasoning is missing after an upgrade, open Settings → Providers → Refresh provider status.
+For the T3 Code CLI, pass `--provider gemini-web-acp --model Neon --option reasoningEffort=high`
+to `t3 thread start`. The standalone CLI uses the same profiles for one-off requests.
+
+```sh
+printf '%s\n' 'Return only the sum of 37 and 15' | gemini-web-acp run --json -
+gemini-web-acp-tatsuki run --model Neon --effort high --json 'Return only the sum of 37 and 15'
+gemini-web-acp models --mode task
+gemini-web-acp quota
+gemini-web-acp status
+```
+
+Use `--effort low`, `medium`, `high` or `web` (Web default). The bridge checks explicit
+effort against the response's `reportedModel`. Low can appear as the bare model name.
+A mismatch or missing evidence is an error. Check the Task in Gemini before retrying.
+An error after submission can still consume quota or trigger actions.
+
+`run` never attaches the current directory automatically. To use an existing [Mac MCP connection](docs/ai-agents.md#connect-a-mac-working-directory-to-gemini-task),
+add `--app 'Exact connected app name in Gemini'`. Existing approval settings apply.
+T3 Code retains its local tool connection. Setup adds no tunnels or MCP servers.
 
 To add another profile, enter a name and an unused port such as `work = 18772` under
-`[profiles]` in the [profile configuration](config/gemini-web-acp.toml), then rerun setup.
-For this example, sign in with `gemini-web-acp-work launch-browser --show`.
-Ports 18769 and 18770 are reserved. Keep email addresses and credentials out of this file.
+`[profiles]` in the [profile configuration](config/gemini-web-acp.toml), rerun setup,
+then sign in with `gemini-web-acp-work launch-browser --show`. Ports 18769 and 18770 are reserved.
+Under `[parallel]`, set `default = 1` or `tatsuki = 2` to limit simultaneous Tasks across
+T3 Code and the CLI for each profile. Omitted profiles have no local cap. Stop the profile
+and rerun setup to apply changes. Keep email addresses and credentials out of this file.
 
-[gemini-web-acp](https://github.com/Ch4nch1/gemini-web-acp) uses unofficial browser automation.
-Use a test account because Google may restrict it. Prompts, workspace paths, tool descriptions and results go to Google.
-Setup pins the versions and SHA-256 hashes of Chrome for Testing and the bridge.
-The [extension patch](scripts/gemini_web_acp.patch) recognizes Japanese mode and cancellation controls,
-waits longer for model and submission confirmation, and stops before sending if model selection fails.
-The dedicated browser does not update automatically. The bridge uses loopback and requires
-no Tailscale Funnel. Run the profile's command with `stop-browser` and then `stop-daemon` to stop it.
-To disconnect an additional profile, remove its configuration line and its T3 Code provider.
-Profiles share the Chrome binary. Each retains its own sign-in state and history under
-`~/.local/share/<command-name>/runtime-data/`.
+The [fork](https://github.com/iamtatsuki05/gemini-web-acp) uses unofficial browser automation.
+It sets Task reasoning on Gemini Web requests in a managed tab. Google may change the protocol
+or restrict accounts. Use a test account. Google receives prompts and any workspace paths,
+tool descriptions and results shared by T3 Code or connected apps.
+Setup pins the fork commit and Chrome for Testing version and checks SHA-256 hashes. Updates are manual.
+Profiles share Chrome but keep sign-in state and history in separate `~/.local/share/<command>/runtime-data/` directories.
+To disconnect an additional profile, remove its configuration entries and its T3 Code provider.
 
 ## Common commands
 
