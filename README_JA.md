@@ -48,7 +48,7 @@ macOS の GUI セットアップで Antigravity App が入ります。`open /App
 
 `mise install` 後は、任意の作業ディレクトリから `arxiv_latex_cleaner "path/to/paper"` で提出用の LaTeX ソースを作れます。元の原稿は保持され、隣の `paper_arXiv/` は実行のたびに置き換わります。
 
-## T3 Code で Gemini Task を使う（任意）
+## T3 Code と CLI で Gemini Task を使う（任意）
 
 Apple Silicon の Mac で T3 Code を一度起動し、Python 3.11 以降と Node.js 24 以降を用意します。
 リポジトリのルートで `python3 scripts/setup_gemini_web_acp.py` を実行します。
@@ -62,25 +62,44 @@ Apple Silicon の Mac で T3 Code を一度起動し、Python 3.11 以降と Nod
 
 ログイン後は専用ブラウザを終了するか、同じコマンドから `--show` を外して実行すると
 ヘッドレスに戻せます。表示モードの切り替えは対象の Chrome を再起動するので、タスク終了後に行ってください。
-既存環境ではタスク終了後に各コマンドで `stop-browser`、`stop-daemon` を実行し、
-セットアップを再実行すると[ヘッドレス起動の差分](scripts/gemini_web_acp_headless.patch)が適用されます。
+更新前にはタスクの終了を待ち、各プロフィールで `stop-browser`、`stop-daemon` の順に停止してセットアップを再実行します。
+Node.js のパスが変わったときも同じ手順です。
 
-新規スレッドで使いたいプロバイダーと **Task** を選び、権限は **Supervised** にします。
-表示されない場合はプロバイダーを更新してください。Node.js の実行パスが変わったらセットアップを再実行します。
+新規スレッドではプロバイダーと **Task** を選び、権限を **Supervised** にします。
+モデルと **Reasoning** は個別に選択できます。初期値は **Neon / High** です。
+更新後も Reasoning が出ない場合は、T3 Code の「設定」→「プロバイダー」→「プロバイダーのステータスを更新」を実行します。
 
-追加するには [プロフィール設定](config/gemini-web-acp.toml) の `[profiles]` に
-`work = 18772` のように名前と未使用ポートを記入し、セットアップを再実行します。
-この例では `gemini-web-acp-work launch-browser --show` でログインします。
-18769 と 18770 は予約済みです。メールアドレスや認証情報は設定に書かないでください。
+T3 Code の CLI で指定する場合は `t3 thread start` に `--provider gemini-web-acp --model Neon --option reasoningEffort=high` を渡します。
+単発の依頼には同じプロフィールを使う次のコマンドが便利です。
 
-[gemini-web-acp](https://github.com/Ch4nch1/gemini-web-acp) は非公式のブラウザ自動操作ツールです。
-アカウントが制限される可能性があるため、検証用アカウントを推奨します。プロンプト、作業パス、ツールの説明や結果は Google に送られます。
-専用の Chrome for Testing とブリッジはバージョンと SHA-256 を固定します。
-[拡張機能の差分](scripts/gemini_web_acp.patch)で日本語のモード選択と停止確認に対応し、モデル切り替えと送信確認の待ち時間を延ばします。指定モデルを選べなければ送信前に停止します。
-ブラウザの自動更新はありません。接続はローカルで、Tailscale Funnel は不要です。
-停止時は該当コマンドに `stop-browser` と `stop-daemon` を順に指定します。
+```sh
+printf '%s\n' '37 + 15 の答えだけを返して' | gemini-web-acp run --json -
+gemini-web-acp-tatsuki run --model Neon --effort high --json '37 + 15 の答えだけを返して'
+gemini-web-acp models --mode task
+gemini-web-acp quota
+gemini-web-acp status
+```
+
+`--effort` には `low`、`medium`、`high`、`web`（Web の既定値）を指定できます。
+明示した強度は回答時のモデル名 `reportedModel` と照合します。Low ではモデル名だけが返ることがあります。
+確認不能や不一致はエラーになります。送信後にエラーになっても利用枠を消費したり、処理が進んだりするため、再実行前に Gemini で元のタスクを確認してください。
+
+`run` は作業ディレクトリを自動で共有しません。Mac の既存の [MCP 接続](docs/ai-agents_JA.md#mac-の作業ディレクトリを-gemini-task-につなぐ)を使う場合だけ、
+`--app 'Gemini 上の連携アプリの正確な名前'` を付けます。既存の承認設定が適用されます。
+T3 Code は従来のローカル接続を使います。セットアップは新しいトンネルや MCP サーバーを追加しません。
+
+[プロフィール設定](config/gemini-web-acp.toml) の `[profiles]` に `work = 18772` のように未使用ポートを指定し、
+セットアップ後に `gemini-web-acp-work launch-browser --show` でログインするとアカウントを追加できます。
+18769 と 18770 は予約済みです。`[parallel]` の `default = 1` や `tatsuki = 2` は、
+T3 Code と CLI を合わせた同時実行数の上限です。未指定のプロフィールにローカル上限はありません。
+設定を反映するには対象を停止してセットアップを再実行します。メールアドレスや認証情報は設定に書かないでください。
+
+[個人 fork](https://github.com/iamtatsuki05/gemini-web-acp) は非公式のブラウザ自動操作ツールです。
+Task の思考レベルは専用タブで Gemini Web の通信に指定します。仕様変更やアカウント制限の可能性があるため、検証用アカウントを推奨します。
+プロンプトと、T3 Code や連携アプリで共有した作業パス・ツールの説明・実行結果は Google に送られます。
+セットアップは fork のコミットと Chrome for Testing のバージョンを固定し、SHA-256 を照合します。自動更新はありません。
+Chrome 本体を共用し、ログイン状態と履歴は `~/.local/share/<コマンド名>/runtime-data/` に分けて保存します。
 追加プロフィールを解除するには、設定から該当行を取り除き、T3 Code でもプロバイダーを削除します。
-Chrome 本体は共用します。ログイン状態と履歴は `~/.local/share/<コマンド名>/runtime-data/` に個別に残ります。
 
 ## よく使うコマンド
 
