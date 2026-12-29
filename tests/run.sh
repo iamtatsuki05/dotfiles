@@ -104,6 +104,7 @@ run_unit_tests() {
   "$TEST_PYTHON_BIN" "$REPO_ROOT/tests/test_agent_run_compact.py"
   "$TEST_PYTHON_BIN" "$REPO_ROOT/tests/test_gemini_notebook.py"
   "$TEST_PYTHON_BIN" "$REPO_ROOT/tests/test_gemini_task_docs.py"
+  "$TEST_PYTHON_BIN" -B "$REPO_ROOT/tests/test_gemini_web_acp.py"
   "$TEST_PYTHON_BIN" "$REPO_ROOT/tests/test_rtk_setup.py"
   "$TEST_PYTHON_BIN" "$REPO_ROOT/tests/test_skill_hooks.py"
   "$TEST_PYTHON_BIN" "$REPO_ROOT/tests/test_html_plan.py"
