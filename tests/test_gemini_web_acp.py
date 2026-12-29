@@ -26,6 +26,9 @@ class GeminiWebAcpTest(unittest.TestCase):
             (root / "extension").mkdir()
             content = root / "extension/content.js"
             content.write_bytes(b"patched")
+            (root / "src/browser.mjs").write_bytes(b"original\n")
+            browser_patch = home / "browser.patch"
+            browser_patch.write_text("--- browser.mjs\n+++ browser.mjs\n@@ -1 +1 @@\n-original\n+headless\n")
             (root / ".dotfiles-version").write_text(f"{acp.VERSION} {acp.CHROME}\n")
             browser = root / acp.BROWSER
             browser.parent.mkdir(parents=True)
@@ -43,14 +46,20 @@ console.log(JSON.stringify([process.argv.slice(2), e.GEMINI_WEB_ACP_BROWSER_BIN,
             (root / "runtime-data").mkdir()
             (root / "runtime-data/session").write_text(root.name)
 
+            upstream = home / "upstream.tar.gz"
+            with tarfile.open(upstream, "w:gz") as bundle:
+                for subdir in ("src", "extension"):
+                    bundle.add(root / subdir, arcname=f"gemini-web-acp-v{acp.VERSION}/{subdir}")
+
             def download_bridge(url, archive, digest):
                 self.assertEqual(digest, acp.BRIDGE_SHA256)
-                with tarfile.open(archive, "w:gz") as bundle:
-                    for subdir in ("src", "extension"):
-                        bundle.add(root / subdir, arcname=f"gemini-web-acp-v{acp.VERSION}/{subdir}")
+                shutil.copyfile(upstream, archive)
 
             with (
                 patch.object(acp, "CONFIG", profiles),
+                patch.object(acp, "BROWSER_PATCH", browser_patch),
+                patch.object(acp, "UPSTREAM_BROWSER_SHA256", hashlib.sha256(b"original\n").hexdigest()),
+                patch.object(acp, "HEADLESS_BROWSER_SHA256", hashlib.sha256(b"headless\n").hexdigest()),
                 patch.object(Path, "home", return_value=home),
                 patch.object(acp.platform, "system", return_value="Darwin"),
                 patch.object(acp.platform, "machine", return_value="arm64"),
@@ -62,6 +71,8 @@ console.log(JSON.stringify([process.argv.slice(2), e.GEMINI_WEB_ACP_BROWSER_BIN,
             ):
                 acp.main()
                 first = settings.read_bytes()
+                for folder in (root, work):
+                    self.assertEqual((folder / "src/browser.mjs").read_bytes(), b"headless\n")
                 self.assertFalse((work / acp.BROWSER).exists())
                 self.assertFalse((work / "runtime-data/session").exists())
                 (work / "runtime-data").mkdir(exist_ok=True)
@@ -90,6 +101,20 @@ console.log(JSON.stringify([process.argv.slice(2), e.GEMINI_WEB_ACP_BROWSER_BIN,
                     f"com.local.{folder.name}.daemon", str(folder / "src/cli.mjs"),
                 ])
             self.assertEqual(data, {"providerInstances": {"codex": {"enabled": True}}, "custom": 1})
+
+    def test_browser_patch_does_not_overwrite_unexpected_code(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            module = Path(tmp) / "browser.mjs"
+            module.write_bytes(b"local changes")
+            with self.assertRaisesRegex(SystemExit, "Unexpected Gemini browser module"):
+                acp.patch_browser(module)
+            with (
+                patch.object(acp, "UPSTREAM_BROWSER_SHA256", hashlib.sha256(module.read_bytes()).hexdigest()),
+                patch.object(acp.subprocess, "check_output", return_value=b"wrong patch"),
+                self.assertRaisesRegex(SystemExit, "Unexpected headless browser patch result"),
+            ):
+                acp.patch_browser(module)
+            self.assertEqual(module.read_bytes(), b"local changes")
 
     def test_invalid_profile_and_conflicting_ports(self):
         with tempfile.TemporaryDirectory() as tmp:

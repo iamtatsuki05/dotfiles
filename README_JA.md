@@ -52,12 +52,18 @@ macOS の GUI セットアップで Antigravity App が入ります。`open /App
 
 Apple Silicon の Mac で T3 Code を一度起動し、Python 3.11 以降と Node.js 24 以降を用意します。
 リポジトリのルートで `python3 scripts/setup_gemini_web_acp.py` を実行します。
-初回は次のコマンドで専用ブラウザを開き、プロフィールごとに別の Google アカウントでログインします。
+通常は T3 Code が専用の Chrome をヘッドレスで起動します。初回ログインや再認証には
+次のコマンドで画面を開き、プロフィールごとに別の Google アカウントでログインします。
 
 | T3 Code のプロバイダー | ログイン用コマンド | ローカルポート |
 |---|---|---|
 | Gemini Task | `gemini-web-acp launch-browser --show` | 18769 |
 | Gemini Task (tatsuki) | `gemini-web-acp-tatsuki launch-browser --show` | 18771 |
+
+ログイン後は専用ブラウザを終了するか、同じコマンドから `--show` を外して実行すると
+ヘッドレスに戻せます。表示モードの切り替えは対象の Chrome を再起動するので、タスク終了後に行ってください。
+既存環境ではタスク終了後に各コマンドで `stop-browser`、`stop-daemon` を実行し、
+セットアップを再実行すると[ヘッドレス起動の差分](scripts/gemini_web_acp_headless.patch)が適用されます。
 
 新規スレッドで使いたいプロバイダーと **Task** を選び、権限は **Supervised** にします。
 表示されない場合はプロバイダーを更新してください。Node.js の実行パスが変わったらセットアップを再実行します。

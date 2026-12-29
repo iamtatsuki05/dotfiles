@@ -50,13 +50,19 @@ After `mise install`, run `arxiv_latex_cleaner "path/to/paper"` from any working
 ## Gemini Task in T3 Code (optional)
 
 On an Apple Silicon Mac, start T3 Code once and make sure Python 3.11+ and Node.js 24+ are available.
-Run `python3 scripts/setup_gemini_web_acp.py` from this repository. On first use, open each dedicated
-browser and sign in with a different Google account.
+Run `python3 scripts/setup_gemini_web_acp.py` from this repository. T3 Code launches Chrome headlessly
+by default. For initial sign-in or reauthentication, open the browser with the commands below.
+Use a different Google account for each profile.
 
 | T3 Code provider | Sign-in command | Local port |
 |---|---|---|
 | Gemini Task | `gemini-web-acp launch-browser --show` | 18769 |
 | Gemini Task (tatsuki) | `gemini-web-acp-tatsuki launch-browser --show` | 18771 |
+
+After sign-in, quit the browser or run the same command without `--show` to return to headless mode.
+Switching modes restarts that profile's Chrome process, so wait for active tasks to finish.
+For existing installations, finish pending tasks, run each profile's command with `stop-browser`
+and `stop-daemon`, then rerun setup to apply the [headless patch](scripts/gemini_web_acp_headless.patch).
 
 In a new T3 Code thread, select the desired provider, **Task** mode and **Supervised** permissions.
 Refresh providers if the entry is missing.
