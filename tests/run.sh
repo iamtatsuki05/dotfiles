@@ -113,6 +113,7 @@ run_unit_tests() {
   "$TEST_PYTHON_BIN" -B "$REPO_ROOT/tests/test_kaggle_control.py"
   "$TEST_NODE_BIN" --experimental-strip-types --test "$REPO_ROOT/tests/test_pi_integration.mjs"
   "$TEST_NODE_BIN" --test "$REPO_ROOT/tests/test_deepseek_integration.mjs"
+  "$TEST_NODE_BIN" --test "$REPO_ROOT/tests/test_spotlight_exclude.mjs"
   "$TEST_ZSH_BIN" "$REPO_ROOT/tests/test_selective_setup.sh"
   "$TEST_ZSH_BIN" "$REPO_ROOT/tests/test_agent_sync.sh"
   "$TEST_ZSH_BIN" "$REPO_ROOT/tests/test_agent_support_matrix.sh"
