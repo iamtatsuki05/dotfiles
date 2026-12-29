@@ -40,6 +40,7 @@ tests/test_skill_distribution.py
   tests/test_kaggle_control.py
   tests/test_pi_integration.mjs
   tests/test_deepseek_integration.mjs
+  tests/test_spotlight_exclude.mjs
   tests/test_selective_setup.sh
   tests/test_agent_sync.sh
   tests/test_agent_support_matrix.sh
@@ -123,6 +124,7 @@ create_runner_fixture() {
   print -r -- 'printf "%s\n" "unit:pstack-setup"' > "$repo/tests/test_pstack_setup.sh"
   print -r -- 'console.log("unit:pi-integration")' > "$repo/tests/test_pi_integration.mjs"
   print -r -- 'console.log("unit:deepseek-integration")' > "$repo/tests/test_deepseek_integration.mjs"
+  print -r -- 'console.log("unit:spotlight-exclude")' > "$repo/tests/test_spotlight_exclude.mjs"
   write_fixture_zsh_script "$repo/tests/test_selective_setup.sh" "unit:selective-setup"
   write_fixture_zsh_script "$repo/tests/test_agent_sync.sh" "unit:agent"
   write_fixture_zsh_script "$repo/tests/test_agent_support_matrix.sh" "unit:agent-support"
@@ -564,6 +566,7 @@ test_test_runner_skip_chezmoi_keeps_fast_checks() {
   assert_output_contains "$output" "unit:pi-integration"
   assert_output_contains "$output" "unit:pi-extensions-setup"
   assert_output_contains "$output" "unit:deepseek-integration"
+  assert_output_contains "$output" "unit:spotlight-exclude"
   assert_output_contains "$output" "unit:agent-support"
   assert_output_contains "$output" "unit:skill-upstreams"
   assert_output_contains "$output" "unit:claude-account"

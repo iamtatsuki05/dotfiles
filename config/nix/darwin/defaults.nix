@@ -7,6 +7,7 @@
 
 let
   screenshotsDirectory = "${homeDirectory}/SS";
+  sourceDirectory = lib.escapeShellArg "${homeDirectory}/src";
 in
 {
   security.pam.services.sudo_local = {
@@ -38,6 +39,11 @@ in
     if [ -d /nix ]; then
       /usr/bin/tmutil addexclusion -p /nix >/dev/null 2>&1 || true
       /usr/bin/mdutil -i off /nix >/dev/null 2>&1 || true
+    fi
+
+    if [ -d ${sourceDirectory} ] && [ ! -L ${sourceDirectory} ]; then
+      sudo --user=${username} -- /usr/bin/osascript -l JavaScript \
+        ${./spotlight-exclude.js} ${sourceDirectory}
     fi
   '';
 
