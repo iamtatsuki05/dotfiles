@@ -48,6 +48,23 @@ macOS の GUI セットアップで Antigravity App が入ります。`open /App
 
 `mise install` 後は、任意の作業ディレクトリから `arxiv_latex_cleaner "path/to/paper"` で提出用の LaTeX ソースを作れます。元の原稿は保持され、隣の `paper_arXiv/` は実行のたびに置き換わります。
 
+## T3 Code で Gemini Task を使う（任意）
+
+Apple Silicon の Mac で T3 Code を一度起動し、Python 3.11 以降と Node.js 24 以降を用意します。
+リポジトリのルートで `python3 scripts/setup_gemini_web_acp.py` を実行し、
+`~/.local/bin/gemini-web-acp launch-browser --show` で開く専用ブラウザにログインします。
+T3 Code の新規スレッドで **Gemini Task** と **Task** を選び、権限は **Supervised** にします。
+表示されない場合はプロバイダーを更新してください。Node.js の実行パスが変わったらセットアップを再実行します。
+
+[gemini-web-acp](https://github.com/Ch4nch1/gemini-web-acp) は非公式のブラウザ自動操作ツールです。
+アカウントが制限される可能性があるため、検証用アカウントを推奨します。プロンプト、作業パス、ツールの説明や結果は Google に送られます。
+専用の Chrome for Testing とブリッジはバージョンと SHA-256 を固定します。
+[拡張機能の差分](scripts/gemini_web_acp.patch)で日本語のモード選択と停止確認に対応し、モデル切り替えと送信確認の待ち時間を延ばします。指定モデルを選べなければ送信前に停止します。
+ブラウザの自動更新はありません。接続はローカルで、Tailscale Funnel は不要です。
+停止には `gemini-web-acp stop-browser` と `gemini-web-acp stop-daemon` を使います。
+解除する場合は T3 Code から **Gemini Task** を削除します。ログイン状態と履歴は
+`~/.local/share/gemini-web-acp/runtime-data/` に残ります。
+
 ## よく使うコマンド
 
 ```sh

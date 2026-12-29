@@ -31,6 +31,7 @@ typeset -r -a RUNNER_TEST_FILES=(
   tests/test_agent_run_compact.py
   tests/test_gemini_notebook.py
   tests/test_gemini_task_docs.py
+  tests/test_gemini_web_acp.py
   tests/test_rtk_setup.py
   tests/test_skill_hooks.py
   tests/test_html_plan.py
@@ -112,6 +113,7 @@ create_runner_fixture() {
   print -r -- 'print("unit:agent-run-compact")' > "$repo/tests/test_agent_run_compact.py"
   print -r -- 'print("unit:gemini-notebook")' > "$repo/tests/test_gemini_notebook.py"
   print -r -- 'print("unit:gemini-task-docs")' > "$repo/tests/test_gemini_task_docs.py"
+  print -r -- 'print("unit:gemini-web-acp")' > "$repo/tests/test_gemini_web_acp.py"
   print -r -- 'print("unit:rtk-setup")' > "$repo/tests/test_rtk_setup.py"
   print -r -- 'print("unit:skill-hooks")' > "$repo/tests/test_skill_hooks.py"
   print -r -- 'print("unit:html-plan")' > "$repo/tests/test_html_plan.py"
@@ -563,6 +565,7 @@ test_test_runner_skip_chezmoi_keeps_fast_checks() {
   assert_output_contains "$output" "unit:colab-control"
   assert_output_contains "$output" "unit:kaggle-control"
   assert_output_contains "$output" "unit:gemini-notebook"
+  assert_output_contains "$output" "unit:gemini-web-acp"
   assert_output_contains "$output" "unit:pi-integration"
   assert_output_contains "$output" "unit:pi-extensions-setup"
   assert_output_contains "$output" "unit:deepseek-integration"
