@@ -20,7 +20,7 @@ test_check_validates_registered_upstreams() {
   local output
   output="$(python3 "$SCRIPT" check)"
 
-  assert_contains_text "$output" "registered upstream skills: 27"
+  assert_contains_text "$output" "registered upstream skills: 28"
   assert_not_contains_text "$output" "modern-web-guidance"
   [[ ! -e "$REPO_ROOT/dotfiles/.agent/skills/modern-web-guidance" ]] || fail "removed skill still exists"
   assert_contains_text "$output" "html-plan"
@@ -28,7 +28,15 @@ test_check_validates_registered_upstreams() {
   assert_contains_text "$output" "empirical-prompt-tuning"
   assert_contains_text "$output" "mattpocock-skills"
   assert_contains_text "$output" "herdr"
+  assert_contains_text "$output" "no-ai-slop"
   assert_contains_text "$output" "stop-slop"
+  local skills="$REPO_ROOT/dotfiles/.agent/skills"
+  assert_file "$skills/no-ai-slop/SKILL.md"
+  assert_file "$skills/no-ai-slop/eval.md"
+  assert_file "$skills/no-ai-slop/LICENSE"
+  assert_file "$skills/stop-slop/LICENSE"
+  assert_contains "$skills/stop-slop/references/phrases.md" '"Let me be clear"'
+  [[ ! -e "$skills/stop-slop/SKILL.md" ]] || fail "stop-slop must remain dictionary-only"
   assert_contains_text "$output" "pstack-principles"
   assert_contains_text "$output" "delegate-skills"
   assert_contains_text "$output" "chatgpt-pro-line"
@@ -440,6 +448,7 @@ test_security_prompt_all_generates_prompts_for_registered_skills() {
       --latest-commit natural-japanese=cccccccccccccccccccccccccccccccccccccccc \
       --latest-commit herdr=7777777777777777777777777777777777777777 \
       --latest-commit pstack-principles=1313131313131313131313131313131313131313 \
+      --latest-commit no-ai-slop=3737373737373737373737373737373737373737 \
       --latest-commit stop-slop=1212121212121212121212121212121212121212 \
       --latest-commit delegate-skills=1515151515151515151515151515151515151515 \
       --latest-commit chatgpt-pro-line=1616161616161616161616161616161616161616 \
@@ -474,6 +483,7 @@ test_security_prompt_all_generates_prompts_for_registered_skills() {
   assert_contains_text "$output" "Skill ID: herdr"
   assert_contains_text "$output" "candidate_commit: 7777777777777777777777777777777777777777"
   assert_contains_text "$output" "Skill ID: pstack-principles"
+  assert_contains_text "$output" "Skill ID: no-ai-slop"
   assert_contains_text "$output" "Skill ID: stop-slop"
   assert_contains_text "$output" "candidate_commit: 1212121212121212121212121212121212121212"
   assert_contains_text "$output" "Skill ID: delegate-skills"
@@ -500,6 +510,7 @@ test_apply_update_all_latest_dry_run_requires_review_dir_and_plans_each_skill() 
   print -r -- "reviewed natural-japanese" > "$report_dir/natural-japanese.md"
   print -r -- "reviewed herdr" > "$report_dir/herdr.md"
   print -r -- "reviewed pstack-principles" > "$report_dir/pstack-principles.md"
+  print -r -- "reviewed no-ai-slop" > "$report_dir/no-ai-slop.md"
   print -r -- "reviewed stop-slop" > "$report_dir/stop-slop.md"
   print -r -- "reviewed delegate-skills" > "$report_dir/delegate-skills.md"
   print -r -- "reviewed chatgpt-pro-line" > "$report_dir/chatgpt-pro-line.md"
@@ -535,6 +546,7 @@ test_apply_update_all_latest_dry_run_requires_review_dir_and_plans_each_skill() 
       --latest-commit natural-japanese=4444444444444444444444444444444444444444 \
       --latest-commit herdr=6666666666666666666666666666666666666666 \
       --latest-commit pstack-principles=1313131313131313131313131313131313131313 \
+      --latest-commit no-ai-slop=3737373737373737373737373737373737373737 \
       --latest-commit stop-slop=1212121212121212121212121212121212121212 \
       --latest-commit delegate-skills=1515151515151515151515151515151515151515 \
       --latest-commit chatgpt-pro-line=1616161616161616161616161616161616161616 \
@@ -569,6 +581,7 @@ test_apply_update_all_latest_dry_run_requires_review_dir_and_plans_each_skill() 
   assert_contains_text "$output" "herdr: plan update"
   assert_contains_text "$output" "candidate=6666666666666666666666666666666666666666"
   assert_contains_text "$output" "pstack-principles: plan update"
+  assert_contains_text "$output" "no-ai-slop: plan update"
   assert_contains_text "$output" "stop-slop: plan update"
   assert_contains_text "$output" "candidate=1212121212121212121212121212121212121212"
   assert_contains_text "$output" "cognitive-rhythm-writing: plan update"
@@ -767,6 +780,7 @@ EOF'
       --latest-commit natural-japanese=7777777777777777777777777777777777777777 \
       --latest-commit herdr=9999999999999999999999999999999999999999 \
       --latest-commit pstack-principles=1313131313131313131313131313131313131313 \
+      --latest-commit no-ai-slop=3737373737373737373737373737373737373737 \
       --latest-commit stop-slop=1212121212121212121212121212121212121212 \
       --latest-commit delegate-skills=1515151515151515151515151515151515151515 \
       --latest-commit chatgpt-pro-line=1616161616161616161616161616161616161616 \
@@ -796,6 +810,7 @@ EOF'
   assert_contains_text "$output" "natural-japanese: review approved"
   assert_contains_text "$output" "herdr: review approved"
   assert_contains_text "$output" "pstack-principles: review approved"
+  assert_contains_text "$output" "no-ai-slop: review approved"
   assert_contains_text "$output" "stop-slop: review approved"
   assert_contains_text "$output" "superpowers: plan update"
   assert_contains_text "$output" "candidate=3333333333333333333333333333333333333333"
@@ -806,6 +821,7 @@ EOF'
   assert_contains_text "$output" "herdr: plan update"
   assert_contains_text "$output" "candidate=9999999999999999999999999999999999999999"
   assert_contains_text "$output" "pstack-principles: plan update"
+  assert_contains_text "$output" "no-ai-slop: plan update"
   assert_contains_text "$output" "stop-slop: plan update"
   assert_contains_text "$output" "candidate=1212121212121212121212121212121212121212"
   assert_not_contains_text "$output" "manifest updated"
@@ -846,6 +862,7 @@ PY
       --latest-commit natural-japanese=7777777777777777777777777777777777777777 \
       --latest-commit herdr=9999999999999999999999999999999999999999 \
       --latest-commit pstack-principles=1313131313131313131313131313131313131313 \
+      --latest-commit no-ai-slop=3737373737373737373737373737373737373737 \
       --latest-commit stop-slop=1212121212121212121212121212121212121212 \
       --latest-commit delegate-skills=1515151515151515151515151515151515151515 \
       --latest-commit chatgpt-pro-line=1616161616161616161616161616161616161616 \
@@ -893,6 +910,7 @@ PY
   assert_contains_text "$output" "natural-japanese: review approved"
   assert_contains_text "$output" "herdr: review approved"
   assert_contains_text "$output" "pstack-principles: review approved"
+  assert_contains_text "$output" "no-ai-slop: review approved"
   assert_contains_text "$output" "stop-slop: review approved"
   rm -rf "$review_dir"
 }
@@ -924,6 +942,7 @@ EOF'
       --latest-commit natural-japanese=7777777777777777777777777777777777777777 \
       --latest-commit herdr=9999999999999999999999999999999999999999 \
       --latest-commit pstack-principles=1313131313131313131313131313131313131313 \
+      --latest-commit no-ai-slop=3737373737373737373737373737373737373737 \
       --latest-commit stop-slop=1212121212121212121212121212121212121212 \
       --latest-commit delegate-skills=1515151515151515151515151515151515151515 \
       --latest-commit chatgpt-pro-line=1616161616161616161616161616161616161616 \

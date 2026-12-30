@@ -1,6 +1,6 @@
 ---
 name: humanizer
-description: "Humanize English prose while preserving or matching a specific voice, especially when examples or style cues are provided. For checklist-only AI-pattern cleanup, use stop-slop; for Japanese business prose, use natural-japanese."
+description: "Match a specific voice in English prose using writing samples or style cues. For general English editing or AI-pattern review, use no-ai-slop. For Japanese business prose, use natural-japanese."
 version: 2.5.1
 author: Siqi Chen (@blader, https://github.com/blader/humanizer), ported by Hermes Agent
 license: MIT
@@ -21,14 +21,7 @@ Identify and remove signs of AI-generated text to make writing sound natural and
 
 ## When to use this skill
 
-Load this skill whenever the user asks to:
-- "humanize", "de-AI", "de-slop", or "un-ChatGPT" a piece of text
-- rewrite something so it doesn't sound like it was written by an LLM
-- edit a draft (blog post, essay, PR description, docs, memo, email, tweet, resume bullet) to sound more natural
-- match their voice in writing they're producing
-- review text for AI tells before publishing
-
-Also apply this skill to **your own** output when writing user-facing prose such as release notes, PR descriptions, docs, and summaries. Hermes's baseline voice already strips most of these, but a focused pass catches what slips through.
+Use this skill to match a specific writer's voice in English. Start from their sample, style cues, or the distinctive features they want to keep in a draft. For general English editing or a review that only flags formulaic phrasing, use `no-ai-slop`.
 
 ## How to use it in Hermes
 

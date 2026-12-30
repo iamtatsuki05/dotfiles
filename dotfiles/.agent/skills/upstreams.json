@@ -549,43 +549,70 @@
       "provenance_note": "Herdr is licensed under Apache-2.0 at the pinned commit, and LICENSE is copied into the vendored skill directory. Local SKILL.md keeps the upstream instructions and deterministically adds a 2026-08-16 modification notice plus a safety overlay for live-session verification, untrusted pane output, target-specific authorization, external-agent approval, and temporary-path containment."
     },
     {
+      "id": "no-ai-slop",
+      "description": "English prose editing and pattern review without authorship claims.",
+      "repository": "https://github.com/petergyang/no-ai-slop.git",
+      "branch": "main",
+      "pinned_commit": "000650b156983f5159695b441477f4e63b25dc85",
+      "mappings": [
+        {
+          "source_path": "skills/no-ai-slop/SKILL.md",
+          "local_path": "dotfiles/.agent/skills/no-ai-slop/SKILL.md"
+        },
+        {
+          "source_path": "skills/no-ai-slop/eval.md",
+          "local_path": "dotfiles/.agent/skills/no-ai-slop/eval.md"
+        },
+        {
+          "source_path": "LICENSE",
+          "local_path": "dotfiles/.agent/skills/no-ai-slop/LICENSE"
+        }
+      ],
+      "local_text_replacements": [
+        {
+          "local_path": "dotfiles/.agent/skills/no-ai-slop/SKILL.md",
+          "old": "description: Edit drafts into sharper, more human writing while preserving the writer's personal voice, or detect AI-slop patterns without rewriting. Use when the user wants a draft clearer, more direct, more opinionated, or less AI-sounding, or asks whether writing reads as AI.",
+          "new": "description: Edit English drafts with minimal changes or flag formulaic AI-writing patterns without rewriting or scoring. For matching a specific voice or writing sample, use humanizer. For Japanese business prose, use natural-japanese.",
+          "expected_count": 1
+        }
+      ],
+      "source_url": "https://github.com/petergyang/no-ai-slop/tree/000650b156983f5159695b441477f4e63b25dc85/skills/no-ai-slop",
+      "provenance_note": "Vendor the editing instructions, evaluation checklist and MIT license. Only the discovery description is scoped locally. Plugin and agent metadata, assets and build scripts are excluded.",
+      "local_tree_sha256": "dfdf358705f8899b9658f45a3b1caf82592a732c5052dd625e373870ba8cbf10",
+      "security_review": {
+        "status": "reviewed",
+        "review_agent": "codex",
+        "last_reviewed_commit": "000650b156983f5159695b441477f4e63b25dc85",
+        "last_reviewed_at": "2026-12-30T04:58:22+00:00",
+        "review_report": ".agent/work/sessions/2026-12-30-135704-slop-migration-codex/reviews/no-ai-slop.md"
+      }
+    },
+    {
       "id": "stop-slop",
-      "description": "English AI-slop prose review and rewrite skill vendored into the shared agent skill tree.",
+      "description": "English phrase dictionary for ai-text-score rule hints.",
       "repository": "https://github.com/hardikpandya/stop-slop.git",
       "branch": "main",
       "pinned_commit": "8da1f030185bdfe8471220585162991eaeb970e9",
-      "local_tree_sha256": "f60cadb2cdf0e7f63c0c241d4ec9bd31fa02883dc4bfb3a293ccf4ec76b25d0a",
+      "local_tree_sha256": "c00fc268c03011159260a6382e3c4b4a5be6dc0d6ffb34b775399ac6dd613374",
       "mappings": [
         {
-          "source_path": "SKILL.md",
-          "local_path": "dotfiles/.agent/skills/stop-slop/SKILL.md"
-        },
-        {
-          "source_path": "references",
-          "local_path": "dotfiles/.agent/skills/stop-slop/references"
+          "source_path": "references/phrases.md",
+          "local_path": "dotfiles/.agent/skills/stop-slop/references/phrases.md"
         },
         {
           "source_path": "LICENSE",
           "local_path": "dotfiles/.agent/skills/stop-slop/LICENSE"
         }
       ],
-      "local_text_replacements": [
-        {
-          "local_path": "dotfiles/.agent/skills/stop-slop/SKILL.md",
-          "old": "description: Remove AI writing patterns from prose. Use when drafting, editing, or reviewing text to eliminate predictable AI tells.",
-          "new": "description: Use for concise English prose cleanup with a strict checklist of predictable AI-writing patterns. For voice matching or preserving a specific personal style, use humanizer; for Japanese business prose, use natural-japanese.",
-          "expected_count": 1
-        }
-      ],
       "security_review": {
         "status": "reviewed",
         "review_agent": "codex",
         "last_reviewed_commit": "8da1f030185bdfe8471220585162991eaeb970e9",
-        "last_reviewed_at": "2026-08-29T10:22:29+00:00",
-        "review_report": ".agent/work/sessions/2026-08-29-201500-grilling-refresh-codex/subagents/local-skill-audit.md"
+        "last_reviewed_at": "2026-12-30T04:58:24+00:00",
+        "review_report": ".agent/work/sessions/2026-12-30-135704-slop-migration-codex/reviews/stop-slop.md"
       },
       "source_url": "https://github.com/hardikpandya/stop-slop/tree/8da1f030185bdfe8471220585162991eaeb970e9",
-      "provenance_note": "MIT license copied into the vendored skill directory. The description adds a discovery boundary from humanizer and natural-japanese; the instruction body and references remain upstream. README and CHANGELOG are intentionally excluded from the loadable skill."
+      "provenance_note": "Only the unmodified phrase dictionary and MIT license are retained. The dictionary is data for ai-text-score, with no discoverable skill entry point."
     },
     {
       "id": "delegate-skills",
