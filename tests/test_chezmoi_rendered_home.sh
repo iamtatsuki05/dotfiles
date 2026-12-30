@@ -56,6 +56,8 @@ test_chezmoi_renders_cli_profile_into_temp_home() {
   assert_file "$temp_home/.config/fish/conf.d/zz-dotfiles.fish"
   assert_file "$temp_home/.config/shell/dotfiles-shell-common.csh"
   assert_same_file "$REPO_ROOT/dotfiles/.tmux.conf" "$temp_home/.tmux.conf"
+  assert_not_exists "$temp_home/README.md"
+  assert_not_exists "$temp_home/README_JA.md"
   assert_not_exists "$temp_home/.Brewfile"
   assert_not_exists "$temp_home/.zshrc"
   assert_same_file "$REPO_ROOT/config/alacritty/alacritty.toml" "$temp_home/.config/alacritty/alacritty.toml"
