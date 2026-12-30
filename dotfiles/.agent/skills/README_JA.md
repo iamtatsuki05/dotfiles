@@ -43,6 +43,7 @@ skills/
 | `compatibility-safety` | 根拠のない alias、silent fallback、default 値 fallback、legacy path、runner / backend の黙った差し替えを退ける。 | 書く・レビューする差分にそれらが含まれた時点で読む。実装開始時には読まない。 |
 | `database-dev` | EXPLAIN による実測、expand-contract の migration、共有環境への承認手順を含む schema / index / query / migration の設計・レビュー。 | session で 1 回だけ読む。SQL / NoSQL 両方。 |
 | `eng-practices` | PR/CL のタイトル・説明、small PR への分割、reviewer コメントへの返答。 | PR description を書く段階でだけ読む。review の実施には使わず、出力形式は依頼文で決める。 |
+| `gemini-web-task` | CLI や T3 Code から Gemini Web Task を実行し、モデルと推論の強度を確認する。 | アカウント選択、利用枠、既存の Mac MCP 連携にも対応。 |
 | `go-dev` | go.mod のバージョンに合わせた Go 実装・テスト・レビュー。テーブル駆動テスト、errgroup / context、-race 確認を含む。 | session で 1 回だけ読む。CI YAML や Go 以外のサービスは対象外。 |
 | `git-github-flow` | Git/GitHub 作業を確認・範囲内 write・readback で進める。owner/repo と login は remote から解決、PR は Draft + 明示 assignee / labels、CI gate 後だけ Ready、force-push 禁止。 | fork PR、review 投稿、履歴整理、gh-stack は references。 |
 | `issue-driven-development` | 既存Issueの仕様判断・実装・検証・レビュー・依頼されたPR提出まで進める。 | Issueの閲覧・起票だけ、PRレビューだけは対象外。Git/GitHub操作は `git-github-flow` が担当。 |

@@ -85,6 +85,7 @@ paths = [
   "~/.grok/dotfiles-skills/email/himalaya",
   "~/.grok/dotfiles-skills/empirical-prompt-tuning",
   "~/.grok/dotfiles-skills/eng-practices",
+  "~/.grok/dotfiles-skills/gemini-web-task",
   "~/.grok/dotfiles-skills/git-github-flow",
   "~/.grok/dotfiles-skills/github/codebase-inspection",
   "~/.grok/dotfiles-skills/go-dev",

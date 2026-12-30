@@ -1,0 +1,3 @@
+interface:
+  display_name: "Gemini Web Task"
+  short_description: "Run Gemini Web Tasks from the CLI or T3 Code"
