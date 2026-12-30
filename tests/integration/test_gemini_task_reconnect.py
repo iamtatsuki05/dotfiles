@@ -2,7 +2,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["fastmcp==4.2.7"]
 # ///
-"""Run with uv run --script tests/test_gemini_task_reconnect.py."""
+"""Run with uv run --script tests/integration/test_gemini_task_reconnect.py."""
 
 import http.client
 import json
@@ -40,7 +40,7 @@ def call_tool(uds, session_id, name, arguments=None):
 
 class TestDevelopmentReconnect(unittest.TestCase):
     def test_config_after_bridge_restart(self):
-        bridge = Path(__file__).resolve().parents[1] / "scripts/gemini_task_bridge.py"
+        bridge = Path(__file__).resolve().parents[2] / "scripts/gemini_task_bridge.py"
         with tempfile.TemporaryDirectory(dir="/tmp") as temp:
             uds = Path(temp) / "bridge.sock"
             master, slave = pty.openpty()
@@ -79,7 +79,7 @@ class TestDevelopmentReconnect(unittest.TestCase):
 
 
     def test_yolo_runs_commands_without_terminal(self):
-        bridge = Path(__file__).resolve().parents[1] / "scripts/gemini_task_bridge.py"
+        bridge = Path(__file__).resolve().parents[2] / "scripts/gemini_task_bridge.py"
         with tempfile.TemporaryDirectory(dir="/tmp") as temp:
             uds = Path(temp) / "bridge.sock"
             process = subprocess.Popen(
