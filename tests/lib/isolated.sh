@@ -31,6 +31,9 @@ run_isolated() {
         (require-not (literal "/dev/null"))
         (require-not (literal "/dev/tty"))))
     (deny process-exec
+      (require-all
+        (require-not (subpath (param "FIXTURE_ROOT")))
+        (regex #"/(docker|docker-cli|docker-tools|com[.]docker[.]cli)$"))
       (literal "/usr/bin/sudo")
       (literal "/usr/bin/osascript")
       (literal "/usr/bin/launchctl")

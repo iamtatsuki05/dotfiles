@@ -10,6 +10,8 @@ source "$LIB_DIR/command.sh"
 
 APPLY=0
 WITH_SUDO=0
+PRUNE_DOCKER=0
+THIN_LOCAL_SNAPSHOTS=0
 OLDER_THAN="$DEFAULT_OLDER_THAN"
 FAILED_STEPS=()
 
@@ -18,12 +20,17 @@ usage() {
 Usage:
   zsh scripts/cleanup_storage.sh [options]
 
-Reclaims disk space from caches that tools download again on demand.
-Device backups, agent conversation logs, documents, and credentials are never touched.
+Reclaim space from package generations, caches, and logs.
+Docker and Time Machine cleanup each require a separate opt-in plus --apply.
 
 Options:
   --dry-run            Print targets, sizes, and commands without removing anything. This is the default.
-  --apply              Run the cleanup.
+  --apply              Run the default cleanup and any explicitly selected steps.
+  --prune-docker       Also prune stopped containers, unused images, networks and build
+                       cache on the entire Docker daemon. Volumes are kept.
+  --thin-local-snapshots
+                       Also remove local Time Machine restore points on macOS.
+                       This can remove every local restore point.
   --with-sudo          Also delete old Nix generations of every profile, including system ones, with sudo.
   --older-than Nd      Keep Nix generations newer than Nd (user and, with --with-sudo, system). Default: $DEFAULT_OLDER_THAN.
   -h, --help           Show this help.
@@ -31,13 +38,11 @@ Options:
 Steps:
   1. scripts/cleanup_package_caches.sh --include-mise (Nix user profile, Homebrew, mise)
   2. npm cache clean --force, bun pm cache rm, go clean -modcache
-  3. docker system prune --all --force: unused images, stopped containers, networks,
-     and build cache of the whole daemon (volumes are kept)
+  3. With --prune-docker: docker system prune --all --force
   4. Hugging Face hub/xet/datasets caches (tokens are kept), legacy bun cache,
-     gcloud logs, Chrome cache. Symlinked directories are skipped.
+     gcloud logs, Chrome cache. Paths containing symlinks below HOME are skipped.
   5. With --with-sudo: sudo nix-collect-garbage --delete-older-than Nd
-  6. macOS: tmutil thinlocalsnapshots, because local snapshots keep deleted data on
-     disk. This removes Time Machine local restore points.
+  6. With --thin-local-snapshots: tmutil thinlocalsnapshots / 999999999999 4
 EOF
 }
 
@@ -52,6 +57,12 @@ parse_args() {
         ;;
       --with-sudo)
         WITH_SUDO=1
+        ;;
+      --prune-docker)
+        PRUNE_DOCKER=1
+        ;;
+      --thin-local-snapshots)
+        THIN_LOCAL_SNAPSHOTS=1
         ;;
       --older-than)
         shift
@@ -133,29 +144,35 @@ clean_package_caches() {
 }
 
 clean_docker() {
+  if (( ! PRUNE_DOCKER )); then
+    log "Skipping Docker (use --prune-docker)"
+    return 0
+  fi
   if ! command -v docker >/dev/null 2>&1; then
     log "Skipping docker because docker is not installed"
     return 0
   fi
-  if ! docker info >/dev/null 2>&1; then
+  if (( APPLY )) && ! docker info >/dev/null 2>&1; then
     log "Skipping docker because the docker daemon is not running"
     return 0
   fi
 
-  log "docker unused images, containers, networks, and build cache"
+  log "Docker stopped containers, unused images, networks, and build cache on the entire daemon"
   run_step docker docker system prune --all --force
 }
 
 clean_directory() {
-  local dir="$1"
+  local dir="${HOME%/}"
+  local part
 
-  if [[ -L "$dir" ]]; then
-    warn "Skipping $dir because it is a symlink (possibly shared storage)"
-    return 0
-  fi
-  if [[ ! -d "$dir" ]]; then
-    return 0
-  fi
+  for part in "${(@s:/:)1}"; do
+    dir+="/$part"
+    if [[ -L "$dir" ]]; then
+      warn "Skipping $1 because $dir is a symlink (possibly shared storage)"
+      return 0
+    fi
+    [[ -d "$dir" ]] || return 0
+  done
 
   log "$(du -sh "$dir" 2>/dev/null | cut -f1) $dir"
   if (( ! APPLY )); then
@@ -171,12 +188,12 @@ clean_directory() {
 }
 
 clean_directories() {
-  clean_directory "$HOME/.cache/huggingface/hub"
-  clean_directory "$HOME/.cache/huggingface/xet"
-  clean_directory "$HOME/.cache/huggingface/datasets"
-  clean_directory "$HOME/.bun/install/cache"
-  clean_directory "$HOME/.config/gcloud/logs"
-  clean_directory "$HOME/Library/Caches/Google/Chrome"
+  clean_directory .cache/huggingface/hub
+  clean_directory .cache/huggingface/xet
+  clean_directory .cache/huggingface/datasets
+  clean_directory .bun/install/cache
+  clean_directory .config/gcloud/logs
+  clean_directory Library/Caches/Google/Chrome
 }
 
 clean_system_nix() {
@@ -194,11 +211,16 @@ clean_system_nix() {
 }
 
 thin_local_snapshots() {
+  if (( ! THIN_LOCAL_SNAPSHOTS )); then
+    log "Skipping Time Machine local snapshots (use --thin-local-snapshots)"
+    return 0
+  fi
   if ! command -v tmutil >/dev/null 2>&1; then
+    log "Skipping Time Machine local snapshots because tmutil is not installed"
     return 0
   fi
 
-  log "Time Machine local snapshots"
+  log "Time Machine thinning can remove every local restore point"
   run_step "local snapshots" tmutil thinlocalsnapshots / 999999999999 4
 }
 
