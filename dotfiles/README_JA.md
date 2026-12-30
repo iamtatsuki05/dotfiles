@@ -1,15 +1,15 @@
-# Managed Dotfiles
+# 共有の設定ファイル
 
-English version: [README.md](README.md)
+[<img src="../docs/assets/home.svg" width="20" height="20" alt="" align="absmiddle"> dotfiles](../README_JA.md) / [文書一覧](../docs/README_JA.md) · [English](README.md)
 
-このディレクトリは、通常の chezmoi home source state ではなく、repo-level dotfile や runtime asset として管理する file を置く場所です。
+エージェントの設定や tmux の原本など、リポジトリで共有するファイルを置いています。chezmoi が直接展開するファイルは [`home/`](../home/README_JA.md) にあります。
 
 ## 構成
 
-| Path | 用途 |
-|---|---|
-| `.agent/` | 共有 AI agent prompt、app config、hook、skill、eval、pet asset。 |
-| `.tmux.conf` | tmux configuration source。 |
+| パス | 用途 |
+| --- | --- |
+| [`.agent/`](.agent/) | 共通の指示、アプリ設定、フック、スキル、評価、ペットのファイル |
+| [`.tmux.conf`](.tmux.conf) | tmux 設定の原本 |
 
 通常の home file は `home/` が chezmoi source state です。
 chezmoi source tree の外で意図的に管理する file、または共有 AI agent runtime に属する file はこのディレクトリに置きます。

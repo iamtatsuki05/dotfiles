@@ -1,32 +1,43 @@
 # Configuration ownership
 
-[日本語](configuration-ownership_JA.md) · [Documentation index](README.md)
+[<img src="assets/home.svg" width="20" height="20" alt="" align="absmiddle"> dotfiles](../README.md) / [Docs](README.md) · [日本語](configuration-ownership_JA.md)
 
-This page is the human reference for where shell and environment changes belong.
-Edit the canonical source in the repository, then use the matching apply path.
-Editing only a deployed file under `$HOME` creates drift and the next apply may
-overwrite it.
+Start with the file in the repository. A later apply can overwrite changes made only in `$HOME`.
 
-For shell integration, `home/.chezmoidata.toml` is the only source of values,
-`home/.chezmoitemplates/dotfiles-shell-common.sh` is the only Bash/Zsh common
-implementation, and `config/nix/home-manager/session.nix` reads the same TOML
-instead of repeating its values.
+[Ownership map](#ownership-map) · [Root files](#files-at-the-repository-root) · [Shell startup](#shell-roles-and-startup-boundaries) · [Validation](#cross-platform-validation-boundaries)
 
 ## Ownership map
 
-| Concern | Managed definition | Deployment or consumer |
-|---|---|---|
-| Shell integration values and policy | `home/.chezmoidata.toml` | chezmoi templates and the Nix projection |
-| Bash/Zsh common environment and aliases | `home/.chezmoitemplates/dotfiles-shell-common.sh` | chezmoi |
-| Shell startup wrappers and native adapters | `config/shell/bash*.tmpl`, `home/.chezmoitemplates/bash*`, and `home/private_dot_config/` shell templates | chezmoi |
-| Nix session variables and declarative shell UI | `config/nix/home-manager/` | Home Manager or nix-darwin |
-| Files rendered directly under `$HOME` | `home/` | chezmoi |
-| Bash-only shell bootstrap | `scripts/setup_shell.sh` | explicit `bash` invocation |
-| AI agent prompts, settings, hooks, and skills | `dotfiles/.agent/` | `dotfiles/.agent/sync.sh` |
-| Repository runtime assets outside chezmoi | `dotfiles/` | component-specific scripts |
-| Tool versions and task aliases | `config/mise/config.toml` | mise |
-| macOS packages not available through Nix | generated `config/nix/homebrew-fallback.nix` | nix-darwin or Homebrew |
-| Mac App Store applications | `config/nix/mas-apps.nix` | `scripts/install_mas_apps.sh` |
+| Change | Source and how it applies |
+| --- | --- |
+| Shell values and policy | [Shared TOML](../home/.chezmoidata.toml) for chezmoi and Nix |
+| Bash and zsh | [Environment variables and aliases](../home/.chezmoitemplates/dotfiles-shell-common.sh) rendered by chezmoi |
+| Shell startup | [Wrappers](../config/shell/), [shared templates](../home/.chezmoitemplates/), and [shell adapters](../home/private_dot_config/) rendered by chezmoi |
+| Session and shell UI | [Home Manager modules](../config/nix/home-manager/) applied by Home Manager or nix-darwin |
+| Home files | [`home/`](../home/README.md) rendered by chezmoi |
+| Shell-only setup | [`setup_shell.sh`](../scripts/setup_shell.sh) run with Bash |
+| AI agents | [Instructions, settings, hooks, and skills](../dotfiles/.agent/README.md) deployed by [`sync.sh`](../dotfiles/.agent/sync.sh) |
+| Other shared files | [`dotfiles/`](../dotfiles/README.md) deployed by the relevant tool |
+| Tool versions and tasks | [mise configuration](../config/mise/config.toml) |
+| Mac packages outside Nix | [Generated list](../config/nix/homebrew-fallback.nix) for nix-darwin or Homebrew |
+| Mac App Store | [App list](../config/nix/mas-apps.nix) read by the [installer](../scripts/install_mas_apps.sh) |
+
+The shell values live in [`home/.chezmoidata.toml`](../home/.chezmoidata.toml). The [shared Bash and zsh template](../home/.chezmoitemplates/dotfiles-shell-common.sh) and [Home Manager session settings](../config/nix/home-manager/session.nix) use that same source.
+
+## Files at the repository root
+
+The tools below look for project settings at specific paths. The project files apply to this checkout. Moving them into a user's global configuration would change their scope.
+
+| Path | Purpose |
+| --- | --- |
+| [`.devin/mcp_config.json`](../.devin/mcp_config.json) | [Devin](https://docs.devin.ai/cli/reference/configuration/global-vs-local) can start Gemini Notebook even with Claude configuration imports disabled. |
+| [`.agents/mcp_config.json`](../.agents/mcp_config.json) | [Antigravity](https://antigravity.google/docs/mcp/?tab=cli) reads the workspace's Model Context Protocol (MCP) servers here. |
+| [`.mcp.json`](../.mcp.json) | [Claude Code](https://code.claude.com/docs/en/mcp) reads project MCP servers here. |
+| [`.cursorignore`](../.cursorignore) | Points to the [shared exclusion rules](../dotfiles/.agent/apps/cursor/.cursorignore) without copying them. |
+| [`.chezmoiroot`](../.chezmoiroot) | Selects [`home/`](../home/README.md) as the source directory for [chezmoi](https://www.chezmoi.io/reference/special-files/chezmoiroot/). |
+| [`.waza.yaml`](../.waza.yaml) | [Waza](https://microsoft.github.io/waza/reference/waza-yaml/) finds evaluation paths and defaults by searching parent directories. |
+
+The three MCP files use the same command, `gemini-notebook stdio`. Keep their client-specific formats. [Gemini Notebook setup](ai-agents.md#use-gemini-notebook-in-this-project) covers account access and checks.
 
 ## Shell roles and startup boundaries
 
@@ -180,14 +191,12 @@ files.
 
 The chezmoi apply allowlist is exactly these six targets:
 
-| Target | Role |
-|---|---|
-| `~/.bashrc` | Bash startup wrapper |
-| `~/.bash_profile` | Bash login wrapper |
-| `~/.config/shell/dotfiles-shell-common.sh` | Bash/Zsh common implementation |
-| `~/.config/shell/dotfiles-shell-common.csh` | csh/tcsh standalone adapter |
-| `~/.config/fish/conf.d/zz-dotfiles.fish` | Fish adapter |
-| `~/.config/mise/config.toml` | rendered repository mise configuration |
+- [Bash startup](../home/dot_bashrc.tmpl) → `~/.bashrc`
+- [Bash login](../home/dot_bash_profile.tmpl) → `~/.bash_profile`
+- [Bash and zsh environment](../home/private_dot_config/shell/dotfiles-shell-common.sh.tmpl) → `~/.config/shell/dotfiles-shell-common.sh`
+- [csh and tcsh adapter](../home/private_dot_config/shell/dotfiles-shell-common.csh.tmpl) → `~/.config/shell/dotfiles-shell-common.csh`
+- [Fish adapter](../home/private_dot_config/fish/conf.d/zz-dotfiles.fish.tmpl) → `~/.config/fish/conf.d/zz-dotfiles.fish`
+- [Rendered mise configuration](../home/private_dot_config/mise/private_config.toml.tmpl) → `~/.config/mise/config.toml`
 
 With a custom `XDG_CONFIG_HOME`, the Fish loader described above is an
 additional derived file. It is generated only for that custom path and is not

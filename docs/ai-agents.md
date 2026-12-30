@@ -1,10 +1,17 @@
 # AI agent configuration
 
-[日本語](ai-agents_JA.md) · [Documentation index](README.md)
+[<img src="assets/home.svg" width="20" height="20" alt="" align="absmiddle"> dotfiles](../README.md) / [Docs](README.md) · [日本語](ai-agents_JA.md)
 
-Shared AI agent files are maintained under `dotfiles/.agent/`. Keep changes in
-that canonical tree, run the sync, and validate both the managed source and
-representative deployed targets.
+Edit shared settings in [`dotfiles/.agent/`](../dotfiles/.agent/README.md). After syncing, verify both the source files and the deployed settings for the affected clients.
+
+| Topic | Jump to |
+| --- | --- |
+| Shared files | [Sources](#canonical-files-and-boundaries) · [Sync and verify](#synchronize-and-verify) · [Distribution](#skill-delivery-across-agents) |
+| Accounts | [Switch accounts](#codex-antigravity-pi-deepseek-harness-and-hermes-accounts) · [Claude Code](#run-claude-code-with-separate-accounts) · [Usage and selection](#usage-aware-account-selection-and-warm-up) |
+| Gemini | [T3 Code and CLI](gemini-task.md) · [Mac access](#connect-a-mac-working-directory-to-gemini-task) · [Notebook](#use-gemini-notebook-in-this-project) |
+| Skills | [Evaluate](#evaluate-skills-and-prompts) · [Update and review](#maintain-external-skills-with-provenance) · [Cursor](#selected-cursor-plugin-skills) · [Pstack](#pstack-workflows) |
+| Tools | [RTK](#rtk-command-output-compression) · [TokenEconomizer](#tokeneconomizer-for-repeated-agent-work) · [Notion](#notion-cli) · [Graphify](#graphify-code-knowledge-graphs) · [PDF scans](#pdf-prompt-injection-scan) |
+| Design and writing | [Hallmark](#hallmark-web-design) · [Yomiyasu](#yomiyasu-japanese-revision) · [I-have-ADHD](#i-have-adhd-response-style) · [Unslop](#unslop-ui-refinement) |
 
 ## RTK command output compression
 
@@ -139,7 +146,8 @@ For documentation work without prompts, run `gemini-task --docs` in the desired 
 
 For development tasks, run `gemini-task --dev` in the working directory. Operations within the documentation scope run without a local prompt. All other Desktop Commander operations show their tool name and arguments in the Mac terminal for approval. Use `start_process` for Git, GitHub CLI, or tests, and `read_process_output` for subsequent output.
 
-To run without approval prompts, use `gemini-task --dev --yolo`. Gemini can call every Desktop Commander tool on the Mac without asking, including `start_process` for any shell command such as Git, GitHub CLI, tests, pushes and PR operations. File reads and writes are not limited to the documentation scope. Use this mode only for tasks you would let Gemini run unattended, and stop it with Ctrl-C when you finish. Desktop Commander's default `blockedCommands` setting, such as `sudo`, is not a safeguard here, because Gemini can change it with `set_config_value`.
+> [!WARNING]
+> To run without approval prompts, use `gemini-task --dev --yolo`. Gemini can call every Desktop Commander tool on the Mac without asking, including `start_process` for any shell command such as Git, GitHub CLI, tests, pushes and PR operations. File reads and writes are not limited to the documentation scope. Use this mode only for tasks you would let Gemini run unattended, and stop it with Ctrl-C when you finish. Desktop Commander's default `blockedCommands` setting, such as `sudo`, is not a safeguard here, because Gemini can change it with `set_config_value`.
 
 The Mac needs Node.js 22.12 or later, npm, Python 3, uv, and Tailscale. Google lists custom apps as available in English to US users aged 18 or older with a personal account and History enabled.
 
@@ -173,7 +181,7 @@ If `set-quota-project` returns `SERVICE_DISABLED` for `cloudresourcemanager.goog
 
 `check` verifies access by reading up to one notebook and prints only the Model Context Protocol (MCP) tool names.
 
-The project configurations for Claude Code, Antigravity CLI, and Devin launch `gemini-notebook stdio`. Codex, Copilot, Cursor, Hermes, OpenCode, OpenClaw, Grok, DeepSeek Harness, Pi, and Muse use the same command. It authenticates each request to Google's MCP server with the dedicated ADC. On a new machine, run `zsh scripts/setup_agent_files.sh` to install the command and configurations, then restart the agents. Clients may ask you to approve the project or MCP server on first use.
+The [project files at the repository root](configuration-ownership.md#files-at-the-repository-root) let Claude Code, Antigravity CLI, and Devin launch `gemini-notebook stdio`. Codex, Copilot, Cursor, Hermes, OpenCode, OpenClaw, Grok, DeepSeek Harness, Pi, and Muse use the same command. It authenticates each request to Google's MCP server with the dedicated ADC. On a new machine, run `zsh scripts/setup_agent_files.sh` to install the command and configurations, then restart the agents. Clients may ask you to approve the project or MCP server on first use.
 
 For example, ask the agent to add a URL to a specific notebook and confirm the source reaches `ACTIVE` with `get_source`. To upload a PDF, Office document, image, or audio file via REST, select a file approved for upload and the destination notebook:
 

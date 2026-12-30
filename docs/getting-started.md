@@ -1,15 +1,14 @@
 # Getting started
 
-[日本語](getting-started_JA.md) · [Documentation index](README.md)
+[<img src="assets/home.svg" width="20" height="20" alt="" align="absmiddle"> dotfiles](../README.md) / [Docs](README.md) · [日本語](getting-started_JA.md)
 
-Choose the setup path that matches the host:
+| Goal | Instructions |
+| --- | --- |
+| Use an existing machine | [Apply settings only](#apply-settings-only) · [Shell only](#bash-only-shell-onboarding) |
+| Set up a new machine | [Prerequisites](#install-prerequisites) · [Choose a profile](#choose-a-full-profile) |
+| After setup | [Verify the result](#verify-the-result) · [Find the source files](#continue-with-the-ownership-guide) |
 
-- Use `main.sh` for the full Nix/Home Manager environment.
-- Use `bash scripts/setup_shell.sh` when the host needs only the portable shell
-  integration and already has Bash and chezmoi.
-
-The shell-only path is deliberately narrow. It does not install packages, Nix,
-Homebrew, mise, or another shell, and it does not change the login shell.
+Use `main.sh` for the full Nix and Home Manager environment. If you already have Bash and chezmoi, `bash scripts/setup_shell.sh` applies just the shell settings. It leaves the login shell unchanged and installs no packages, Nix, Homebrew, mise, or other shells.
 
 ## Apply settings only
 

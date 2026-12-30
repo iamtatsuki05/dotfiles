@@ -1,6 +1,6 @@
 # AI Agent Files
 
-Japanese version: [README_JA.md](README_JA.md)
+[<img src="../../docs/assets/home.svg" width="20" height="20" alt="" align="absmiddle"> dotfiles](../../README.md) / [Docs](../../docs/README.md) · [日本語](README_JA.md)
 
 This directory is the source of truth for local AI CLI agents.
 
@@ -56,9 +56,25 @@ zsh scripts/setup_agent_files.sh --only deepseek
 zsh scripts/setup_agent_files.sh --only pi
 ```
 
-`--only` updates one new agent home without syncing the other agents. Omit it for the standard all-agent sync. Add `--dry-run` to preview. New integration file conflicts fail before deployment. Pi settings are merged as regular files: managed model defaults and named MCP servers are updated, while fields such as `deviceId`, unrelated servers, and other extensions are preserved. Pi defaults to `openai/gpt-6-luna` with high reasoning; use `/login openai` and choose **Sign in with ChatGPT**. Credentials remain in client-owned files outside this repository.
+Use `--only` to sync one agent home, or omit it to sync all agents. Use `--dry-run` to preview. A file conflict stops deployment before any new integrations are installed.
 
-Sync links the shared instructions to `~/.dsh/AGENTS.md` and `~/.pi/agent/AGENTS.md`. Repository-managed skills (including non-ignored authored additions) are projected by `scripts/sync_agent_skills.py`; hidden and client-synced trees are excluded. DeepSeek uses `dotfiles-<relative-path>` links (`/` becomes `--`); Pi uses a real directory with links at the original relative paths. Ownership receipts protect personal entries and reject modified or foreign managed paths. A different source checkout requires explicit `--migrate-from` within the same Git repository. Pi migration preserves existing personal/synced entries as references to their original locations, so retain the old checkout until those entries are separately moved. This migration changes skills only, not models or hooks.
+**Pi settings and authentication**
+
+Pi keeps regular settings files. Sync updates managed model defaults and named MCP servers. It preserves `deviceId`, unrelated servers, and installed extensions.
+
+Pi defaults to `openai/gpt-6-luna` with high reasoning. Run `/login openai` and choose **Sign in with ChatGPT**. Credentials stay in client-owned files outside this repository.
+
+**Shared instructions and skills**
+
+Sync links the shared instructions to `~/.dsh/AGENTS.md` and `~/.pi/agent/AGENTS.md`. The `scripts/sync_agent_skills.py` helper includes new skills unless Git ignores them. It excludes hidden directories and client-synced caches.
+
+- **DeepSeek** uses `dotfiles-<relative-path>` links with `--` in place of `/`.
+- **Pi** uses a real directory with links at the original relative paths.
+
+Ownership records protect personal entries and reject modified or foreign managed paths. To migrate skills from another checkout of the same Git repository, specify `--migrate-from`. Model and hook settings stay unchanged.
+
+> [!IMPORTANT]
+> Pi preserves personal and synced skills by referencing their original locations. Keep the old checkout until you have moved those entries separately.
 
 Both native plugins add repository context, completion notifications, paired `.py` notebook synchronization, and advisory Japanese prose lint after successful built-in `write`/`edit` calls. Shell/custom-tool writes are outside the edit hook contract. Pi uses the unchanged official RTK extension to rewrite Bash commands. DeepSeek receives RTK usage guidance because its public tool API forbids argument rewriting; usage depends on the model following the instruction. No permission or sandbox override is added.
 
@@ -118,44 +134,66 @@ Use the same scratch-home pattern with the target agent's documented config-home
 
 ## Config Map
 
-| Source | Destination |
-|---|---|
-| `AGENTS.md` | `~/.codex/AGENTS.md` |
-| `AGENTS.md` | `~/.claude/CLAUDE.md` |
-| `AGENTS.md` | `~/.copilot/copilot-instructions.md` |
-| `AGENTS.md` | `~/.gemini/config/plugins/dotfiles-agent/rules/AGENTS.md`, `~/.gemini/antigravity-cli/plugins/dotfiles-agent/rules/AGENTS.md` |
-| `AGENTS.md` | `~/.cursor/AGENT.md` |
-| `AGENTS.md` | `~/.config/opencode/AGENTS.md` |
-| `AGENTS.md` | `~/.hermes/AGENTS.md` |
-| `AGENTS.md` | `~/.openclaw/workspace/AGENTS.md` |
-| `AGENTS.md` | `~/.grok/AGENTS.md` |
-| `AGENTS.md` | `~/.dsh/AGENTS.md` |
-| `AGENTS.md` | `~/.pi/agent/AGENTS.md` |
-| Managed skill directories | `~/.pi/agent/skills/<relative-path>` |
-| Parent directories of `skills/**/SKILL.md` | `~/.dsh/skills/dotfiles-<relative-path>` |
-| `../../scripts/agent-run-compact` | `~/.local/bin/agent-run-compact` |
-| `apps/claude/settings.json` | `~/.claude/settings.json` |
-| `apps/claude/.mcp.json` | `~/.claude/.mcp.json` |
-| `apps/copilot/settings.json` | `~/.copilot/settings.json` |
-| `apps/copilot/mcp-config.json` | `~/.copilot/mcp-config.json` |
-| `apps/codex/config.toml` | `~/.codex/config.toml` |
-| `apps/codex/hooks.json` | `~/.codex/hooks.json` |
-| `apps/cursor/cli-config.json` | `~/.cursor/cli-config.json` |
-| `apps/cursor/hooks.json` | `~/.cursor/hooks.json` |
-| `apps/cursor/mcp.json` | `~/.cursor/mcp.json` |
-| `apps/devin/config.json` | `~/.config/devin/config.json` |
-| `apps/antigravity-cli/read-full-dotfiles-rules.md` | `~/.gemini/config/rules/read-full-dotfiles-rules.md` |
-| `apps/antigravity-cli/settings.json` | `~/.gemini/antigravity-cli/settings.json` |
-| `apps/antigravity-cli/plugins/dotfiles-agent/plugin.json` | `~/.gemini/config/plugins/dotfiles-agent/plugin.json`, `~/.gemini/antigravity-cli/plugins/dotfiles-agent/plugin.json` |
-| `apps/antigravity-cli/plugins/dotfiles-agent/mcp_config.json` | `~/.gemini/config/plugins/dotfiles-agent/mcp_config.json`, `~/.gemini/antigravity-cli/plugins/dotfiles-agent/mcp_config.json` |
-| `apps/antigravity-cli/plugins/dotfiles-agent/hooks.json` | `~/.gemini/config/plugins/dotfiles-agent/hooks.json`, `~/.gemini/antigravity-cli/plugins/dotfiles-agent/hooks.json` |
-| `apps/hermes-agent/config.yaml` | `~/.hermes/config.yaml` |
-| `apps/opencode/opencode.json` | `~/.config/opencode/opencode.json` |
-| `apps/opencode/plugins/` | `~/.config/opencode/plugins/` |
-| `apps/openclaw/openclaw.json` | `~/.openclaw/openclaw.json` |
-| `apps/grok/config.toml` | `~/.grok/config.toml` |
+### Shared instructions
 
-`skills/` is linked to each supported agent home. The Antigravity App and CLI share `~/.gemini/config/plugins/dotfiles-agent/skills`. Sync also maintains the existing CLI link. For OpenClaw, it is linked to `~/.openclaw/workspace/skills`. Hermes also uses a separate shared-skill path: `~/.hermes/skills` stays a real directory that Hermes owns, so its bundled-skill sync, `.bundled_manifest`, hub, and curator writes land there, and the shared tree is linked to `~/.hermes/dotfiles-skills` and loaded through `skills.external_dirs` in the managed `config.yaml`. Hermes treats that external tree as externally owned, but a user-directed `skill_manage` edit still writes to the repository. Shared hook scripts are linked to `~/.claude/hooks/`, `~/.codex/hooks/`, `~/.copilot/hooks/`, `~/.cursor/hooks/`, `~/.config/devin/hooks/`, `~/.gemini/antigravity-cli/hooks/`, `~/.config/opencode/hooks/`, and `~/.hermes/agent-hooks/`.
+Each client reads the same [`AGENTS.md`](AGENTS.md) through a link at the following path.
+
+- **Codex** · `~/.codex/AGENTS.md`
+- **Claude Code** · `~/.claude/CLAUDE.md`
+- **Copilot** · `~/.copilot/copilot-instructions.md`
+- **Antigravity** · `~/.gemini/config/plugins/dotfiles-agent/rules/AGENTS.md`, `~/.gemini/antigravity-cli/plugins/dotfiles-agent/rules/AGENTS.md`
+- **Cursor** · `~/.cursor/AGENT.md`
+- **OpenCode** · `~/.config/opencode/AGENTS.md`
+- **Hermes** · `~/.hermes/AGENTS.md`
+- **OpenClaw** · `~/.openclaw/workspace/AGENTS.md`
+- **Grok** · `~/.grok/AGENTS.md`
+- **DeepSeek Harness** · `~/.dsh/AGENTS.md`
+- **Pi** · `~/.pi/agent/AGENTS.md`
+
+### Skills and helpers
+
+- Managed skill directories → `~/.pi/agent/skills/<relative-path>`
+- Parent directories of `skills/**/SKILL.md` → `~/.dsh/skills/dotfiles-<relative-path>`
+- [`../../scripts/agent-run-compact`](../../scripts/agent-run-compact) → `~/.local/bin/agent-run-compact`
+
+### Client settings
+
+- [`apps/claude/settings.json`](apps/claude/settings.json) → `~/.claude/settings.json`
+- [`apps/claude/.mcp.json`](apps/claude/.mcp.json) → `~/.claude/.mcp.json`
+- [`apps/copilot/settings.json`](apps/copilot/settings.json) → `~/.copilot/settings.json`
+- [`apps/copilot/mcp-config.json`](apps/copilot/mcp-config.json) → `~/.copilot/mcp-config.json`
+- [`apps/codex/config.toml`](apps/codex/config.toml) → `~/.codex/config.toml`
+- [`apps/codex/hooks.json`](apps/codex/hooks.json) → `~/.codex/hooks.json`
+- [`apps/cursor/cli-config.json`](apps/cursor/cli-config.json) → `~/.cursor/cli-config.json`
+- [`apps/cursor/hooks.json`](apps/cursor/hooks.json) → `~/.cursor/hooks.json`
+- [`apps/cursor/mcp.json`](apps/cursor/mcp.json) → `~/.cursor/mcp.json`
+- [`apps/devin/config.json`](apps/devin/config.json) → `~/.config/devin/config.json`
+- [`apps/antigravity-cli/read-full-dotfiles-rules.md`](apps/antigravity-cli/read-full-dotfiles-rules.md) → `~/.gemini/config/rules/read-full-dotfiles-rules.md`
+- [`apps/antigravity-cli/settings.json`](apps/antigravity-cli/settings.json) → `~/.gemini/antigravity-cli/settings.json`
+- [`apps/antigravity-cli/plugins/dotfiles-agent/plugin.json`](apps/antigravity-cli/plugins/dotfiles-agent/plugin.json) → `~/.gemini/config/plugins/dotfiles-agent/plugin.json`, `~/.gemini/antigravity-cli/plugins/dotfiles-agent/plugin.json`
+- [`apps/antigravity-cli/plugins/dotfiles-agent/mcp_config.json`](apps/antigravity-cli/plugins/dotfiles-agent/mcp_config.json) → `~/.gemini/config/plugins/dotfiles-agent/mcp_config.json`, `~/.gemini/antigravity-cli/plugins/dotfiles-agent/mcp_config.json`
+- [`apps/antigravity-cli/plugins/dotfiles-agent/hooks.json`](apps/antigravity-cli/plugins/dotfiles-agent/hooks.json) → `~/.gemini/config/plugins/dotfiles-agent/hooks.json`, `~/.gemini/antigravity-cli/plugins/dotfiles-agent/hooks.json`
+- [`apps/hermes-agent/config.yaml`](apps/hermes-agent/config.yaml) → `~/.hermes/config.yaml`
+- [`apps/opencode/opencode.json`](apps/opencode/opencode.json) → `~/.config/opencode/opencode.json`
+- [`apps/opencode/plugins/`](apps/opencode/plugins/) → `~/.config/opencode/plugins/`
+- [`apps/openclaw/openclaw.json`](apps/openclaw/openclaw.json) → `~/.openclaw/openclaw.json`
+- [`apps/grok/config.toml`](apps/grok/config.toml) → `~/.grok/config.toml`
+
+### Skill and hook links
+
+Sync links `skills/` into each supported agent home.
+
+- **Antigravity** App and CLI share `~/.gemini/config/plugins/dotfiles-agent/skills`. Sync keeps the existing CLI link.
+- **OpenClaw** uses `~/.openclaw/workspace/skills`.
+- **Hermes** owns the real directory `~/.hermes/skills`. Bundled skill sync, `.bundled_manifest`, hub, and curator writes stay there.
+
+Hermes reads the shared tree through `~/.hermes/dotfiles-skills` and `skills.external_dirs` in the managed `config.yaml`. A user-directed `skill_manage` edit to this external tree still writes to the repository.
+
+Shared hooks link into these directories.
+
+- `~/.claude/hooks/`, `~/.codex/hooks/`, `~/.copilot/hooks/`
+- `~/.cursor/hooks/`, `~/.config/devin/hooks/`, `~/.gemini/antigravity-cli/hooks/`
+- `~/.config/opencode/hooks/`, `~/.hermes/agent-hooks/`
 
 Hermes also links files from `apps/hermes-agent/agent-hooks/` into `~/.hermes/agent-hooks/`.
 

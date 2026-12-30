@@ -1,23 +1,22 @@
-# Configuration Sources
+# 設定ファイル
 
-English version: [README.md](README.md)
+[<img src="../docs/assets/home.svg" width="20" height="20" alt="" align="absmiddle"> dotfiles](../README_JA.md) / [文書一覧](../docs/README_JA.md) · [English](README.md)
 
-このディレクトリは、Nix、chezmoi template、setup script が参照する設定ソースを置く場所です。
-ここにあるファイルがそのまま `$HOME` にコピーされるとは限らず、script で生成・render・
-import されるものもあります。
+Nix、chezmoi のテンプレート、セットアップ用スクリプトが参照する設定の原本です。ホームにあるファイルを変更する前に、[設定の管理境界](../docs/configuration-ownership_JA.md)で編集先を確認してください。
 
 ## 構成
 
-| Path | 用途 |
-|---|---|
-| `alacritty/` | Alacritty terminal config の source。 |
-| `ghostty/` | Ghostty terminal config の source。 |
-| `mise/` | repo 管理の mise tools、tasks、update command。 |
-| `mouse/` | [SteerMouseの設定本体とデバイス別エクスポート](mouse/README_JA.md)。 |
-| `nix/` | Nix、nix-darwin、Home Manager、package list、migration report。 |
-| `nvim/` | Home Manager で使う Neovim config source。 |
-| `shell/` | chezmoi が使う shell 起動 wrapper と local secret example。 |
-| `zellij/` | Zellij config source。 |
+| パス | 用途 |
+| --- | --- |
+| [`alacritty/`](alacritty/) | Alacritty の設定 |
+| [`ghostty/`](ghostty/) | Ghostty の設定 |
+| [`mise/`](mise/) | mise が管理するツール、タスク、更新コマンド |
+| [`gemini-web-acp.toml`](gemini-web-acp.toml) | [Gemini Task](../docs/gemini-task_JA.md) のプロフィール、ポート、同時実行数 |
+| [`mouse/`](mouse/) | [SteerMouse の設定とデバイス別の書き出し](mouse/README_JA.md) |
+| [`nix/`](nix/) | Nix、nix-darwin、Home Manager、パッケージ一覧、移行結果 |
+| [`nvim/`](nvim/) | Home Manager が使う Neovim 設定 |
+| [`shell/`](shell/) | シェル起動時の設定と機密情報の記入例 |
+| [`zellij/`](zellij/) | Zellij の設定 |
 
 互換用に空または agent 名の directory が存在する場合があります。
 削除前に、その directory を消費する script を確認してください。

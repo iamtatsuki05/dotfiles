@@ -1,32 +1,43 @@
 # 設定の管理境界
 
-[English](configuration-ownership.md) · [ドキュメント一覧](README_JA.md)
+[<img src="assets/home.svg" width="20" height="20" alt="" align="absmiddle"> dotfiles](../README_JA.md) / [文書一覧](README_JA.md) · [English](configuration-ownership.md)
 
-shell と環境設定をどこで管理するかは、このページを基準に判断します。
-リポジトリ内の canonical source を編集し、対応する適用経路を使ってください。
-`$HOME` に展開済みのファイルだけを編集すると drift になり、次回の適用で
-上書きされる可能性があります。
+設定の変更はリポジトリ内の原本に反映してください。`$HOME` に展開したファイルだけを編集すると、次回の適用で上書きされる場合があります。
 
-shell integration では、値の source は `home/.chezmoidata.toml` に一本化し、
-Bash/Zsh 共通実装は `home/.chezmoitemplates/dotfiles-shell-common.sh` だけに
-置きます。`config/nix/home-manager/session.nix` は同じ TOML を読み、値を重複して
-持ちません。
+[編集先の一覧](#管理対象と適用経路) · [ルートのファイル](#リポジトリ直下のファイル) · [シェルの起動](#shell-の役割と起動境界) · [検証範囲](#クロスプラットフォーム検証の境界)
 
 ## 管理対象と適用経路
 
-| 対象 | 管理上の定義 | 適用先・利用者 |
-|---|---|---|
-| shell integration の値と policy | `home/.chezmoidata.toml` | chezmoi template と Nix projection |
-| Bash/Zsh 共通の環境変数と alias | `home/.chezmoitemplates/dotfiles-shell-common.sh` | chezmoi |
-| shell 起動 wrapper と native adapter | `config/shell/bash*.tmpl`、`home/.chezmoitemplates/bash*`、`home/private_dot_config/` の shell template | chezmoi |
-| Nix の session variable と宣言的 shell UI | `config/nix/home-manager/` | Home Manager / nix-darwin |
-| `$HOME` に直接 render する file | `home/` | chezmoi |
-| Bash 専用 shell bootstrap | `scripts/setup_shell.sh` | 明示した `bash` 実行 |
-| AI agent の prompt、設定、hook、skill | `dotfiles/.agent/` | `dotfiles/.agent/sync.sh` |
-| chezmoi 外の repo-level runtime asset | `dotfiles/` | 対象別 script |
-| tool version と task alias | `config/mise/config.toml` | mise |
-| Nix にない macOS package | 生成される `config/nix/homebrew-fallback.nix` | nix-darwin / Homebrew |
-| Mac App Store アプリ | `config/nix/mas-apps.nix` | `scripts/install_mas_apps.sh` |
+| 変更したいもの | 設定の原本と適用方法 |
+| --- | --- |
+| シェルの設定値 | [共通の TOML](../home/.chezmoidata.toml) を chezmoi と Nix で共有 |
+| Bash・zsh | [環境変数とエイリアス](../home/.chezmoitemplates/dotfiles-shell-common.sh)を chezmoi で展開 |
+| シェルの起動設定 | [起動ファイル](../config/shell/)と[共通テンプレート](../home/.chezmoitemplates/)、[各シェルの設定](../home/private_dot_config/)を chezmoi で展開 |
+| セッションとシェルの表示 | [Home Manager](../config/nix/home-manager/) または nix-darwin で適用 |
+| ホームファイル | [`home/`](../home/README_JA.md) を chezmoi で展開 |
+| シェルのみの導入 | [`setup_shell.sh`](../scripts/setup_shell.sh) を Bash で実行 |
+| AI エージェント | [規約、設定、フック、スキル](../dotfiles/.agent/README_JA.md)を [`sync.sh`](../dotfiles/.agent/sync.sh) で同期 |
+| その他の共有ファイル | [`dotfiles/`](../dotfiles/README_JA.md) からツール別に配置 |
+| ツールの版とタスク | [mise の設定](../config/mise/config.toml)で指定 |
+| Nix にない Mac 用パッケージ | [生成された一覧](../config/nix/homebrew-fallback.nix)を nix-darwin や Homebrew で使用 |
+| Mac App Store | [アプリ一覧](../config/nix/mas-apps.nix)を[導入スクリプト](../scripts/install_mas_apps.sh)で使用 |
+
+シェルの設定値の原本は [`home/.chezmoidata.toml`](../home/.chezmoidata.toml) です。[Bash と zsh の共通テンプレート](../home/.chezmoitemplates/dotfiles-shell-common.sh)と [Home Manager のセッション設定](../config/nix/home-manager/session.nix)は同じファイルを参照します。
+
+## リポジトリ直下のファイル
+
+次の設定はツールが決められたパスから読み込みます。ユーザー共通の設定に移すと、別のプロジェクトにも影響が及ぶため、リポジトリに置いています。
+
+| パス | 役割 |
+| --- | --- |
+| [`.devin/mcp_config.json`](../.devin/mcp_config.json) | [Devin](https://docs.devin.ai/cli/reference/configuration/global-vs-local) が Claude の設定を取り込まない場合でも、Gemini Notebook に接続できます。 |
+| [`.agents/mcp_config.json`](../.agents/mcp_config.json) | [Antigravity](https://antigravity.google/docs/mcp/?tab=cli) がワークスペース用の Model Context Protocol（MCP）サーバーを読み込む場所です。 |
+| [`.mcp.json`](../.mcp.json) | [Claude Code](https://code.claude.com/docs/en/mcp) がプロジェクト用の MCP サーバーを読み込みます。 |
+| [`.cursorignore`](../.cursorignore) | [共通の除外設定](../dotfiles/.agent/apps/cursor/.cursorignore)を参照するシンボリックリンクです。 |
+| [`.chezmoiroot`](../.chezmoiroot) | [chezmoi](https://www.chezmoi.io/reference/special-files/chezmoiroot/) の展開元に [`home/`](../home/README_JA.md) を指定します。 |
+| [`.waza.yaml`](../.waza.yaml) | [Waza](https://microsoft.github.io/waza/reference/waza-yaml/) が親ディレクトリをたどって評価対象の場所と既定値を読み込みます。 |
+
+3つの MCP 設定はクライアントごとに書式が異なり、どれも `gemini-notebook stdio` を起動します。認証と動作確認の手順は [Gemini Notebook の設定](ai-agents_JA.md#このプロジェクトで-gemini-notebook-を使う)を参照してください。
 
 ## Shell の役割と起動境界
 
@@ -167,14 +178,12 @@ bash scripts/setup_shell.sh --verify
 
 chezmoiで展開する対象は、次の6つに固定しています。
 
-| 対象 | 役割 |
-|---|---|
-| `~/.bashrc` | Bash startup wrapper |
-| `~/.bash_profile` | Bash login wrapper |
-| `~/.config/shell/dotfiles-shell-common.sh` | Bash/Zsh 共通実装 |
-| `~/.config/shell/dotfiles-shell-common.csh` | csh/tcsh standalone adapter |
-| `~/.config/fish/conf.d/zz-dotfiles.fish` | Fish adapter |
-| `~/.config/mise/config.toml` | repo の mise 設定の render 先 |
+- [Bash の起動](../home/dot_bashrc.tmpl) → `~/.bashrc`
+- [Bash のログイン](../home/dot_bash_profile.tmpl) → `~/.bash_profile`
+- [Bash と zsh の共通設定](../home/private_dot_config/shell/dotfiles-shell-common.sh.tmpl) → `~/.config/shell/dotfiles-shell-common.sh`
+- [csh と tcsh の共通設定](../home/private_dot_config/shell/dotfiles-shell-common.csh.tmpl) → `~/.config/shell/dotfiles-shell-common.csh`
+- [Fish の設定](../home/private_dot_config/fish/conf.d/zz-dotfiles.fish.tmpl) → `~/.config/fish/conf.d/zz-dotfiles.fish`
+- [mise の設定](../home/private_dot_config/mise/private_config.toml.tmpl) → `~/.config/mise/config.toml`
 
 custom `XDG_CONFIG_HOME` を使う場合は、前述の Fish loader が derived file として
 追加されます。これは custom path 専用の生成物であり、managed source target の数には

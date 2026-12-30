@@ -1,9 +1,17 @@
 # AI エージェント設定
 
-[English](ai-agents.md) · [ドキュメント一覧](README_JA.md)
+[<img src="assets/home.svg" width="20" height="20" alt="" align="absmiddle"> dotfiles](../README_JA.md) / [文書一覧](README_JA.md) · [English](ai-agents.md)
 
-共有 AI agent ファイルは `dotfiles/.agent/` で管理します。変更は canonical tree に
-加え、同期を実行してから、管理ソースと代表的な展開先の両方を検証します。
+共有設定の原本は [`dotfiles/.agent/`](../dotfiles/.agent/README_JA.md) にあります。変更後は同期を実行し、原本と各ツールへの反映結果を確認してください。
+
+| 分類 | 項目 |
+| --- | --- |
+| 共有設定 | [管理場所](#canonical-file-と管理境界) · [同期と検証](#同期して検証する) · [配布先](#agentごとのskill配布) |
+| アカウント | [切り替え](#codexantigravitypideepseek-harnesshermes-のアカウント切替) · [Claude Code](#claude-codeをアカウント別に起動する) · [使用量と自動選択](#使用量に応じたアカウントの自動選択とウォームアップ) |
+| Gemini | [T3 Code と CLI](gemini-task_JA.md) · [Mac 接続](#mac-の作業ディレクトリを-gemini-task-につなぐ) · [Notebook](#このプロジェクトで-gemini-notebook-を使う) |
+| スキル | [評価](#skill-と-prompt-を評価する) · [更新とレビュー](#外部-skill-の由来と-review-を保つ) · [Cursor](#選定したcursorプラグインのskill) · [Pstack](#pstackのワークフロー) |
+| 作業ツール | [RTK](#rtkによるコマンド出力の圧縮) · [TokenEconomizer](#tokeneconomizerによる繰り返し作業の削減) · [Notion](#notion-cli) · [Graphify](#graphifyによるコードベースの知識グラフ) · [PDF 検査](#pdfのプロンプトインジェクション検査) |
+| デザイン・文章 | [Hallmark](#hallmarkによるwebデザイン) · [Yomiyasu](#yomiyasuによる日本語の推敲) · [I-have-ADHD](#i-have-adhdによる返答形式の切り替え) · [Unslop](#unslopによるuiの改善) |
 
 ## RTKによるコマンド出力の圧縮
 
@@ -54,13 +62,13 @@ bash scripts/setup_tokeneconomizer.sh --agent pi
 初回は上の導入コマンドも実行してください。未導入のCLIは `SKIP` と表示します。
 `--agent` で指定したCLIがなければエラーになります。
 
-上流のコミット `e428fc91b0f8ffecb5a596d56b14fe2f1485a5f9` を
-`~/.local/share/dotfiles/tokeneconomizer` に保持し、上流コードは変更しません。
-ライセンスはApache-2.0で、LICENSEと帰属情報を含むcheckoutをそのまま使います。
-Claude Code・Copilotはローカルmarketplace、Piはローカルpackageとして登録します。
-Codexは同じコミットに固定したGit marketplaceを使い、OpenCodeは設定の `plugin` から読み込みます。
-CLIの登録情報とPiのpackage一覧は各クライアントが管理し、共有プロンプトは変更しません。
-Claude Codeは標準の設定先に加え、`claude-account` の登録済みアカウントにも導入します。
+上流のコミット `e428fc91b0f8ffecb5a596d56b14fe2f1485a5f9` を `~/.local/share/dotfiles/tokeneconomizer` に保持します。ライセンスは Apache-2.0 です。上流コードや LICENSE、帰属情報は変更しません。
+
+- **Claude Code・Copilot** はローカルのマーケットプレイスに登録します。Claude Code では標準の設定先に加え、`claude-account` に登録済みのアカウントも対象です。
+- **Pi** にはローカルパッケージとして登録します。
+- **Codex** は同じコミットに固定した Git マーケットプレイス、**OpenCode** は設定の `plugin` から読み込みます。
+
+各 CLI の登録情報と Pi のパッケージ一覧は各クライアントが管理し、共有プロンプトは変更しません。
 `CLAUDE_CONFIG_DIR` を明示した場合は、その設定先だけが対象です。認証情報は変更しません。
 更新するときは導入スクリプトとCodex設定のコミットを揃え、検証後に導入コマンドを再実行してください。
 checkout内に変更がある場合は上書きせず停止します。
@@ -81,17 +89,20 @@ Claude CodeとCopilotでは、初回とCLI更新後にツール一覧を取得�
 ~/.local/share/dotfiles/tokeneconomizer/plugin/scripts/te --host codex status
 ```
 
-一時停止は起動時に `TE_DISABLE=1` を付けます。解除する場合は、まずツールを除外した
-各プロジェクトで `te --host <agent> toolprune restore` を実行し、各CLIのplugin/packageを
-アンインストールします。再同期で復活しないよう管理元のTokenEconomizer設定も取り除きます。
-詳しい解除手順は[上流の導入ガイド](https://github.com/microsoft/TokenEconomizer/blob/main/plugin/README.md)を参照してください。
+一時停止するには、起動時に `TE_DISABLE=1` を指定してください。完全に解除する手順は次のとおりです。
+
+1. ツールを除外した各プロジェクトで `te --host <agent> toolprune restore` を実行します。
+2. 各 CLI のプラグインやパッケージをアンインストールします。
+3. 再同期で復活しないよう、管理元の TokenEconomizer 設定も削除してください。
+
+詳細は[上流の導入ガイド](https://github.com/microsoft/TokenEconomizer/blob/main/plugin/README.md)を参照してください。
 
 ## HallmarkによるWebデザイン
 
-[Hallmark](https://github.com/Nutlope/hallmark)を固定コミットの共有skillとして管理します。
-Claude Code、Codex、Cursor、OpenCode、Copilotの共有skill配置から利用できます。
-新規ページの作成に使い、既存デザインの変更は `hallmark redesign <path>`、
-確認だけなら `hallmark audit <path>` と明示します。
+[Hallmark](https://github.com/Nutlope/hallmark) は、コミットを固定して配布する新規ページ作成用の共有スキルです。Claude Code、Codex、Cursor、OpenCode、Copilot から利用できます。
+
+- 既存のデザインを変更するときは `hallmark redesign <path>` を指定します。
+- 確認だけなら `hallmark audit <path>` を指定してください。
 
 通常の全体セットアップは、miseのツール導入後にブラウザ検証用の依存を導入します。
 既存環境では `mise run hallmark-setup` を実行してください。Nodeはmise管理の24を使い、
@@ -133,11 +144,18 @@ CC BY 4.0のライセンス、作者表記、`CITATION.cff`を保持します。
 
 作業したいフォルダで `gemini-task` を実行します。Gemini からのツール呼び出しはターミナルに表示され、`y` を入力すると Desktop Commander が Mac 上で実行し、結果を Gemini に返します。起動したフォルダが作業の開始位置です。Mac のユーザー権限で他の場所の読み書きもできます。
 
-確認なしで文書作業を進めるには、作業したい場所で `gemini-task --docs` を起動します。`cd ~/src` のあとに起動すると、`jabara/README.md` などを `~/src` からの相対パスで指定できます。認証済みタスクは、作業ディレクトリのテキストと dotfiles のスキルを閲覧できます。書き込み対象は、起動ディレクトリとその直下の Git リポジトリの `README.md`・`README_*.md`・`docs/` 内の Markdown です。`get_config` で範囲を確認できます。このモードは文書用の6ツールを公開し、シェルや範囲外への要求は即座にエラーを返します。ターミナルの承認待ちは発生しません。 同じモードを `gemini-task --yolo` でも起動できます。Gemini 側の確認頻度は「連携サービス」→「Gemini Task On Mac」で操作ごとに設定します。
+**文書の編集**には `gemini-task --docs` を使います。`gemini-task --yolo` も同じモードです。たとえば `cd ~/src` の後に起動すると、`jabara/README.md` のように相対パスで指定できます。
 
-開発作業には、対象ディレクトリで `gemini-task --dev` を起動します。文書モードの範囲内は確認なしで処理し、それ以外の Desktop Commander 操作は Mac のターミナルにツール名と引数を表示して承認を求めます。Git・GitHub CLI やテストは `start_process` で実行でき、必要に応じて `read_process_output` で出力を取得できます。
+- 認証済みタスクが閲覧できるのは、作業ディレクトリのテキストと dotfiles のスキルです。
+- 書き込み先は起動ディレクトリと直下の Git リポジトリにある `README.md`、`README_*.md`、`docs/` 内の Markdown に限ります。範囲は `get_config` で確認してください。
+- 公開するのは文書用の6ツールです。シェルの実行や範囲外の操作は即座に拒否し、ターミナルの承認待ちは発生しません。
 
-承認なしで動かすには `gemini-task --dev --yolo` を使います。Gemini は Desktop Commander の全ツールを確認なしで Mac 上で実行でき、`start_process` で Git、GitHub CLI、テスト、push、PR 操作を含む任意のシェルコマンドを実行できます。ファイルの読み書きも文書モードの範囲に限られません。Gemini に無人で任せてよい作業だけに使い、終わったら Ctrl-C で停止してください。Desktop Commander の `blockedCommands` 設定（既定で `sudo` などを拒否）は、Gemini が `set_config_value` で変更できるため、安全策にはなりません。
+Gemini 側の確認頻度は「連携サービス」→「Gemini Task On Mac」で操作ごとに設定できます。
+
+**開発作業**には対象ディレクトリで `gemini-task --dev` を起動してください。文書モードの範囲内は確認なしで処理し、それ以外の Desktop Commander 操作は Mac のターミナルにツール名と引数を表示して承認を求めます。Git、GitHub CLI やテストの実行には `start_process`、続きの出力の取得には `read_process_output` を使います。
+
+> [!WARNING]
+> 承認なしで動かすには `gemini-task --dev --yolo` を使います。Gemini は Desktop Commander の全ツールを確認なしで Mac 上で実行でき、`start_process` で Git、GitHub CLI、テスト、push、PR 操作を含む任意のシェルコマンドを実行できます。ファイルの読み書きも文書モードの範囲に限られません。Gemini に無人で任せてよい作業だけに使い、終わったら Ctrl-C で停止してください。Desktop Commander の `blockedCommands` 設定（既定で `sudo` などを拒否）は、Gemini が `set_config_value` で変更できるため、安全策にはなりません。
 
 Mac 側では Node.js 22.12 以降、npm、Python 3、uv、Tailscale を使います。Google の案内では、カスタムアプリは米国の 18 歳以上の個人アカウント向けで、英語と履歴の有効化が必要です。
 
@@ -171,7 +189,9 @@ python3 scripts/gemini_notebook.py check
 
 `check` はノート一覧を最大 1 件読み取ってアクセス権を確認し、MCP（Model Context Protocol）のツール名だけを表示します。
 
-このリポジトリでは Claude Code、Antigravity CLI、Devin のプロジェクト設定から `gemini-notebook stdio` を起動します。Codex、Copilot、Cursor、Hermes、OpenCode、OpenClaw、Grok、DeepSeek Harness、Pi、Muse にも同じコマンドを配布します。公式サーバーへの各リクエストは専用 ADC で認証します。新しい端末では `zsh scripts/setup_agent_files.sh` でコマンドと設定を配布し、エージェントを再起動してください。初回は各クライアントのプロジェクトや MCP の承認画面が表示されることがあります。
+Claude Code、Antigravity CLI、Devin は[リポジトリ直下の設定](configuration-ownership_JA.md#リポジトリ直下のファイル)から `gemini-notebook stdio` を起動します。Codex、Copilot、Cursor、Hermes、OpenCode、OpenClaw、Grok、DeepSeek Harness、Pi、Muse も同じコマンドを使います。公式サーバーへのリクエストごとに使うのは専用の ADC です。
+
+新しい端末では `zsh scripts/setup_agent_files.sh` でコマンドと設定を配布し、エージェントを再起動してください。初回は各クライアントでプロジェクトや MCP の承認画面が表示される場合があります。
 
 例えば「この URL を指定したノートに追加し、`get_source` で `ACTIVE` を確認して」と依頼できます。PDF・Office 文書・画像・音声は、送信してよいファイルと保存先を選び、次のコマンドで REST API に送ります。
 
@@ -203,7 +223,9 @@ graphify path "A" "B"
 
 ## PDFのプロンプトインジェクション検査
 
-[pif](https://github.com/erodner/pif)（AGPL-3.0）のCLIを、miseのツール（`"pipx:erodner/pif"`、tag `v2.0.0`）として導入します。PyPIでは公開されていないため、GitHubのtagから導入します。入れるのは基本パッケージだけで、検査はルールと描画の確認によりオフラインで行います。`ml` と `ocr` のextraは入れません。OCRのextraにはPython 3.13向けのwheelがありません。
+[pif](https://github.com/erodner/pif)（AGPL-3.0）の CLI は、mise の `"pipx:erodner/pif"` で導入します。PyPI での公開がないため、取得元は GitHub のタグ `v2.0.0` です。
+
+基本パッケージのルールと描画の確認を使い、オフラインで検査します。`ml` と `ocr` の追加機能は含めません。OCR の追加機能には Python 3.13 向けの wheel がありません。
 
 Agentに読ませる前に、PDFやディレクトリを検査します。
 
@@ -216,11 +238,20 @@ pif scan docs/ -f sarif --fail-on medium
 
 ## Pstackのワークフロー
 
-Claude CodeとCodexには、固定した [michael-denyer/pstack-claude](https://github.com/michael-denyer/pstack-claude) 版（`7a08148e166b`、version `1.0.3`）を `dotfiles/.agent/apps/pstack/canonical` から配布します。Cursorは `cursor/plugins@3f7f415a493a`、version `0.15.51` を `dotfiles/.agent/apps/pstack/cursor` に保持します。独立した2個の原則skillは、従来の導入元と明示呼び出しの方針を維持します。
+- **Claude Code・Codex** は [michael-denyer/pstack-claude](https://github.com/michael-denyer/pstack-claude) の `7a08148e166b`（バージョン `1.0.3`）を `dotfiles/.agent/apps/pstack/canonical` から配布します。
+- **Cursor** の配布元は `dotfiles/.agent/apps/pstack/cursor` です。`cursor/plugins@3f7f415a493a`（バージョン `0.15.51`）を保持します。
 
-`mise run pstack-setup` で、導入済みのClaude Code・Codex・Cursor Agentへそれぞれの版を登録します。`--agent claude|codex|cursor` で対象を限定でき、`--dry-run` では変更せず予定を表示します。通常の全体セットアップでもmiseのツール導入後に実行します。登録名は `pstack@dotfiles-pstack` のままです。両native marketplaceは統合された `canonical` を参照し、各実行環境用のmanifestを使います。Claudeはinstallに続けて対象scopeのupdateを行い、参照先とcacheの版情報を更新します。既存アカウントも対象とし、`CLAUDE_CONFIG_DIR` を指定した場合はその設定先だけに登録します。
+独立した2つの原則スキルは、従来の導入元と明示呼び出しの方針を維持します。
 
-Cursorの `~/.cursor/plugins/local/pstack` には保持した旧版だけを配置します。再実行では同じ内容を保持し、記録と内容が一致する管理済みコピーだけを更新します。非管理の同名ディレクトリやローカル変更がある場合は停止します。起動ごとに指定するパスは `cursor-agent --plugin-dir <repo>/dotfiles/.agent/apps/pstack/cursor` です。`canonical` の変更でCursorの版が切り替わることはありません。
+`mise run pstack-setup` は導入済みの Claude Code、Codex、Cursor Agent に各バージョンを登録するコマンドです。対象の限定には `--agent claude|codex|cursor`、適用前の確認には `--dry-run` を使ってください。通常の全体セットアップでも、mise のツール導入後に実行します。
+
+Claude Code と Codex のマーケットプレイスは共通の `canonical` を参照します。登録名は `pstack@dotfiles-pstack` で、マニフェストは実行環境ごとに独立しています。
+
+Claude ではインストールに続いて対象範囲の更新を行い、参照先とキャッシュのバージョン情報をそろえます。既存アカウントも対象ですが、`CLAUDE_CONFIG_DIR` を指定した場合はその設定先に限定します。
+
+Cursor の `~/.cursor/plugins/local/pstack` に配置するのは保持した旧版だけです。再実行時は内容が同じなら維持し、記録と一致する管理済みコピーだけを更新します。管理外の同名ディレクトリやローカル変更がある場合は停止します。
+
+起動ごとに指定するコマンドは `cursor-agent --plugin-dir <repo>/dotfiles/.agent/apps/pstack/cursor` です。`canonical` の変更で Cursor の版が切り替わることはありません。
 
 再起動後、Codexでは `$pstack:poteto-mode`、Claudeでは `/pstack:poteto-mode` と指定してください。新しいforkは69 skillで、従来のcanonical版に対して `babysit`、`deslop`、`fix-ci`、`fix-merge-conflicts`、`get-pr-comments`、`make-pr-easy-to-review`、`thermo-nuclear-code-quality-review`、`thermo-nuclear-review`、`thermos`、`what-did-i-get-done`、`no-prose` が追加され、`make-bot-ui` は含みません。Cursor版は59個で、両方に `reframe` が含まれます。旧Benny automationテンプレートはnative版には含まれず、保持したCursor版に残ります。セットアップは既存の稼働中automationを変更しません。名前空間付きの `pstack:unslop` と、独立したUIデザイン用の `unslop` は別のままです。
 
@@ -237,7 +268,7 @@ Cursorの `~/.cursor/plugins/local/pstack` には保持した旧版だけを配�
 
 MITライセンスとCursorの帰属情報を保持しています。宣言した指示差分で、作業範囲・既存コメント・ユーザーが起動したプロセスを保護し、非対話CLIの入力不足は勝手に対話モードへ移らずエラーにする方針を明記しました。プラグインの作成と有効化も区別します。ブラウザ・端末の操作は現在のホストの規約に従い、今回の導入では実操作や新しいプラグインの公開を行いません。
 
-残る124件は、既存機能との重複、自動記憶・ループ方針、未完成のcanvas、または現在の用途がないホスト・サービス・SDK依存を理由に見送りました。第三者サービスの112件は有効化せず、既存の接続を保持します。4プラグインの全機能ではなく、上記skillだけの選択導入です。
+残る124件は、既存機能との重複、自動記憶やループの方針、未完成の canvas、現在の用途がないホスト・サービス・SDK への依存を理由に見送りました。導入範囲は4プラグインのうち上記のスキルに限ります。第三者サービス112件は有効化せず、既存の接続を保持します。
 
 ## Agentごとのskill配布
 
@@ -251,7 +282,7 @@ python3 -B scripts/sync_agent_skills.py --repo-root "$PWD" --agent pi --migrate-
 
 旧checkoutと個人・同期skillのファイルは削除しません。Piでは元の場所への参照を保持するため、旧checkoutを移動・削除する前に、その参照も別途移す必要があります。通常の同期では、未承認の配布元変更やユーザーファイルとの衝突を拒否します。この専用helperはモデル・hook設定を変更しません。
 
-Antigravityのdotfiles-agent manifestには、管理対象のネストしたskillを明示列挙します。既定の直下探索で見つかる既存候補は保持します。native pluginのルートは実ディレクトリのままにし、その配下の参照にsymlinkを使います。
+Antigravity の dotfiles-agent マニフェストには、管理対象の入れ子のスキルを明示し、直下の探索で見つかる既存候補も残します。プラグインのルートは実ディレクトリです。配下の参照にはシンボリックリンクを使います。
 
 Grokは `~/.grok/dotfiles-skills` 経由の個別パスを `[skills].paths` に登録します。既存のbundled `docx` は上書きせず、`pptx` を同期cacheから追加することもしません。他の互換経路の候補まで消える一括 `ignore` は設定しません。管理skillを追加したときは配布リストも更新し、`tests/test_skill_distribution.py` で網羅性を確認します。
 
@@ -264,7 +295,7 @@ Grokは `~/.grok/dotfiles-skills` 経由の個別パスを `[skills].paths` に�
 - `dotfiles/.agent/evals/`: Waza evaluation suite。
 - `dotfiles/.agent/sync.sh`: 対応する agent home への同期処理。
 
-リポジトリ直下の規約は、共通規約への symlink ではなく独立した通常ファイルです。
+リポジトリ直下の規約は独立した通常ファイルで、共通規約へのシンボリックリンクは使いません。
 一部の展開先は canonical tree を指す symlink です。展開済みファイルは別の
 source of truth ではありません。
 
@@ -285,10 +316,9 @@ Agent 関連だけを反映する入口は `zsh main.sh --only agent` です。
 `zsh dotfiles/.agent/sync.sh --dry-run` も同じ同期処理を使います。
 
 単独の同期コマンドでは、依存パッケージを自動導入しません。
-従来の Hermes MCP 依存導入も必要なら `zsh dotfiles/.agent/sync.sh --install-deps` を使います。
-この指定は環境を変更し、ネットワークにアクセスする場合があります。
-`main.sh` の全体セットアップはこの指定を明示して従来の動作を維持します。
-設定・秘密情報の反映範囲は[導入ガイド](getting-started_JA.md)を参照してください。
+従来の Hermes MCP 依存パッケージも必要な場合は `zsh dotfiles/.agent/sync.sh --install-deps` を使ってください。
+この指定は環境を変更し、ネットワークにアクセスする場合があります。`main.sh` の全体セットアップではこの指定が有効です。
+設定と秘密情報の反映範囲は[導入ガイド](getting-started_JA.md)を参照してください。
 
 ファイルの同期が成功しても、起動中の agent process が設定を再読込したとは
 限りません。対象 client の仕様に応じて再起動または reload し、live config は
@@ -351,7 +381,9 @@ Pi、dsh、Hermes で Claude のサブスクリプションを使う場合は、
 
 Claude Code 2.1.261以降が必要です。アカウントごとの固定ディレクトリを `CLAUDE_CONFIG_DIR` に指定し、通常の `auth login` を保存します。[公式認証仕様](https://code.claude.com/docs/en/authentication)はmacOS Keychainもこのディレクトリごとに分離すると説明しており、2.1.261で異なるKeychain項目を参照することを資格情報なしで確認しています。
 
-初回だけ、各コマンドで開くブラウザのアカウントと組織を確認してログインします。profile名には小文字の英字・数字・ドット・ハイフン・アンダースコアを使います。旧版の共有loginやsetup-tokenは自動移行しないため、以前登録したアカウントも一度再登録します。tokenのコピーは不要です。
+初回は各コマンドで開くブラウザのアカウントと組織を確認してログインしてください。プロファイル名に使えるのは小文字の英字、数字、ドット、ハイフン、アンダースコアです。
+
+旧版の共有ログインや setup-token は自動移行しません。以前登録したアカウントも一度再登録してください。トークンのコピーは不要です。
 
 ```sh
 claude-account auth-login personal
@@ -415,9 +447,17 @@ T3 Code でも同じデフォルトを使うには、次のリンクを一度作
 ln -s "$HOME/.t3/userdata/settings.json" "${XDG_CONFIG_HOME:-$HOME/.config}/claude-account/t3-settings.json"
 ```
 
-プロファイルを選ぶと、T3 Code の標準 Claude プロバイダーの `config.homePath` が更新され、新しいセッションに反映されます。`--clear` でこの指定を解除できます。`claude-account list` を実行すると、登録済みの各プロファイルが T3 に `Claude (プロファイル名)` として追加されます。`login required` のものは無効で登録され、`auth-login` に成功すると有効になります。新規ログインでも自動で追加され、一覧を再実行すると各プロファイルの状態を更新します。リンクを削除すると連携を停止します。
+プロファイルの選択は T3 Code の標準 Claude プロバイダーの `config.homePath` に保存され、新しいセッションに反映されます。解除には `--clear` を使ってください。
 
-保存先は `~/.config/claude-account/accounts/PROFILE/`（`XDG_CONFIG_HOME` 設定時はその配下）です。資格情報、アカウント情報、plugins、常駐processの状態を分離します。既存の `~/.claude` にある `settings.json`、`.mcp.json`、`CLAUDE.md`、skills、hooks、commands、agents、rules、projectsはリンクで共有します。projectsの共有により従来の会話もresumeできます。profileディレクトリは権限700、本人照合用のemailとorganization IDのハッシュは権限600で保存します。旧共有login・登録ファイル・setup-tokenは削除しません。
+- `claude-account list` は登録済みの各プロファイルを `Claude (プロファイル名)` として T3 に追加します。`login required` のものは無効な状態で登録し、`auth-login` の成功後に有効になります。
+- 新規ログインでも自動で追加されます。状態を更新するには一覧を再実行してください。リンクを削除すると連携が止まります。
+
+保存先は `~/.config/claude-account/accounts/PROFILE/` です。`XDG_CONFIG_HOME` を設定した場合はその配下に置きます。
+
+- **個別に管理**　資格情報、アカウント情報、プラグイン、常駐プロセスの状態を分離します。プロファイルのディレクトリは権限700、本人照合用のメールアドレスと組織 ID のハッシュは権限600で保存します。
+- **リンクで共有**　`~/.claude` にある `settings.json`、`.mcp.json`、`CLAUDE.md`、skills、hooks、commands、agents、rules、projects が対象です。projects を共有するため、従来の会話も再開できます。
+
+旧共有ログイン、登録ファイル、setup-token は削除しません。
 
 引数は原則そのまま渡しますが、認証を上書きする `--settings`、`--setting-sources`、`--managed-settings` と `--bare` は拒否します。Agent Viewは無効にし、background・cloud・Remote Control起動は対象外です。session内の `/login`・`/logout` を隠し、認証変更は `auth-login` に集約します。
 
@@ -433,7 +473,7 @@ codexbar usage --provider claude --all-accounts --format json --pretty
 
 ## 使用量に応じたアカウントの自動選択とウォームアップ
 
-`claude-account`、`codex-account`、`agy-account` は、設定で有効にしたときだけ、使用量とリセット時刻を見て起動するアカウントを選びます。使っていないアカウントには軽いリクエストを送り、5時間と週次の枠のカウントを先に始めます。設定ファイルがなければ従来どおり動きます。
+`claude-account`、`codex-account`、`agy-account` は、設定で有効にしたときだけ、使用量とリセット時刻を基に起動するアカウントを選びます。未使用のアカウントに軽いリクエストを送る目的は、5時間枠と週次枠のカウントを先に始めることです。設定ファイルがなければ従来どおり動きます。
 
 `~/.config/agent-account-usage/config.toml`(`XDG_CONFIG_HOME` 設定時はその配下)に、対象のツールと profile を明示します。
 
@@ -482,6 +522,11 @@ agy-account warmup --dry-run    # ウォームアップ対象だけを表示
 
 ### ウォームアップ
 
-`warmup = true` のツールは、nix-darwin の launchd ジョブ `agent-account-usage`(15分ごと)が対象の profile を確認します。枠が始まっていない profile にだけ、「OK と返して」という最小のプロンプトを送ります。Claude は Haiku でツールと MCP を無効にし、Codex は推論 effort low で、どちらも会話を保存しません。agy は既定モデルの print モードで送ります。同じ profile へのウォームアップは1時間に1回までで、手動実行と launchd ジョブが重なった場合は後から始めた方が何もせず終わります。応答が5分を超えた場合は子プロセスごと停止します。手動では `claude-account warmup` で実行できます。
+`warmup = true` のツールは、nix-darwin の launchd ジョブ `agent-account-usage` が15分ごとにプロファイルを確認します。利用枠が始まっていないプロファイルだけに「OK と返して」というプロンプトを送ります。
+
+- Claude は Haiku を使い、ツールと MCP を無効にします。Codex の推論強度は low です。どちらも会話を保存しません。
+- agy は既定モデルの print モードを使います。
+
+同じプロファイルへの送信は1時間に1回までです。手動実行と launchd ジョブが重なると、後から始めた側は何もせず終了します。応答が5分を超えると子プロセスごと停止します。手動実行には `claude-account warmup` を使ってください。
 
 このプロンプトは実際の利用枠をわずかに消費します。Claude では共有の `settings.json` に登録した hook もウォームアップのたびに動きます。ジョブを有効にするには `darwin-rebuild switch` で設定を反映してください。ログは `~/Library/Logs/agent-account-usage.log` に出力します。

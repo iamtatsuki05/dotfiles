@@ -1,6 +1,8 @@
 # Maintenance
 
-[日本語](maintenance_JA.md) · [Documentation index](README.md)
+[<img src="assets/home.svg" width="20" height="20" alt="" align="absmiddle"> dotfiles](../README.md) / [Docs](README.md) · [日本語](maintenance_JA.md)
+
+[Update](#update-an-existing-clone) · [Tasks](#choose-the-smallest-update-task) · [Git hooks](#understand-pull-hooks) · [Tests](#run-checks-before-sharing-a-change) · [Cleanup](#reclaim-package-manager-space-carefully)
 
 Update the repository first, then apply only the configuration layers that
 changed. Pull hooks keep lightweight managed files synchronized, but they do

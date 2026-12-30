@@ -1,10 +1,16 @@
 # Troubleshooting
 
-[日本語](troubleshooting_JA.md) · [Documentation index](README.md)
+[<img src="assets/home.svg" width="20" height="20" alt="" align="absmiddle"> dotfiles](../README.md) / [Docs](README.md) · [日本語](troubleshooting_JA.md)
 
 Start with the failing command's complete error and `--help`. This page mixes
 read-only diagnosis with recovery commands that change packages, files, or
 credentials. Each changing step is labeled; review it before execution.
+
+| Area | Symptom |
+| --- | --- |
+| Setup | [After installing Nix](#mainsh-installed-nix-but-cannot-continue) · [Linux without sudo](#a-linux-host-has-no-sudo-or-cannot-mount-nix) · [Linux GUI](#nix_installsh---with-gui-apps-fails-on-linux) |
+| Updates | [Homebrew](#nix-reports-that-homebrew-is-required) · [Git pull](#a-git-pull-did-not-apply-new-packages) · [Mac App Store](#mac-app-store-apps-were-skipped-or-failed-individually) |
+| Settings and tests | [Chezmoi drift](#chezmoi-verification-reports-drift) · [Agent sync](#agent-sync-passed-but-the-client-still-uses-old-behavior) · [Claude profiles](#claude-profile-switching-is-blocked) · [Skipped check](#the-full-test-suite-skips-one-check) |
 
 ## `main.sh` installed Nix but cannot continue
 

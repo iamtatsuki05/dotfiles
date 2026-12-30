@@ -1,17 +1,16 @@
 # Chezmoi Home Source
 
-Japanese version: [README_JA.md](README_JA.md)
+[<img src="../docs/assets/home.svg" width="20" height="20" alt="" align="absmiddle"> dotfiles](../README.md) / [Docs](../docs/README.md) · [日本語](README_JA.md)
 
-This directory is the chezmoi source state.
-The repository root `.chezmoiroot` points here.
+[`.chezmoiroot`](../.chezmoiroot) selects this directory as the source for home files. The two README files are documentation. [`.chezmoiignore`](.chezmoiignore) keeps them out of `$HOME` and leaves any existing copies there untouched.
 
 ## Layout
 
 | Path | Purpose |
-|---|---|
+| --- | --- |
 | `dot_*` | Files rendered to `$HOME` with leading dots. |
-| `.chezmoitemplates/` | Canonical shared templates consumed by chezmoi source files and sync checks. |
-| `private_dot_config/` | Source files rendered under `~/.config/`. |
+| [`.chezmoitemplates/`](.chezmoitemplates/) | Canonical shared templates consumed by chezmoi source files and sync checks. |
+| [`private_dot_config/`](private_dot_config/) | Source files rendered under `~/.config/`. |
 
 ## Update Rules
 

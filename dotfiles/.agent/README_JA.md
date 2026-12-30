@@ -1,6 +1,6 @@
-# AI Agent ファイル
+# AI エージェントの設定ファイル
 
-English version: [README.md](README.md)
+[<img src="../../docs/assets/home.svg" width="20" height="20" alt="" align="absmiddle"> dotfiles](../../README_JA.md) / [文書一覧](../../docs/README_JA.md) · [English](README.md)
 
 このディレクトリは、ローカル AI CLI agent 関連ファイルの source of truth です。
 
@@ -22,7 +22,10 @@ Agent CLI を内部で呼び出すコードやツールの対応状況は [AGENT
 - `pi`
 - `muse`
 
-CLI 本体は可能な範囲で `mise` から導入します。Herdr も `mise` で導入しますが、canonical agent ではなく terminal multiplexer / agent runtime として扱います。Homebrew Cask の `antigravity` でデスクトップ App を、`antigravity-cli` で CLI（`agy`）を導入します。このディレクトリでは prompt、agent 別設定、MCP、hooks、skills、Waza eval suite を管理します。
+CLI 本体は可能な限り `mise` で導入します。Herdr も `mise` で導入しますが、役割はターミナル多重化とエージェントの実行環境の提供です。管理対象のエージェントには数えません。
+
+Homebrew Cask の `antigravity` はデスクトップアプリ、`antigravity-cli` は CLI（`agy`）の導入に使います。
+このディレクトリの管理対象は、プロンプト、エージェント別の設定、MCP、フック、スキル、Waza の評価一式です。
 
 ## 構成
 
@@ -48,7 +51,9 @@ zsh dotfiles/.agent/sync.sh
 
 ## DeepSeek Harness / Pi
 
-[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) の登録IDは `deepseek`、実行コマンドは `dsh` です。[Pi](https://github.com/earendil-works/pi) はどちらも `pi` です。native連携の確認済みバージョンはDSH `0.2.0-rc.2`、Pi `1.1.0`、RTK `0.51.0` です。miseの両定義で固定し、Node.js 24を使います。
+[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) は登録 ID に `deepseek`、実行コマンドに `dsh` を使います。[Pi](https://github.com/earendil-works/pi) はどちらも `pi` です。
+
+動作を確認した組み合わせは DSH `0.2.0-rc.2`、Pi `1.1.0`、RTK `0.51.0` です。mise の両定義でバージョンを固定し、Node.js 24 を使います。
 
 ```sh
 mise install npm:@deepseek-ai/dsh npm:@earendil-works/pi-coding-agent
@@ -56,9 +61,25 @@ zsh scripts/setup_agent_files.sh --only deepseek
 zsh scripts/setup_agent_files.sh --only pi
 ```
 
-`--only` は指定した新Agentだけを同期し、他AgentのHOMEは変更しません。省略すると通常の全Agent同期になります。`--dry-run` で事前確認できます。新しい連携ファイルの同名衝突は反映前にエラーで停止します。Pi設定は実ファイルのまま統合し、管理対象のモデル既定値とMCPサーバー定義だけを更新します。`deviceId`、無関係なサーバー、既存extensionは保持します。Piの既定は `openai/gpt-6-luna`、推論強度highです。`/login openai` で **Sign in with ChatGPT** を選んでください。認証情報はrepo外のクライアント所有ファイルに保存します。
+`--only` で対象を指定すると、ほかのエージェントのホームには変更を加えません。省略時は全エージェントが対象です。実行前の確認には `--dry-run` を使ってください。新しい連携ファイルの名前が既存ファイルと衝突した場合は、反映前に停止します。
 
-共通指示は `~/.dsh/AGENTS.md` と `~/.pi/agent/AGENTS.md` にリンクします。管理skill（ignoreされていない新規作成分を含む）は `scripts/sync_agent_skills.py` で配布し、隠しディレクトリとクライアント同期cacheは除外します。DeepSeekには `dotfiles-<relative-path>` の個別リンク（`/` は `--` に置換）、Piには元の相対パスを保ったリンクを実ディレクトリ内に作ります。管理記録で個人の項目を保護し、変更済み・外部の管理パスとの衝突はエラーにします。別checkoutからの移行は同じGitリポジトリ内に限り、`--migrate-from` の明示が必要です。Piの既存の個人・同期skillは元の場所への参照で保持するため、別途移すまで旧checkoutを残してください。この移行はskillだけを変更し、モデルやhookは変更しません。
+**Pi の設定と認証**
+
+Pi の設定ファイルは実ファイルとして維持します。同期で更新するのはモデルの既定値と MCP サーバーの管理項目だけです。`deviceId`、ほかのサーバー、既存の拡張機能は保持します。
+
+既定のモデルは `openai/gpt-6-luna`、推論強度は high です。`/login openai` から **Sign in with ChatGPT** を選んでください。認証情報はリポジトリの外でクライアントが管理します。
+
+**共通指示とスキル**
+
+共通指示のリンク先は `~/.dsh/AGENTS.md` と `~/.pi/agent/AGENTS.md` です。`scripts/sync_agent_skills.py` は Git の除外対象でない新規作成分も配布し、隠しディレクトリとクライアントの同期キャッシュを除外します。
+
+- **DeepSeek** は `dotfiles-<relative-path>` の個別リンクを使います。パスの `/` は `--` に置き換えます。
+- **Pi** は実ディレクトリ内にリンクを作成し、元の相対パスを保持します。
+
+管理記録で個人の項目を保護し、変更済みのパスや外部管理のパスと衝突したら停止します。別の作業ツリーからの移行には、同じ Git リポジトリ内での `--migrate-from` の明示が必要です。移行するのはスキルだけで、モデルやフックは変更しません。
+
+> [!IMPORTANT]
+> Pi では既存の個人用スキルと同期スキルを元の場所への参照で保持します。これらを別途移すまでは、元の作業ツリーを残してください。
 
 両native pluginはrepoの作業context、完了通知、paired `.py` のJupyter同期、成功した標準`write`/`edit`後の日本語lintを追加します。shellや独自toolによる書き込みは編集hookの対象外です。Piは公式RTK extensionを無変更で使い、Bashコマンドを自動変換します。DeepSeekの公開APIは引数変更を認めないため、RTK利用指示を追加します。こちらはモデルが指示に従うことが前提です。権限・sandbox設定は上書きしません。
 
@@ -93,7 +114,11 @@ zsh scripts/setup_agent_files.sh --only muse
 muse login
 ```
 
-`muse-setup` は公式installerを `MUSE_NO_MODIFY_PATH=1` で実行し、shellのrcファイルを書き換えません（`~/.local/bin` はdotfilesのPATHに含まれます）。同期では、共通指示を `${XDG_CONFIG_HOME:-~/.config}/muse/AGENTS.md`、共通skillを同じ場所の `skills` にリンクします。既存の個人用 `AGENTS.md` があれば上書きせずエラーで停止します。これらが無い場合、Museは `~/.claude/CLAUDE.md` と `~/.claude/skills` を互換fallbackとして読みますが、nativeの場所を置くことで二重読込を避けます。
+`muse-setup` は公式インストーラーを `MUSE_NO_MODIFY_PATH=1` で実行し、シェルの起動ファイルを変更しません。`~/.local/bin` は dotfiles の PATH に含まれています。
+
+同期時には、共通指示を `${XDG_CONFIG_HOME:-~/.config}/muse/AGENTS.md`、共通スキルを同じ場所の `skills` にリンクします。既存の個人用 `AGENTS.md` がある場合は適用前に停止するため、上書きされません。
+
+Muse は独自の設定がないときに `~/.claude/CLAUDE.md` と `~/.claude/skills` を読み込みます。Muse 用の場所にも設定を置くのは、同じ内容の二重読み込みを防ぐためです。
 
 `settings.json` はMuse自身やSuperset（`managed_hooks_path`）も書き込むため、symlinkにせず実ファイルのまま統合します。更新するのは管理対象のhookとMCPサーバーだけです。他のキー、ユーザーが追加したhook、無関係なMCPサーバーは保持し、`schema_version` が1以外ならエラーで停止します。hookはrepoの作業context（`SessionStart`）、完了通知（`Stop`）、`write_file`/`edit_file`後のpaired `.py` のJupyter同期（`PostToolUse`）を登録します。Jupyter同期が前提にする `tool_input.path` は、ログイン済みの実行で未確認です。日本語lintとRTKの連携はありません。MCPはDeepWiki、Devin、Figmaを `mode: optional` で登録し、接続失敗で実行を止めません。Devinはプロセス環境の `DEVIN_API_KEY` を使い、OAuthは `muse mcp login <server>` で行います。
 
@@ -118,48 +143,73 @@ find "$scratch_home" -maxdepth 3 -type f -print
 
 ## ファイル対応表
 
-| Source | Destination |
-|---|---|
-| `AGENTS.md` | `~/.codex/AGENTS.md` |
-| `AGENTS.md` | `~/.claude/CLAUDE.md` |
-| `AGENTS.md` | `~/.copilot/copilot-instructions.md` |
-| `AGENTS.md` | `~/.gemini/config/plugins/dotfiles-agent/rules/AGENTS.md`, `~/.gemini/antigravity-cli/plugins/dotfiles-agent/rules/AGENTS.md` |
-| `AGENTS.md` | `~/.cursor/AGENT.md` |
-| `AGENTS.md` | `~/.config/opencode/AGENTS.md` |
-| `AGENTS.md` | `~/.hermes/AGENTS.md` |
-| `AGENTS.md` | `~/.openclaw/workspace/AGENTS.md` |
-| `AGENTS.md` | `~/.grok/AGENTS.md` |
-| `AGENTS.md` | `~/.dsh/AGENTS.md` |
-| `AGENTS.md` | `~/.pi/agent/AGENTS.md` |
-| 管理対象skillのディレクトリ | `~/.pi/agent/skills/<relative-path>` |
-| `skills/**/SKILL.md` の親ディレクトリ | `~/.dsh/skills/dotfiles-<relative-path>` |
-| `../../scripts/agent-run-compact` | `~/.local/bin/agent-run-compact` |
-| `apps/claude/settings.json` | `~/.claude/settings.json` |
-| `apps/claude/.mcp.json` | `~/.claude/.mcp.json` |
-| `apps/copilot/settings.json` | `~/.copilot/settings.json` |
-| `apps/copilot/mcp-config.json` | `~/.copilot/mcp-config.json` |
-| `apps/codex/config.toml` | `~/.codex/config.toml` |
-| `apps/codex/hooks.json` | `~/.codex/hooks.json` |
-| `apps/cursor/cli-config.json` | `~/.cursor/cli-config.json` |
-| `apps/cursor/hooks.json` | `~/.cursor/hooks.json` |
-| `apps/cursor/mcp.json` | `~/.cursor/mcp.json` |
-| `apps/devin/config.json` | `~/.config/devin/config.json` |
-| `apps/antigravity-cli/read-full-dotfiles-rules.md` | `~/.gemini/config/rules/read-full-dotfiles-rules.md` |
-| `apps/antigravity-cli/settings.json` | `~/.gemini/antigravity-cli/settings.json` |
-| `apps/antigravity-cli/plugins/dotfiles-agent/plugin.json` | `~/.gemini/config/plugins/dotfiles-agent/plugin.json`, `~/.gemini/antigravity-cli/plugins/dotfiles-agent/plugin.json` |
-| `apps/antigravity-cli/plugins/dotfiles-agent/mcp_config.json` | `~/.gemini/config/plugins/dotfiles-agent/mcp_config.json`, `~/.gemini/antigravity-cli/plugins/dotfiles-agent/mcp_config.json` |
-| `apps/antigravity-cli/plugins/dotfiles-agent/hooks.json` | `~/.gemini/config/plugins/dotfiles-agent/hooks.json`, `~/.gemini/antigravity-cli/plugins/dotfiles-agent/hooks.json` |
-| `apps/hermes-agent/config.yaml` | `~/.hermes/config.yaml` |
-| `apps/opencode/opencode.json` | `~/.config/opencode/opencode.json` |
-| `apps/opencode/plugins/` | `~/.config/opencode/plugins/` |
-| `apps/openclaw/openclaw.json` | `~/.openclaw/openclaw.json` |
-| `apps/grok/config.toml` | `~/.grok/config.toml` |
+### 共通の指示
 
-`skills/` は各対応 agent の home に symlink します。Antigravity の App と CLI は `~/.gemini/config/plugins/dotfiles-agent/skills` を参照します。従来の CLI 用リンクも維持します。OpenClaw では `~/.openclaw/workspace/skills` に symlink します。Hermes も共有 skill の配置先を分けます。`~/.hermes/skills` は Hermes が所有する実ディレクトリのまま残し、bundled skill の同期、`.bundled_manifest`、hub、curator の書き込みをそこに集めます。共有 tree は `~/.hermes/dotfiles-skills` に symlink し、managed `config.yaml` の `skills.external_dirs` から読み込みます。Hermes はこの external tree を外部所有として扱いますが、ユーザー指示による `skill_manage` の編集は repository に書き込まれます。共通 hook は `~/.claude/hooks/`、`~/.codex/hooks/`、`~/.copilot/hooks/`、`~/.cursor/hooks/`、`~/.config/devin/hooks/`、`~/.gemini/antigravity-cli/hooks/`、`~/.config/opencode/hooks/`、`~/.hermes/agent-hooks/` に symlink します。
+[`AGENTS.md`](AGENTS.md) のリンク先はクライアントによって異なります。
+
+- **Codex** · `~/.codex/AGENTS.md`
+- **Claude Code** · `~/.claude/CLAUDE.md`
+- **Copilot** · `~/.copilot/copilot-instructions.md`
+- **Antigravity** · `~/.gemini/config/plugins/dotfiles-agent/rules/AGENTS.md`, `~/.gemini/antigravity-cli/plugins/dotfiles-agent/rules/AGENTS.md`
+- **Cursor** · `~/.cursor/AGENT.md`
+- **OpenCode** · `~/.config/opencode/AGENTS.md`
+- **Hermes** · `~/.hermes/AGENTS.md`
+- **OpenClaw** · `~/.openclaw/workspace/AGENTS.md`
+- **Grok** · `~/.grok/AGENTS.md`
+- **DeepSeek Harness** · `~/.dsh/AGENTS.md`
+- **Pi** · `~/.pi/agent/AGENTS.md`
+
+### スキルと補助コマンド
+
+- 管理対象skillのディレクトリ → `~/.pi/agent/skills/<relative-path>`
+- `skills/**/SKILL.md` の親ディレクトリ → `~/.dsh/skills/dotfiles-<relative-path>`
+- [`../../scripts/agent-run-compact`](../../scripts/agent-run-compact) → `~/.local/bin/agent-run-compact`
+
+### クライアントの設定
+
+- [`apps/claude/settings.json`](apps/claude/settings.json) → `~/.claude/settings.json`
+- [`apps/claude/.mcp.json`](apps/claude/.mcp.json) → `~/.claude/.mcp.json`
+- [`apps/copilot/settings.json`](apps/copilot/settings.json) → `~/.copilot/settings.json`
+- [`apps/copilot/mcp-config.json`](apps/copilot/mcp-config.json) → `~/.copilot/mcp-config.json`
+- [`apps/codex/config.toml`](apps/codex/config.toml) → `~/.codex/config.toml`
+- [`apps/codex/hooks.json`](apps/codex/hooks.json) → `~/.codex/hooks.json`
+- [`apps/cursor/cli-config.json`](apps/cursor/cli-config.json) → `~/.cursor/cli-config.json`
+- [`apps/cursor/hooks.json`](apps/cursor/hooks.json) → `~/.cursor/hooks.json`
+- [`apps/cursor/mcp.json`](apps/cursor/mcp.json) → `~/.cursor/mcp.json`
+- [`apps/devin/config.json`](apps/devin/config.json) → `~/.config/devin/config.json`
+- [`apps/antigravity-cli/read-full-dotfiles-rules.md`](apps/antigravity-cli/read-full-dotfiles-rules.md) → `~/.gemini/config/rules/read-full-dotfiles-rules.md`
+- [`apps/antigravity-cli/settings.json`](apps/antigravity-cli/settings.json) → `~/.gemini/antigravity-cli/settings.json`
+- [`apps/antigravity-cli/plugins/dotfiles-agent/plugin.json`](apps/antigravity-cli/plugins/dotfiles-agent/plugin.json) → `~/.gemini/config/plugins/dotfiles-agent/plugin.json`, `~/.gemini/antigravity-cli/plugins/dotfiles-agent/plugin.json`
+- [`apps/antigravity-cli/plugins/dotfiles-agent/mcp_config.json`](apps/antigravity-cli/plugins/dotfiles-agent/mcp_config.json) → `~/.gemini/config/plugins/dotfiles-agent/mcp_config.json`, `~/.gemini/antigravity-cli/plugins/dotfiles-agent/mcp_config.json`
+- [`apps/antigravity-cli/plugins/dotfiles-agent/hooks.json`](apps/antigravity-cli/plugins/dotfiles-agent/hooks.json) → `~/.gemini/config/plugins/dotfiles-agent/hooks.json`, `~/.gemini/antigravity-cli/plugins/dotfiles-agent/hooks.json`
+- [`apps/hermes-agent/config.yaml`](apps/hermes-agent/config.yaml) → `~/.hermes/config.yaml`
+- [`apps/opencode/opencode.json`](apps/opencode/opencode.json) → `~/.config/opencode/opencode.json`
+- [`apps/opencode/plugins/`](apps/opencode/plugins/) → `~/.config/opencode/plugins/`
+- [`apps/openclaw/openclaw.json`](apps/openclaw/openclaw.json) → `~/.openclaw/openclaw.json`
+- [`apps/grok/config.toml`](apps/grok/config.toml) → `~/.grok/config.toml`
+
+### スキルとフックのリンク先
+
+`skills/` は対応する各エージェントのホームにリンクします。
+
+- **Antigravity** の App と CLI は `~/.gemini/config/plugins/dotfiles-agent/skills` を参照し、従来の CLI 用リンクも維持します。
+- **OpenClaw** のリンク先は `~/.openclaw/workspace/skills` です。
+- **Hermes** では `~/.hermes/skills` を実ディレクトリのまま残します。組み込みスキルの同期、`.bundled_manifest`、hub、curator の書き込み先はここです。
+
+Hermes の共有スキルは `~/.hermes/dotfiles-skills` にリンクし、管理対象の `config.yaml` の `skills.external_dirs` から読み込みます。Hermes はこのディレクトリを外部所有として扱いますが、ユーザー指示による `skill_manage` の編集はリポジトリに反映されます。
+
+共通フックは次のディレクトリにリンクします。
+
+- `~/.claude/hooks/`、`~/.codex/hooks/`、`~/.copilot/hooks/`
+- `~/.cursor/hooks/`、`~/.config/devin/hooks/`、`~/.gemini/antigravity-cli/hooks/`
+- `~/.config/opencode/hooks/`、`~/.hermes/agent-hooks/`
 
 Hermes では `apps/hermes-agent/agent-hooks/` のファイルも `~/.hermes/agent-hooks/` に symlink します。
 
-`agent_context_reminder.sh` は、Claude Code、Codex、Copilot、Cursor、Devin、Antigravity CLI、Hermes の session / prompt 系 hook で同じリポジトリ向け reminder を注入します。opencode は Claude 型の prompt hook ではなく plugin event 方式のため、plugin 経由で compaction context に同じ hook 出力を入れます。OpenClaw は bundled internal hook の `bootstrap-extra-files` で、managed workspace の `AGENTS.md` を bootstrap context として読みます。
+`agent_context_reminder.sh` は、Claude Code、Codex、Copilot、Cursor、Devin、Antigravity CLI、Hermes のセッション開始時やプロンプト処理時に、同じリポジトリ向けの注意事項を伝えます。
+
+- **OpenCode** はプラグインのイベントを通じて、コンテキストの圧縮時に同じフックの出力を取り込みます。
+- **OpenClaw** の起動時に管理対象ワークスペースの `AGENTS.md` を読み込むのは、組み込みフックの `bootstrap-extra-files` です。
 
 `agent_turn_done_notify.sh` は、Claude Code、Copilot、Cursor、Devin、Antigravity CLI、Hermes、opencode の対応する turn 完了イベントに登録します。Claude Code の完了通知は `Stop` hook を使います。`Notification` は権限要求または入力 idle 通知用です。Codex は native の `notify` 設定を使い続け、同じ共有 hook も再利用できるように `~/.codex/hooks/` へ symlink します。
 
@@ -181,7 +231,7 @@ Waza の model suite は `copilot-sdk` executor を使うため、`GITHUB_TOKEN`
 
 ## Jupyter Notebook
 
-AI tool は `.ipynb` ではなく、ペアリングされた `.py` を編集します。対応する file edit 後に `hooks/jupytext_sync.sh` が実行され、ペアリング済み notebook を同期します。
+AI ツールの編集対象はペアリングされた `.py` です。`.ipynb` を直接編集しないでください。対応するファイルの編集後に `hooks/jupytext_sync.sh` が実行され、ノートブックが同期されます。
 
 新規 notebook をペアリングする場合:
 
@@ -236,7 +286,13 @@ python3 scripts/agent_skill_upstreams.py update
 mise run agent-skill-update
 ```
 
-`update` は、デフォルトで登録済み upstream すべての最新 branch head を対象にします。review prompt を生成して選択した Agent を実行し、review report を `work/skill-upstream-reviews/` に保存します。全 report が Critical / High finding なしで `update recommendation: approve` の場合だけ更新を適用します。
+`update` の既定の対象は、登録された全配布元の各ブランチの最新コミットです。
+レビュープロンプトを生成して指定のエージェントを起動し、結果を `work/skill-upstream-reviews/` に保存します。
+
+全レポートが次の条件を両方とも満たした場合に限り、更新を適用します。
+
+- Critical または High の指摘がない。
+- 推奨結果が `update recommendation: approve` になっている。
 
 ```bash
 python3 scripts/agent_skill_upstreams.py update --dry-run

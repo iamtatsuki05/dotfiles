@@ -1,6 +1,8 @@
 # Package management and migration
 
-[日本語](package-management_JA.md) · [Documentation index](README.md)
+[<img src="assets/home.svg" width="20" height="20" alt="" align="absmiddle"> dotfiles](../README.md) / [Docs](README.md) · [日本語](package-management_JA.md)
+
+[Package lists](#package-records) · [Apply Nix](#build-or-apply-nix) · [Migration](#migrate-homebrew-state) · [Remove Homebrew](#remove-homebrew-only-after-the-fallback-is-empty)
 
 Nix is the primary package-management path. Homebrew is a declared fallback
 for macOS packages not yet available through Nix, and Mac App Store apps are

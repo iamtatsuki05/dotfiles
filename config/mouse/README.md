@@ -1,6 +1,6 @@
 # SteerMouse settings
 
-Japanese version: [README_JA.md](README_JA.md)
+[<img src="../../docs/assets/home.svg" width="20" height="20" alt="" align="absmiddle"> dotfiles](../../README.md) / [Docs](../../docs/README.md) · [日本語](README_JA.md)
 
 `steermouse/Device.smsetting` is the live settings store for all registered
 devices. The `.smsetting_dev` files in this directory are separate per-device
@@ -11,9 +11,10 @@ On macOS, setup links
 `config/mouse/steermouse/` directory. Linking the directory keeps saves that
 replace `Device.smsetting` inside the repository. Changes made in SteerMouse
 then appear in Git and require an explicit commit and push.
-This repository is public. Before publishing a settings update, inspect custom
-button actions in SteerMouse for private text, commands, or URLs; Git shows the
-store as a binary change rather than a readable settings diff.
+
+> [!WARNING]
+> This repository is public. Git shows only a binary change for the settings store.
+> Before publishing, check custom button actions in SteerMouse for private text, commands, or URLs.
 
 ## Setup
 
@@ -48,8 +49,7 @@ under `~/Library/Preferences` are not managed here.
 
 ## Undo
 
-Quit the apps and their managers. Verify that the path above is still the
-managed symlink, then remove **only the symlink** and copy the repository's
-`steermouse/` directory back to that path as a real directory. This keeps your
-latest changes. To restore the pre-setup state instead, move the saved backup's
-`settings` directory back. Reopen SteerMouse and use **Reconfigure**.
+1. Quit both apps and their background managers.
+2. Verify that the settings path is still the managed symlink. Remove **only the symlink**.
+3. To keep your latest changes, copy the repository's `steermouse/` directory back to that path as a real directory. To restore the pre-setup state, move the saved backup's `settings` directory back.
+4. Reopen SteerMouse and choose **Reconfigure**.

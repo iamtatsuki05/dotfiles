@@ -1,15 +1,15 @@
 # Managed Dotfiles
 
-Japanese version: [README_JA.md](README_JA.md)
+[<img src="../docs/assets/home.svg" width="20" height="20" alt="" align="absmiddle"> dotfiles](../README.md) / [Docs](../docs/README.md) · [日本語](README_JA.md)
 
-This directory contains files that are managed as repository-level dotfiles or runtime assets rather than normal chezmoi home source state.
+This directory holds shared assets, including agent settings and the tmux configuration. See [`home/`](../home/README.md) for files deployed directly by chezmoi.
 
 ## Layout
 
 | Path | Purpose |
-|---|---|
-| `.agent/` | Shared AI agent prompts, app configs, hooks, skills, evals, and pet assets. |
-| `.tmux.conf` | tmux configuration source. |
+| --- | --- |
+| [`.agent/`](.agent/) | Shared AI agent prompts, app configs, hooks, skills, evals, and pet assets. |
+| [`.tmux.conf`](.tmux.conf) | tmux configuration source. |
 
 `home/` is the chezmoi source state for most home files.
 Use this directory when a file is intentionally managed outside the chezmoi source tree or belongs to the shared AI agent runtime.

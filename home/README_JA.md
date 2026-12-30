@@ -1,17 +1,16 @@
-# Chezmoi Home Source
+# chezmoi のホーム設定
 
-English version: [README.md](README.md)
+[<img src="../docs/assets/home.svg" width="20" height="20" alt="" align="absmiddle"> dotfiles](../README_JA.md) / [文書一覧](../docs/README_JA.md) · [English](README.md)
 
-このディレクトリは chezmoi の source state です。
-repo root の `.chezmoiroot` はここを指しています。
+[`.chezmoiroot`](../.chezmoiroot) が指すこのディレクトリから、chezmoi がホームに設定を展開します。日英の README はリポジトリ内の案内用です。[`.chezmoiignore`](.chezmoiignore) で展開対象から外し、ホームにある同名のファイルを保護します。
 
 ## 構成
 
-| Path | 用途 |
-|---|---|
-| `dot_*` | 先頭 dot 付きで `$HOME` に render される file。 |
-| `.chezmoitemplates/` | chezmoi source file や sync check が使う canonical な共有 template。 |
-| `private_dot_config/` | `~/.config/` 配下へ render される source file。 |
+| パス | 用途 |
+| --- | --- |
+| `dot_*` | `$HOME` にドットで始まる名前で展開するファイル |
+| [`.chezmoitemplates/`](.chezmoitemplates/) | chezmoi と同期テストで使う共通テンプレート |
+| [`private_dot_config/`](private_dot_config/) | `~/.config/` に展開するファイル |
 
 ## 更新ルール
 

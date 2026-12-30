@@ -1,40 +1,46 @@
-# ドキュメント一覧
+<p align="center"><a href="../README_JA.md"><img src="assets/home.svg" width="72" height="72" alt="dotfiles"></a></p>
 
-[English](README.md) · [リポジトリ README](../README_JA.md)
+<h1 align="center">ドキュメント一覧</h1>
 
-新しいマシンへ導入するときは、まず[導入ガイド](getting-started_JA.md)を
-読んでください。それ以外の文書は、運用や設定変更の際に参照します。
+<p align="center">
+  <a href="../README_JA.md">dotfiles</a> &nbsp; / &nbsp; <a href="README.md" lang="en">English</a> · <strong>日本語</strong>
+</p>
 
-## 最初に読む文書
+## 導入と確認
 
-- [導入ガイド](getting-started_JA.md): プロファイル、初回導入、検証方法。
-- [設定の管理境界](configuration-ownership_JA.md): 変更する前に、どのファイルを
-  編集すべきか判断するための説明。
-- [トラブルシューティング](troubleshooting_JA.md): 症状から復旧手順を探すための
-  ガイド。
+| やりたいこと | 手順 |
+| --- | --- |
+| 新しい端末に導入する | [macOS・Linux](getting-started_JA.md#nix-全体の-profile-を選ぶ) · [sudo が使えない Linux](getting-started_JA.md#sudo-が使えない-linux) |
+| 既存の環境を使う | [設定だけを反映](getting-started_JA.md#設定だけを反映する) · [シェルだけを導入](getting-started_JA.md#bash-専用-shell-の導入) |
+| 導入結果を確かめる | [動作確認](getting-started_JA.md#導入結果を確認する) · [トラブルシューティング](troubleshooting_JA.md) |
 
-## 環境を運用・拡張するための文書
+前提条件から順に進める場合は[導入ガイド](getting-started_JA.md)を参照してください。
+更新前には[設定の管理境界](configuration-ownership_JA.md)と[復旧手段を減らす操作](secrets-and-safety_JA.md#復旧手段を減らす操作を把握する)も確認できます。
 
-- [日常のメンテナンス](maintenance_JA.md): 更新、テスト、hook、定期 pull、
-  キャッシュ整理。
-- [パッケージ管理と移行](package-management_JA.md): Nix、Homebrew fallback、
-  Mac App Store、Brewfile 移行。
-- [AI エージェント設定](ai-agents_JA.md): 管理対象ファイル、同期、Waza 評価、
-  Claude Code のログインプロファイル。
-- [秘密情報と安全な操作](secrets-and-safety_JA.md): ローカル認証情報、dry-run、
-  バックアップ、破壊的操作。
+## 日常のメンテナンス
 
-## ディレクトリ別リファレンス
+- **[更新と整理](maintenance_JA.md)** · リポジトリの更新、パッケージの選択、削除予定の確認。[Docker と Time Machine](maintenance_JA.md#docker-と-time-machine-の削除を個別に指定する) は個別に指定します。
+- **[パッケージ管理](package-management_JA.md)** · Nix のパッケージ変更、Homebrew と Mac App Store のアプリ管理、Brewfile からの移行。
+- **[秘密情報と安全な操作](secrets-and-safety_JA.md)** · 認証情報の保存場所、適用前の確認、バックアップの保護。
 
-各ディレクトリの詳細は、次の README に記載しています。
+## AI エージェント
 
-- [設定ソース](../config/README_JA.md)
-- [Nix 設定](../config/nix/README_JA.md)
-- [chezmoi のホームソース](../home/README_JA.md)
-- [補助スクリプト](../scripts/README_JA.md)
-- [テスト](../tests/README_JA.md)
-- [管理対象 dotfiles](../dotfiles/README_JA.md)
-- [AI エージェントファイル](../dotfiles/.agent/README_JA.md)
+- [設定とフックの同期](ai-agents_JA.md#同期して検証する) · [アカウント切替](ai-agents_JA.md#codexantigravitypideepseek-harnesshermes-のアカウント切替) · [Claude Code のプロファイル](ai-agents_JA.md#claude-codeをアカウント別に起動する)
+- [T3 Code で Gemini Task を使う](gemini-task_JA.md) · [Mac との接続](ai-agents_JA.md#mac-の作業ディレクトリを-gemini-task-につなぐ) · [Gemini Notebook](ai-agents_JA.md#このプロジェクトで-gemini-notebook-を使う)
+- [スキルの評価](ai-agents_JA.md#skill-と-prompt-を評価する) · [外部スキルの更新](ai-agents_JA.md#外部-skill-の由来と-review-を保つ) · [設定の全項目](ai-agents_JA.md)
 
-コマンドの挙動と文書が一致しない場合は、現在の `--help`、設定ファイル、
-テストを正としてください。同じ変更の中で、該当する文書も更新します。
+## ディレクトリ別の案内
+
+[リポジトリ直下にある隠しファイルの役割](configuration-ownership_JA.md#リポジトリ直下のファイル)
+
+| ディレクトリ | 主な内容 |
+| --- | --- |
+| [`config/`](../config/README_JA.md) | エディタ、ターミナル、シェルの設定と mise のタスク |
+| [`config/nix/`](../config/nix/README_JA.md) | パッケージ一覧、Home Manager、nix-darwin のモジュール |
+| [`home/`](../home/README_JA.md) | chezmoi がホームに展開するファイルとテンプレート |
+| [`dotfiles/`](../dotfiles/README_JA.md) | tmux の設定などの共有ファイル |
+| [`dotfiles/.agent/`](../dotfiles/.agent/README_JA.md) | 共通規約、クライアント別設定、フック、スキル |
+| [`scripts/`](../scripts/README_JA.md) | 導入、更新、移行、同期に使うコマンド |
+| [`tests/`](../tests/README_JA.md) | テストの依存関係、隔離手順、個別に実行する試験 |
+
+コマンドの挙動が文書と異なる場合は、手元の `--help`、設定ファイル、テストを確認してください。挙動を変更する際は、関連する文書も一緒に更新します。

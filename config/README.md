@@ -1,23 +1,22 @@
 # Configuration Sources
 
-Japanese version: [README_JA.md](README_JA.md)
+[<img src="../docs/assets/home.svg" width="20" height="20" alt="" align="absmiddle"> dotfiles](../README.md) / [Docs](../docs/README.md) · [日本語](README_JA.md)
 
-This directory contains source configuration files used by Nix, chezmoi
-templates, and setup scripts. Files here are not necessarily copied directly
-into `$HOME`; many are rendered or imported by scripts.
+Nix, chezmoi templates, and setup scripts read their configuration here. Check [configuration ownership](../docs/configuration-ownership.md) before editing a file in your home directory.
 
 ## Layout
 
 | Path | Purpose |
-|---|---|
-| `alacritty/` | Alacritty terminal config source. |
-| `ghostty/` | Ghostty terminal config source. |
-| `mise/` | Repo-managed mise tools, tasks, and update commands. |
-| `mouse/` | [SteerMouse live settings and per-device exports](mouse/README.md). |
-| `nix/` | Nix, nix-darwin, Home Manager, package lists, and migration reports. |
-| `nvim/` | Neovim config source used by Home Manager. |
-| `shell/` | Shell startup wrappers and the local secret example used by chezmoi. |
-| `zellij/` | Zellij config source. |
+| --- | --- |
+| [`alacritty/`](alacritty/) | Alacritty terminal config source. |
+| [`ghostty/`](ghostty/) | Ghostty terminal config source. |
+| [`mise/`](mise/) | Repo-managed mise tools, tasks, and update commands. |
+| [`gemini-web-acp.toml`](gemini-web-acp.toml) | [Gemini Task](../docs/gemini-task.md) profiles, ports, and concurrency limits. |
+| [`mouse/`](mouse/) | [SteerMouse live settings and per-device exports](mouse/README.md). |
+| [`nix/`](nix/) | Nix, nix-darwin, Home Manager, package lists, and migration reports. |
+| [`nvim/`](nvim/) | Neovim config source used by Home Manager. |
+| [`shell/`](shell/) | Shell startup wrappers and the local secret example used by chezmoi. |
+| [`zellij/`](zellij/) | Zellij config source. |
 
 Some empty or agent-named directories may exist as compatibility placeholders.
 Check the scripts that consume a directory before removing it.

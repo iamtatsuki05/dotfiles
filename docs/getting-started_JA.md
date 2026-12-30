@@ -1,15 +1,16 @@
 # 導入ガイド
 
-[English](getting-started.md) · [ドキュメント一覧](README_JA.md)
+[<img src="assets/home.svg" width="20" height="20" alt="" align="absmiddle"> dotfiles](../README_JA.md) / [文書一覧](README_JA.md) · [English](getting-started.md)
 
-host に合わせて導入経路を選びます。
+| 目的 | 手順 |
+| --- | --- |
+| 今の環境を使う | [設定だけを反映](#設定だけを反映する) · [シェルだけを導入](#bash-専用-shell-の導入) |
+| 新しい端末を用意する | [前提条件](#前提を導入する) · [プロファイルの選択](#nix-全体の-profile-を選ぶ) |
+| 導入後に確認する | [動作確認](#導入結果を確認する) · [設定の管理場所](#次に管理境界を確認する) |
 
-- Nix / Home Manager を含む環境全体を導入するときは `main.sh` を使います。
-- portable な shell integration だけが必要で、Bash と chezmoi がすでにある場合は
-  `bash scripts/setup_shell.sh` を使います。
-
-shell 専用経路の範囲は意図的に限定しています。package、Nix、Homebrew、mise、
-別の shell を install せず、login shell も変更しません。
+Nix と Home Manager を含む環境全体には `main.sh` を使います。
+Bash と chezmoi が導入済みなら、`bash scripts/setup_shell.sh` でシェル設定だけを適用できます。
+この場合、Nix、Homebrew、mise、別のシェルやパッケージの導入とログインシェルの変更は行いません。
 
 ## 設定だけを反映する
 

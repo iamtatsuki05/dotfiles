@@ -1,6 +1,8 @@
 # 秘密情報と安全な操作
 
-[English](secrets-and-safety.md) · [ドキュメント一覧](README_JA.md)
+[<img src="assets/home.svg" width="20" height="20" alt="" align="absmiddle"> dotfiles](../README_JA.md) / [文書一覧](README_JA.md) · [English](secrets-and-safety.md)
+
+[秘密情報](#ローカルの-shell-secret) · [エージェント](#agent-sync-はローカルの環境ファイルを生成する) · [プレビュー](#適用前に変更内容を確認する) · [復旧](#復旧手段を減らす操作を把握する) · [認証](#認証変更は排他的な操作として扱う)
 
 実際の認証情報は、ignore 済みのローカルファイルか OS の credential store だけに
 保存します。リポジトリ内の template は変数名を示すためのもので、利用可能な

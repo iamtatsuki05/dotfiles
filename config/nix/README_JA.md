@@ -1,24 +1,30 @@
-# Nix Configuration
+# Nix の設定
 
-English version: [README.md](README.md)
+[<img src="../../docs/assets/home.svg" width="20" height="20" alt="" align="absmiddle"> dotfiles](../../README_JA.md) / [文書一覧](../../docs/README_JA.md) · [English](README.md)
 
-このディレクトリは、この repo が使う Nix package list、nix-darwin module、Home Manager module、migration report を置く場所です。
+Nix のパッケージ一覧、nix-darwin と Home Manager のモジュール、移行結果を管理します。導入と更新は[パッケージ管理と移行](../../docs/package-management_JA.md)を参照してください。
 
 ## 構成
 
-| Path | 用途 |
-|---|---|
-| `darwin/` | macOS system settings、Homebrew fallback、auto-update timer 用の nix-darwin module。 |
-| `home-manager/` | macOS / Linux profile で共有する Home Manager module。 |
-| `packages/` | `dotfiles-packages.nix` から使う custom package 定義。 |
-| `package-names.nix` | CLI package name 一覧。 |
-| `gui-*-package-names.nix` | platform 別 GUI package list。 |
-| `packages.nix` / `gui-packages.nix` | name list から package list を materialize する file。 |
-| `dotfiles-packages.nix` | Waza など、flake が expose する custom package。 |
-| `homebrew-fallback.nix` | まだ Nix に移せない Homebrew fallback entry。 |
-| `mas-apps.nix` | `scripts/install_mas_apps.sh` が使う Mac App Store app list。 |
-| `*-to-*.tsv`, `migrated-*`, `unmapped-homebrew.tsv` | Homebrew / MAS から Nix への migration map と report。 |
-| `nix.conf` | Nix client 設定。 |
+### システムとユーザーの設定
+
+- [`darwin/`](darwin/) · nix-darwin が macOS の設定、Homebrew、定期更新を管理します。
+- [`home-manager/`](home-manager/) · macOS と Linux で共有する Home Manager のモジュールです。
+- [`nix.conf`](nix.conf) · Nix クライアントの設定です。
+
+### パッケージ一覧
+
+- [`package-names.nix`](package-names.nix) · コマンドラインツールのパッケージ名を列挙します。
+- `gui-*-package-names.nix` · GUI パッケージの一覧をプラットフォーム別に管理します。
+- [`packages.nix`](packages.nix) / [`gui-packages.nix`](gui-packages.nix) · 名前の一覧を Nix のパッケージに変換します。
+- [`packages/`](packages/) · `dotfiles-packages.nix` が読み込む独自パッケージの定義です。
+- [`dotfiles-packages.nix`](dotfiles-packages.nix) · Waza などの独自パッケージを flake から利用できるようにします。
+
+### Mac のアプリと移行
+
+- [`homebrew-fallback.nix`](homebrew-fallback.nix) · Nix に移せないパッケージを Homebrew 用に生成した一覧です。
+- [`mas-apps.nix`](mas-apps.nix) · `scripts/install_mas_apps.sh` が参照する Mac App Store のアプリ一覧です。
+- `*-to-*.tsv`, `migrated-*`, [`unmapped-homebrew.tsv`](unmapped-homebrew.tsv) · Homebrew と Mac App Store から Nix への移行表と結果です。
 
 ## 更新ルール
 

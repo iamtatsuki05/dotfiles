@@ -1,6 +1,8 @@
 # 日常のメンテナンス
 
-[English](maintenance.md) · [ドキュメント一覧](README_JA.md)
+[<img src="assets/home.svg" width="20" height="20" alt="" align="absmiddle"> dotfiles](../README_JA.md) / [文書一覧](README_JA.md) · [English](maintenance.md)
+
+[更新](#既存-clone-を更新する) · [タスク一覧](#目的に合う最小の更新-task-を選ぶ) · [Git フック](#git-pull-hook-が行う範囲を把握する) · [検証](#変更を共有する前に検証する) · [整理](#パッケージ管理領域を安全に整理する)
 
 最初にリポジトリを更新し、変更された設定層だけを適用します。Git pull hook は
 軽量な管理ファイルを同期しますが、Nix や mise の明示的な更新は代行しません。

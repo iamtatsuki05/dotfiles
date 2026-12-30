@@ -1,6 +1,8 @@
 # パッケージ管理と移行
 
-[English](package-management.md) · [ドキュメント一覧](README_JA.md)
+[<img src="assets/home.svg" width="20" height="20" alt="" align="absmiddle"> dotfiles](../README_JA.md) / [文書一覧](README_JA.md) · [English](package-management.md)
+
+[設定ファイル](#パッケージを記録するファイル) · [Nix の適用](#nix-をビルド適用する) · [移行](#homebrew-の状態を移行する) · [Homebrew の削除](#fallback-が空になってから-homebrew-を削除する)
 
 パッケージ管理の主経路は Nix です。Nix にまだ移せない macOS パッケージだけを
 Homebrew の宣言的な fallback として残します。Mac App Store アプリは、別の

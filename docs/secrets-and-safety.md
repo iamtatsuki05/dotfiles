@@ -1,6 +1,8 @@
 # Secrets and safety
 
-[日本語](secrets-and-safety_JA.md) · [Documentation index](README.md)
+[<img src="assets/home.svg" width="20" height="20" alt="" align="absmiddle"> dotfiles](../README.md) / [Docs](README.md) · [日本語](secrets-and-safety_JA.md)
+
+[Secrets](#local-shell-secrets) · [Agent files](#agent-sync-derives-local-environment-files) · [Preview](#preview-changes-before-applying-them) · [Recovery](#know-which-operations-reduce-recovery-options) · [Authentication](#treat-authentication-changes-as-exclusive-operations)
 
 Store real credentials only in local, ignored files or the operating system's
 credential store. Repository templates describe expected variable names but

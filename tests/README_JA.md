@@ -1,6 +1,6 @@
-# Tests
+# テスト
 
-English version: [README.md](README.md)
+[<img src="../docs/assets/home.svg" width="20" height="20" alt="" align="absmiddle"> dotfiles](../README_JA.md) / [文書一覧](../docs/README_JA.md) · [English](README.md)
 
 リポジトリのルートから実行します。検査項目の一覧は `zsh tests/run.sh --list`、
 シェルの構文検査は `zsh tests/run.sh --syntax-only` で確認できます。
@@ -11,23 +11,29 @@ English version: [README.md](README.md)
 
 ## 構成
 
-| Path | 用途 |
-|---|---|
-| `run.sh` | 通常のテストを実行順に登録します。 |
-| `integration/` | 追加の実行環境を必要とする個別テスト。通常のテストには含めません。 |
-| `test_runtime.py` | Bash と zsh のコマンド探索と一時ファイル作成を確認します。 |
-| `test_update_dotfiles.sh` | ローカルの Git リポジトリで引数の検証、取得の失敗、`flake.lock` の保護を確認します。 |
-| `test_cleanup_storage.sh` | 代役コマンドで Docker・Time Machine の個別指定とリンク先の保護を確認します。 |
-| `lib/` | shell test 向けの共通 assertion、fixture、runtime matrix helper。 |
-| `test_agent_*.sh` | AI agent config、support matrix、upstream skill の check。 |
-| `test_chezmoi_*.sh` | chezmoi source state と rendered-home の check。 |
-| `test_multi_shell_config.sh` | 各シェルのsource/render、Mac機能のON/OFF、Zsh補完の分離を確認。 |
-| `test_setup_shell.sh` | 展開対象、csh/tcshの既存設定保持と一度だけの読み込み、preflight、dry-run、verifyを確認。 |
-| `test_nix_migration.sh` | Nix / Homebrew migration と package config の check。 |
-| `test_feature_flags.sh` | 導入前のfeature readerと、不正値による古い値の残留を確認。 |
-| `test_macos_*.sh` | Macの導入・更新経路と、Nix moduleのON/OFF評価を確認。 |
-| `test_fixture_isolation.sh` | ファイル書き込み・外部通信・実環境管理コマンドの遮断を確認。 |
-| `test_dotfiles_test_runner.sh` | test runner 自体の self-check。 |
+### 実行と隔離
+
+- [`run.sh`](run.sh) · 通常のテストを実行順に登録します。
+- [`test_dotfiles_test_runner.sh`](test_dotfiles_test_runner.sh) · テストの登録漏れや実行条件を確認します。
+- [`lib/`](lib/) · シェルテストの共通処理、試験用データ、実行環境の判定をまとめています。
+- [`test_fixture_isolation.sh`](test_fixture_isolation.sh) · 試験領域外への書き込み、外部通信、実機の管理コマンドが遮断されることを確認します。
+- [`integration/`](integration/) · 追加の実行環境が必要な個別テストです。
+
+### シェルとホーム設定
+
+- [`test_runtime.py`](test_runtime.py) · Bash と zsh のコマンド探索と一時ファイル作成を確認します。
+- `test_chezmoi_*.sh` · chezmoi の設定元と一時ホームに展開した結果を照合します。
+- [`test_multi_shell_config.sh`](test_multi_shell_config.sh) · 複数のシェルで設定の展開、Mac 機能の切り替え、zsh 補完の分離を確認します。
+- [`test_setup_shell.sh`](test_setup_shell.sh) · 展開対象、csh/tcsh の既存設定の保持と一度だけの読み込み、事前検査、プレビュー、照合を確認します。
+
+### 導入とメンテナンス
+
+- [`test_feature_flags.sh`](test_feature_flags.sh) · 機能フラグが不正なときに以前の設定が残らないことを確認します。
+- `test_macos_*.sh` · macOS の導入・更新手順と Nix モジュールの有効・無効を検証します。
+- [`test_nix_migration.sh`](test_nix_migration.sh) · Nix と Homebrew の移行、パッケージの構成を検証します。
+- [`test_update_dotfiles.sh`](test_update_dotfiles.sh) · ローカルの Git リポジトリで引数の検証、取得の失敗、`flake.lock` の保護を確認します。
+- [`test_cleanup_storage.sh`](test_cleanup_storage.sh) · 代役コマンドで Docker・Time Machine の個別指定とリンク先の保護を確認します。
+- `test_agent_*.sh` · エージェントの設定と対応状況、外部スキルの登録を検査します。
 
 ## 全体テスト
 

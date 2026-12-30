@@ -1,10 +1,16 @@
 # トラブルシューティング
 
-[English](troubleshooting.md) · [ドキュメント一覧](README_JA.md)
+[<img src="assets/home.svg" width="20" height="20" alt="" align="absmiddle"> dotfiles](../README_JA.md) / [文書一覧](README_JA.md) · [English](troubleshooting.md)
 
 最初に、失敗したコマンドのエラー全体と `--help` を確認してください。この
 ページには、read-only の診断と、package、file、credential を変更する復旧コマンドが
 混在します。変更を伴う手順には明記しているため、実行前に内容を確認してください。
+
+| 分類 | 症状 |
+| --- | --- |
+| 導入 | [Nix の導入後](#mainsh-で-nix-導入後に処理を継続できない) · [sudo が使えない](#linux-で-sudo-が使えないまたは-nix-を-mount-できない) · [Linux の GUI](#linux-で-nix_installsh---with-gui-apps-が失敗する) |
+| 更新 | [Homebrew](#nix-から-homebrew-が必要だと表示される) · [Git pull](#git-pull-後に新しいパッケージが適用されない) · [Mac App Store](#mac-app-store-アプリが-skip-されるまたは個別に失敗する) |
+| 設定とテスト | [chezmoi の差分](#chezmoi-の-verify-で-drift-が見つかる) · [同期後の不一致](#agent-sync-は成功したがclient-の挙動が古い) · [Claude](#claude-の-profile-切替が拒否される) · [試験のスキップ](#全体テストで1件だけ-skip-される) |
 
 ## `main.sh` で Nix 導入後に処理を継続できない
 
@@ -39,9 +45,12 @@ zsh scripts/nix_install.sh --cli-only
 
 ## Nix から Homebrew が必要だと表示される
 
-`config/nix/homebrew-fallback.nix` を確認します。formula fallback は CLI profile にも
-影響します。cask と VS Code extension は GUI application の適用時に影響します。
-entry が意図したものなら、選択 profile 用の Homebrew を導入します。
+[`config/nix/homebrew-fallback.nix`](../config/nix/homebrew-fallback.nix) に必要な項目があるか確認してください。
+
+- **formula** は CLI プロファイルにも影響します。
+- **cask と VS Code 拡張機能**は GUI アプリを適用するときの対象です。
+
+必要な項目がある場合は、選択したプロファイル用に Homebrew を導入します。
 
 macOS では、まず `features.macos` が `true`（既定値）であることを確認してください。
 `false` の場合は、任意の fallback が意図的に停止するため、この Homebrew 復旧経路を
@@ -120,8 +129,8 @@ zsh tests/test_agent_sync.sh
 
 ## Claude の profile 切替が拒否される
 
-`profile login lock is busy` は同じprofileのsessionが動いていることを示します。
-そのsessionを通常の手順で終了してから再認証します。他profileのsessionは継続できます。
+`profile login lock is busy` は、同じプロファイルのセッションが実行中という意味です。
+そのセッションを通常の手順で終了してから再認証してください。ほかのプロファイルのセッションは継続できます。
 
 ```sh
 claude-account auth-login <profile>

@@ -1,28 +1,34 @@
-# Scripts
+# スクリプト
 
-English version: [README.md](README.md)
+[<img src="../docs/assets/home.svg" width="20" height="20" alt="" align="absmiddle"> dotfiles](../README_JA.md) / [文書一覧](../docs/README_JA.md) · [English](README.md)
 
 このディレクトリは、dotfiles workflow で使う setup、migration、update、sync、test helper script を置く場所です。
 
 ## 構成
 
-| Path | 用途 |
-|---|---|
-| `agent/` | Waza の評価処理と [Pi・Muse の設定マージ](agent/merge_runtime_configs.py)。設定の同期には `setup_agent_files.sh` を使います。 |
-| `lib/` | シェル用の共通処理。[更新オプションの検証](lib/update_options.sh)を更新用の2つのスクリプトで共有します。 |
-| `utils/` | primary setup path ではない小さな utility script。 |
-| `*_install.sh`、`install_*.sh` | Nix、Homebrew、Mac App Store のアプリの導入と適用。 |
-| `update_dotfiles.sh` | 追跡先の変更を取得し、設定を適用してからパッケージを更新します。 |
-| `update_managed_versions.sh` | パッケージの更新だけを実行します。`--only` で範囲を絞れます。 |
-| `cleanup_storage.sh` | 既定では削除予定を表示します。Docker と Time Machine は[個別の指定](../docs/maintenance_JA.md#docker-と-time-machine-の削除を個別に指定する)が必要です。 |
-| `waza_eval_*.sh` | Waza / agent eval entrypoint の互換 wrapper。 |
-| `agent-run-compact` | Agentが明示的に使う、成功時の出力を抑えつつ失敗時の診断ログを残すcommand wrapper。 |
-| `agent_skill_upstreams.py` | 外部 skill update と security review manifest の管理 tool。 |
-| `analyze_agent_delegation.py` | prompt、response、tool引数・出力を表示せず、Codex subagent の起動バッチと観測上の重複実行時間を集計する。 |
-| `setup_agent_files.sh` | AI agent config、hook、skill、pet sync の canonical script。 |
-| `setup_hermes_agent.sh` | upstream が pip/PyPI と Homebrew 配布を廃止したため、Hermes Agent を公式 shell installer で導入・更新する script。 |
-| `setup_muse_app.sh` | Meta の Muse for Mac を Sparkle の appcast から取得し、Meta の署名と公証を確認して導入する script。導入済みなら何もしない。 |
-| `setup_muse.sh` | Muse Code を公式 shell installer で導入する script。shell の rc ファイルは書き換えず、以後は launcher が自己更新する。 |
+### 導入とメンテナンス
+
+- `*_install.sh`、`install_*.sh` · Nix、Homebrew、Mac App Store のアプリの導入と適用。
+- [`update_dotfiles.sh`](update_dotfiles.sh) · 追跡先の変更を取得し、設定を適用してからパッケージを更新します。
+- [`update_managed_versions.sh`](update_managed_versions.sh) · パッケージの更新だけを実行します。`--only` で範囲を絞れます。
+- [`cleanup_storage.sh`](cleanup_storage.sh) · 既定では削除予定を表示します。Docker と Time Machine は[個別の指定](../docs/maintenance_JA.md#docker-と-time-machine-の削除を個別に指定する)が必要です。
+
+### エージェントの管理
+
+- [`setup_agent_files.sh`](setup_agent_files.sh) · 設定、フック、スキル、ペットを各エージェントに同期します。
+- [`setup_hermes_agent.sh`](setup_hermes_agent.sh) · PyPI と Homebrew での配布終了に伴い、公式のインストーラーで Hermes Agent を導入・更新します。
+- [`setup_muse_app.sh`](setup_muse_app.sh) · Sparkle の配信情報から Muse for Mac を取得し、Meta の署名と公証を検証して導入します。導入済みならスキップします。
+- [`setup_muse.sh`](setup_muse.sh) · 公式のインストーラーで Muse Code を導入します。シェルの起動ファイルは変更せず、次回以降はランチャーが自動更新します。
+- `waza_eval_*.sh` · Waza の評価処理を呼び出す既存のコマンドです。
+- [`agent-run-compact`](agent-run-compact) · 明示的に指定したコマンドの出力を要約し、失敗時に診断用ログを残します。
+- [`agent_skill_upstreams.py`](agent_skill_upstreams.py) · 外部スキルの更新とセキュリティレビューの記録を管理します。
+- [`analyze_agent_delegation.py`](analyze_agent_delegation.py) · Codex のサブエージェントの起動単位と実行時間の重なりを集計します。プロンプト、回答、ツールの入出力は表示しません。
+
+### 共通処理
+
+- [`agent/`](agent/) · Waza の評価処理と [Pi・Muse の設定マージ](agent/merge_runtime_configs.py)。設定の同期には `setup_agent_files.sh` を使います。
+- [`lib/`](lib/) · シェル用の共通処理。[更新オプションの検証](lib/update_options.sh)を更新用の2つのスクリプトで共有します。
+- [`utils/`](utils/) · 導入手順から独立した補助スクリプトです。
 
 ## Muse のフックの管理範囲
 
