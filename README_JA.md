@@ -4,14 +4,14 @@
 
 <p align="center">
   <a href="https://github.com/iamtatsuki05/dotfiles/actions/workflows/dotfiles-test.yml"><img alt="main のテスト結果" src="https://github.com/iamtatsuki05/dotfiles/actions/workflows/dotfiles-test.yml/badge.svg?branch=main"></a>
-  <a href="docs/getting-started_JA.md#nix-全体の-profile-を選ぶ"><img alt="macOS の既定プロファイルは full" src="https://img.shields.io/badge/macOS-full-7262b6?logo=apple&amp;logoColor=white"></a>
-  <a href="docs/getting-started_JA.md#nix-全体の-profile-を選ぶ"><img alt="Linux の既定プロファイルは cli" src="https://img.shields.io/badge/Linux-cli-137a77?logo=linux&amp;logoColor=white"></a>
+  <a href="docs/getting-started_JA.md#nix-全体の-profile-を選ぶ"><img alt="macOS の既定プロファイルは full" src="https://img.shields.io/badge/macOS-full-7262b6"></a>
+  <a href="docs/getting-started_JA.md#nix-全体の-profile-を選ぶ"><img alt="Linux の既定プロファイルは cli" src="https://img.shields.io/badge/Linux-cli-137a77"></a>
 </p>
 
 <p align="center">
   <a href="README.md" lang="en">English</a> · <strong>日本語</strong>
-  &nbsp; | &nbsp;
-  <a href="docs/README_JA.md">文書一覧</a> · <a href="docs/maintenance_JA.md">更新</a> · <a href="docs/troubleshooting_JA.md">困ったとき</a>
+  |
+  <a href="docs/README_JA.md">ガイド</a> · <a href="docs/maintenance_JA.md">更新</a> · <a href="docs/troubleshooting_JA.md">ヘルプ</a>
 </p>
 
 ## クイックスタート
@@ -26,10 +26,10 @@ cd dotfiles
 
 | 環境 | コマンド |
 | --- | --- |
-| [macOS 標準](docs/getting-started_JA.md#nix-全体の-profile-を選ぶ) | `zsh main.sh` |
-| [Linux 標準](docs/getting-started_JA.md#nix-全体の-profile-を選ぶ) | `zsh main.sh` |
-| macOS CLI のみ | `zsh main.sh --cli-only` |
-| [シェルのみ](docs/getting-started_JA.md#bash-専用-shell-の導入) | `bash scripts/setup_shell.sh` |
+| [macOS](docs/getting-started_JA.md#nix-全体の-profile-を選ぶ) | `zsh main.sh` |
+| [Linux](docs/getting-started_JA.md#nix-全体の-profile-を選ぶ) | `zsh main.sh` |
+| macOS CLI | `zsh main.sh --cli-only` |
+| [シェル](docs/getting-started_JA.md#bash-専用-shell-の導入) | `bash scripts/setup_shell.sh` |
 
 macOS の既定はアプリやシステム設定を含む `full` です。必要なら Nix も導入します。
 Linux の既定は `cli` です。先に Nix を導入するか、[sudo が使えない場合の手順](docs/getting-started_JA.md#sudo-が使えない-linux)を参照してください。

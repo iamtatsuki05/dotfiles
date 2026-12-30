@@ -4,14 +4,14 @@
 
 <p align="center">
   <a href="https://github.com/iamtatsuki05/dotfiles/actions/workflows/dotfiles-test.yml"><img alt="Dotfiles tests on main" src="https://github.com/iamtatsuki05/dotfiles/actions/workflows/dotfiles-test.yml/badge.svg?branch=main"></a>
-  <a href="docs/getting-started.md#choose-a-full-profile"><img alt="macOS default profile: full" src="https://img.shields.io/badge/macOS-full-7262b6?logo=apple&amp;logoColor=white"></a>
-  <a href="docs/getting-started.md#choose-a-full-profile"><img alt="Linux default profile: cli" src="https://img.shields.io/badge/Linux-cli-137a77?logo=linux&amp;logoColor=white"></a>
+  <a href="docs/getting-started.md#choose-a-full-profile"><img alt="macOS default profile: full" src="https://img.shields.io/badge/macOS-full-7262b6"></a>
+  <a href="docs/getting-started.md#choose-a-full-profile"><img alt="Linux default profile: cli" src="https://img.shields.io/badge/Linux-cli-137a77"></a>
 </p>
 
 <p align="center">
   <strong>English</strong> · <a href="README_JA.md" lang="ja">日本語</a>
-  &nbsp; | &nbsp;
-  <a href="docs/README.md">Docs</a> · <a href="docs/maintenance.md">Updates</a> · <a href="docs/troubleshooting.md">Help</a>
+  |
+  <a href="docs/README.md">Docs</a> · <a href="docs/maintenance.md">Update</a> · <a href="docs/troubleshooting.md">Help</a>
 </p>
 
 ## Quick start
@@ -25,9 +25,9 @@ cd dotfiles
 
 | Setup | Command |
 | --- | --- |
-| [macOS desktop](docs/getting-started.md#choose-a-full-profile) | `zsh main.sh` |
-| [Linux CLI](docs/getting-started.md#choose-a-full-profile) | `zsh main.sh` |
-| macOS CLI only | `zsh main.sh --cli-only` |
+| [macOS](docs/getting-started.md#choose-a-full-profile) | `zsh main.sh` |
+| [Linux](docs/getting-started.md#choose-a-full-profile) | `zsh main.sh` |
+| macOS CLI | `zsh main.sh --cli-only` |
 | [Shell only](docs/getting-started.md#bash-only-shell-onboarding) | `bash scripts/setup_shell.sh` |
 
 On macOS, the default `full` profile includes apps and system settings. It can install Nix when needed.
