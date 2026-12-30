@@ -15,13 +15,19 @@ mise run update                       # CLI のみ
 mise run update -- --with-gui-apps    # GUI アプリと Homebrew cask も含める
 ```
 
-`git pull --ff-only` で他 PC の変更を取り込み、`scripts/apply_updates.sh` で chezmoi・
-agent ファイル・Git hook を適用してから、`mise run package-update` と同じ更新
-（未導入 tool の導入を含む）を実行します。引数は `scripts/update_managed_versions.sh`
-へそのまま渡します。`flake.lock` は更新で作り直すため、ローカルで変更されていれば
-一時ディレクトリへ退避してから HEAD に戻して pull します（`--only mise` と
-`--only hermes` では触りません）。それ以外のローカル変更が pull と衝突した場合は
-git が止めます。
+`mise run update` は、引数と現在のブランチの追跡先を確認してから
+`git pull --ff-only` を実行します。次に `scripts/apply_updates.sh` で chezmoi、
+エージェント設定、Git フックを適用し、`scripts/update_managed_versions.sh` に
+元の引数を渡します。`--only` が対象を絞るのは最後のパッケージ更新だけです。
+
+`flake.lock` の再生成には、ステージ済みの変更がない通常ファイルが必要です。
+ファイルがない場合やシンボリックリンクの場合は、取得前に停止します。
+ステージしていない変更があると、更新処理は一時ファイルに退避してから
+`flake.lock` を HEAD に戻します。退避先は実行ログで確認してください。
+取得に失敗し、途中で `flake.lock` に別の変更がなければ、退避内容を自動で戻します。
+取得後の適用に失敗した場合は、表示された退避先と現在のファイルを比較してください。
+`--only mise` と `--only hermes` は退避や書き戻しを行いません。ローカルの変更と
+競合する場合は Git が取得を中止します。
 
 段階ごとに確認しながら更新する場合は、次の手順を使います。
 
@@ -88,9 +94,10 @@ macOS で Homebrew が `bin/agy` に対して `already a Command Wrapper` と表
 bash scripts/repair_antigravity_cli.sh
 ```
 
-旧版の実行ファイルの署名を確認し、表示されたパスに退避してから Homebrew でインストールします。
-インストールに失敗し、`bin/agy` が空いていれば旧版を元に戻します。
-復旧後は `mise run package-update -- --with-gui-apps` を再実行できます。
+スクリプトは旧版の実行ファイルの署名を確認し、表示されたパスに退避してから
+Homebrew でインストールします。失敗した場合に旧版を元に戻す条件は、
+`bin/agy` が空いていることです。復旧後は `mise run package-update -- --with-gui-apps`
+を再実行できます。
 
 ## Git pull hook が行う範囲を把握する
 
@@ -116,10 +123,11 @@ zsh scripts/setup_git_hooks.sh
 
 ## リポジトリは毎日定期 pull される
 
-`full` profile は、Macで `features.macos` が `true` の場合に、nix-darwinのlaunchd agentとして
-`dotfiles-auto-update` を宣言します。Linuxでは、この値にかかわらずHome Managerのsystemd user timerを使います。
-毎日 06:00 に `${HOME}/src/dotfiles` で `git pull --ff-only` を実行し、ログは
-`/tmp/dotfiles-git-pull.log` に書きます。
+`full` プロファイルでは、Mac で `features.macos` が `true` の場合に
+`dotfiles-auto-update` を nix-darwin の launchd エージェントとして登録します。
+Linux ではこの値にかかわらず Home Manager の systemd ユーザータイマーを使います。
+実行時刻は毎日 06:00 です。`${HOME}/src/dotfiles` で `git pull --ff-only` を実行し、
+`/tmp/dotfiles-git-pull.log` に記録します。
 
 Macの機能がONの場合、Nix適用時に旧管理用cronブロックも削除します。
 OFFにすると、管理対象のlaunchd agentは次のNix切り替えで削除されますが、旧cronの整理は行いません。
@@ -129,24 +137,12 @@ OFFにすると、管理対象のlaunchd agentは次のNix切り替えで削除�
 
 ## 変更を共有する前に検証する
 
-```sh
-# ローカルの全体テスト
-zsh tests/run.sh
+リポジトリのルートで `zsh tests/run.sh --syntax-only` を実行すると、Bash と
+zsh の構文を確認できます。検査項目の一覧は `zsh tests/run.sh --list` で確認します。
 
-# 同じ mise task
-mise run dotfiles-test
-
-# 主な管理境界ごとの focused test
-zsh tests/test_chezmoi_source_state.sh
-zsh tests/test_chezmoi_rendered_home.sh
-zsh tests/test_nix_migration.sh
-zsh tests/test_agent_sync.sh
-```
-
-test runner は shell 構文、補助スクリプト、生成済み chezmoi source の drift、
-一時 HOME への render を確認します。ローカルに chezmoi がなければ、render の
-integration test だけを skip します。GitHub Actions では chezmoi を導入し、
-macOS と Ubuntu の両方で実行します。
+全体テストは、[依存関係と隔離条件](../tests/README_JA.md)を確認し、
+使い捨ての環境で `zsh tests/run.sh` または `mise run dotfiles-test` を実行します。
+GitHub Actions は macOS と Ubuntu で chezmoi を導入し、実際に一時ホームへ展開します。
 
 ## パッケージ管理領域を安全に整理する
 
@@ -159,31 +155,39 @@ mise run package-cleanup -- --include-mise
 mise run package-cleanup -- --include-mise --apply
 ```
 
-この task は、古い Nix generation と cache を削除できます。generation を
-削除すると rollback 履歴が減ります。`--include-mise` は、未使用の mise tool
-version と古い mise cache も対象にします。適用前に表示された対象を確認して
-ください。
+古い Nix 世代とキャッシュを削除すると、以前の設定に戻せる範囲が狭くなります。
+`--include-mise` を指定すると、未使用のツールのバージョンと古い mise キャッシュも
+削除対象です。適用前に、表示された対象を確認してください。
 
-ディスクが逼迫したときは `storage-cleanup`（alias `cleanup`）を使います。上の
-cleanup を `--include-mise` 付きで実行しますが、Nix generation は 14 日分だけ
-残します（`package-cleanup` は 30 日分）。そのうえで、必要になれば再取得される
-cache も削除します。対象は npm、bun、Go module、Hugging Face の hub・xet・datasets
-cache（token は残します）、gcloud のログ、Chrome cache です。symlink になっている
-cache ディレクトリは飛ばします。macOS では最後に Time Machine のローカル
-スナップショットを間引きます。スナップショットが残っていると、削除したデータの
-領域が解放されないためです。これでローカルの復元ポイントは消えますが、Time
-Machine ディスク上のバックアップは残ります。
+### Docker と Time Machine の削除を個別に指定する
+
+`mise run cleanup` は `storage-cleanup` の別名です。`--apply` だけでは Docker と
+Time Machine に触れません。以前の一括削除を行うには、次の両方のオプションが必要です。
+
+| 追加オプション | `--apply` を付けた場合の影響 |
+|---|---|
+| `--prune-docker` | `docker system prune --all --force` で接続先全体の停止中のコンテナ、未使用のイメージとネットワーク、ビルドキャッシュを削除します。ボリュームは残りますが、コンテナ内だけに保存した変更は失われます。 |
+| `--thin-local-snapshots` | macOS で `tmutil thinlocalsnapshots / 999999999999 4` を実行します。ローカルの復元点がすべて消える場合があります。 |
+
+先に削除予定を確認してください。以下のコマンドでは削除しません。
 
 ```sh
-mise run cleanup                          # dry-run。cache ディレクトリのサイズを表示
-mise run cleanup -- --apply
-mise run cleanup -- --apply --with-sudo   # 古い Nix system generation も削除
+mise run cleanup
+mise run cleanup -- --prune-docker
+mise run cleanup -- --thin-local-snapshots
 ```
 
-`docker system prune --all --force` は、daemon 上の未使用 image、停止中の
-container、network、build cache をすべて削除します。共有の Linux host では他の
-ユーザーの分も対象です。volume は残します。Hugging Face cache を消すと、次に
-使うときにモデルを再ダウンロードします。`--with-sudo` は
-`sudo nix-collect-garbage --delete-older-than 14d` を実行し、すべての profile で
-14 日より古い rollback 先を削除します（`--older-than` で両方の期限を変更でき
-ます）。端末のバックアップ、agent の会話ログ、書類は対象にしません。
+削除を実行するには、対象を確認したコマンドに `--apply` を追加します。共有の Docker
+デーモンでは他のユーザーの資産も対象です。復元点の削除前に、外部バックアップから
+必要なデータを復元できることを確認してください。
+
+各オプションを指定した場合も、通常の整理は実行されます。対象は
+`package-cleanup --include-mise` に加え、npm、bun、Go、Hugging Face、Chrome の
+キャッシュと gcloud のログです。Hugging Face のトークンは残り、次の利用時に
+モデルを再取得します。直接削除するディレクトリは、ホームから対象までの途中に
+シンボリックリンクがあればスキップします。
+
+Nix の世代を残す期間は `cleanup` が既定で14日、`package-cleanup` が30日です。
+`--with-sudo` を加えるとシステムを含む全プロファイルの古い世代も削除します。
+`--older-than 30d` のように期間を指定できます。この期間は Docker や Time Machine
+には適用されません。

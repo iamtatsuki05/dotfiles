@@ -195,17 +195,16 @@ counted as another managed source target.
 The csh/tcsh startup blocks described above are also registered separately
 from these six rendered targets.
 
-Before writing, the bootstrap compares existing targets and refuses a foreign
-or different file. The same rule applies to the custom-XDG Fish loader. An
-identical existing file is safe to reuse; `--force` is required to replace a
-different file. `--dry-run` writes nothing. `--verify` checks the rendered
-targets, csh/tcsh startup blocks, and Fish loader. A malformed or duplicate
-csh/tcsh marker, symlink, hard link, or directory is rejected even with `--force`.
-Hard-linked startup files are not appended to because other file names would
-also be modified.
-`--help` prints the current interface.
-Read the command's `--help` output if this page and the installed script ever
-disagree.
+The bootstrap checks each target before writing. Review any differences before
+using `--force` to replace a regular file. Use `--dry-run` to preview changes
+and `--verify` to check the rendered files, csh/tcsh startup blocks, and Fish loader.
+
+The bootstrap writes directly to the Fish loader under a custom `XDG_CONFIG_HOME`
+and to the csh/tcsh startup files. A hard link can expose other files to the
+same writes, and a named pipe can block the script. Even with `--force`, the
+bootstrap rejects symlinks, hard links, directories, and special files such as
+named pipes. Malformed or duplicate csh/tcsh markers also stop the apply.
+Use `bash scripts/setup_shell.sh --help` to check the options in your checkout.
 
 ## Cross-platform validation boundaries
 

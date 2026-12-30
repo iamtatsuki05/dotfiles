@@ -79,10 +79,10 @@ skills/
 
 ## vendored external skill
 
-`upstreams.json` に登録された外部 skill です。
-更新時は security review report を `dotfiles/.agent/work/skill-upstream-reviews/` に残します。
-flat layout 用の局所的な参照変更は `local_text_replacements` に宣言します。
-更新元の一致件数が `expected_count` と異なる場合、上書き前に失敗します。
+外部スキルの登録先は `upstreams.json` です。更新時にはセキュリティレビューの
+結果を `dotfiles/.agent/work/skill-upstream-reviews/` に残してください。
+フラットな配置に合わせて参照を書き換える箇所は `local_text_replacements` に
+宣言します。更新元の一致件数が `expected_count` と異なる場合は、上書き前に停止します。
 
 | Group | Upstream | Local path | 内容 |
 |---|---|---|---|
@@ -132,6 +132,7 @@ flat layout 用の局所的な参照変更は `local_text_replacements` に宣�
 |---|---|
 | `hatch-pet/` | Codex pet の spritesheet / package を作る curated skill。`skill-installer` 経由で入るローカル導入物として扱い、現状は `.gitignore` で除外しています。 |
 | `codex-primary-runtime/` | Codex runtime 系のローカル状態。現状は Git 管理対象外です。 |
+| `rex/SKILL.md` | Rex CLI が端末ごとに生成します。このパスだけを Git と管理スキルの一覧から除外します。 |
 | `.hub/`, `.curator_state` | skill hub / curator の cache・状態ファイル。Git 管理対象外です。 |
 
 ## support files

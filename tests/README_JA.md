@@ -2,14 +2,22 @@
 
 English version: [README.md](README.md)
 
-このディレクトリは、dotfiles repo の local / CI check を置く場所です。
-主な entrypoint は `run.sh` です。
+リポジトリのルートから実行します。検査項目の一覧は `zsh tests/run.sh --list`、
+シェルの構文検査は `zsh tests/run.sh --syntax-only` で確認できます。
+
+**全体テストは使い捨ての環境で実行してください。** 実機の設定、認証情報、
+共有の Docker デーモンが見える環境は避けてください。`HOME` や `PATH` だけを
+変更しても、システムの起動ファイルが設定し直すことがあります。
 
 ## 構成
 
 | Path | 用途 |
 |---|---|
-| `run.sh` | local と CI で使う main test runner。 |
+| `run.sh` | 通常のテストを実行順に登録します。 |
+| `integration/` | 追加の実行環境を必要とする個別テスト。通常のテストには含めません。 |
+| `test_runtime.py` | Bash と zsh のコマンド探索と一時ファイル作成を確認します。 |
+| `test_update_dotfiles.sh` | ローカルの Git リポジトリで引数の検証、取得の失敗、`flake.lock` の保護を確認します。 |
+| `test_cleanup_storage.sh` | 代役コマンドで Docker・Time Machine の個別指定とリンク先の保護を確認します。 |
 | `lib/` | shell test 向けの共通 assertion、fixture、runtime matrix helper。 |
 | `test_agent_*.sh` | AI agent config、support matrix、upstream skill の check。 |
 | `test_chezmoi_*.sh` | chezmoi source state と rendered-home の check。 |
@@ -21,29 +29,58 @@ English version: [README.md](README.md)
 | `test_fixture_isolation.sh` | ファイル書き込み・外部通信・実環境管理コマンドの遮断を確認。 |
 | `test_dotfiles_test_runner.sh` | test runner 自体の self-check。 |
 
-## 更新ルール
+## 全体テスト
 
-- shared script、sync behavior、generated config を変更した場合は focused test を追加・更新します。
-- 可能な限り macOS と Ubuntu の両方で動く形にします。
-- shell runtime の check は identity を区別します。optional runtime がなければ `SKIP`、
-  runtime があるのに失敗した場合は `FAIL` とします。
-- skip は、必要な外部 tool が本当に利用できない場合に限ります。
-- local command は `.github/workflows/` と揃えます。
+[GitHub Actions の設定](../.github/workflows/dotfiles-test.yml)に合わせて、
+Python 3.13、Node.js 22、zsh、Bash 5、chezmoi を用意します。macOS では
+`/bin/bash` の Bash 3.2 も使用します。仮想環境で Python の依存関係を導入してください。
 
-## よく使う確認コマンド
-
-Macの導入・更新試験は、個別実行でも `sandbox-exec` を使い、HOME・XDG・
-一時ファイルを試験用ディレクトリへ隔離します。その外への書き込み、ネットワーク通信、
-実環境の管理コマンドを遮断します。Python 3と `sandbox-exec` が必要です。
-隔離を検証できなければ試験を停止します。この制限は既存の全試験には及ばないため、
-全体テストは使い捨てのCI環境で実行してください。
-LinuxではMacの導入・更新試験を明示してSKIPします。Nix module評価はNix不在時に
-SKIPし、世代のビルドや切り替えは実行しません。flake全体のパッケージ結合は静的に確認します。
-
-```bash
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r tests/requirements.txt
 zsh tests/run.sh
+```
+
+macOS の導入・更新・ストレージ整理の試験は `sandbox-exec` を使い、試験領域外への
+書き込み、通信、実機の管理コマンドの実行を制限します。隔離を確認できない場合は
+停止します。この制限は全試験には適用されません。Linux では macOS 固有の試験を
+省略します。Nix がある場合は構文とモジュールを検査します。世代の切り替えは行いません。
+
+`--skip-chezmoi` はホームへの展開やシェル導入の段階を省略します。
+テストランナー自身の試験には引き続き chezmoi が必要です。
+任意のシェルを導入済みで実行に失敗した場合は `FAIL` と判定します。
+同じ実行ファイルを指す csh と tcsh は別々の成功として数えません。
+
+変更箇所に応じて、同じ使い捨て環境で個別に検証できます。
+
+```sh
+zsh tests/test_cleanup_storage.sh
+zsh tests/test_update_dotfiles.sh
 zsh tests/test_agent_sync.sh
 zsh tests/test_chezmoi_rendered_home.sh
 bash tests/test_setup_shell.sh
 zsh tests/test_nix_migration.sh
 ```
+
+## 追加の実行環境が必要なテスト
+
+[DeepSeek Harness の試験](integration/test_deepseek_runtime.mjs)には、mise で導入した
+`npm:@deepseek-ai/dsh@0.2.0-rc.2` が必要です。[Gemini の再接続試験](integration/test_gemini_task_reconnect.py)は
+uv で FastMCP 4.2.7 を用意し、一時的な Unix ドメインソケットとテスト用サーバーを使います。
+初回は uv が依存関係をダウンロードする場合があります。
+
+```sh
+node --test tests/integration/test_deepseek_runtime.mjs
+uv run --script tests/integration/test_gemini_task_reconnect.py
+```
+
+## テストを追加する
+
+1. 変更した機能を `tests/test_*.sh`、`.py`、`.mjs` のいずれかで検証します。
+2. [run.sh](run.sh) に実行コマンドを追加します。`test_claude_account_processes.py` は
+   `test_claude_account.sh` が呼び出すため、重複して登録しません。
+3. [ランナーの自己テスト](test_dotfiles_test_runner.sh)の `create_runner_fixture` に
+   代役を追加します。`zsh tests/test_dotfiles_test_runner.sh` で登録漏れを確認します。
+4. 通常の実行環境にないツールを必要とする試験は `integration/` に置き、
+   前提条件とコマンドをこのページに記載します。

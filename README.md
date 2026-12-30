@@ -111,9 +111,12 @@ zsh scripts/chezmoi_apply.sh --dry-run
 # Build the CLI Nix configuration without switching.
 zsh scripts/nix_install.sh --cli-only --dry-run
 
-# Run the repository checks.
-zsh tests/run.sh
+# Check Bash and zsh syntax.
+zsh tests/run.sh --syntax-only
 ```
+
+Follow the [test instructions](tests/README.md) to run `zsh tests/run.sh`
+on a disposable host. Some tests can write outside their temporary directories.
 
 For changes to `flake.nix`, `flake.lock`, or `config/nix/`, apply Nix
 explicitly. Git pull hooks do not run a Nix switch or install mise tools.
