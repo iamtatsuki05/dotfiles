@@ -20,7 +20,7 @@ Usage:
 
 Options:
   --list          List checks without running them.
-  --syntax-only   Run only zsh syntax checks.
+  --syntax-only   Check shell syntax with Bash and zsh.
   --skip-chezmoi  Skip chezmoi source/rendered-home/bootstrap integration checks.
   -h, --help      Show this help.
 EOF
@@ -66,27 +66,33 @@ nix-static
 EOF
 }
 
-run_zsh_syntax_for() {
-  local file_path="$1"
-
-  "$TEST_ZSH_BIN" -n "$file_path"
-}
-
 run_syntax_checks() {
-  log_step "Running zsh syntax checks"
-
-  run_zsh_syntax_for "$REPO_ROOT/main.sh"
-
-  local file_path
-  while IFS= read -r file_path; do
-    run_zsh_syntax_for "$file_path"
-  done < <(find "$REPO_ROOT/scripts" "$REPO_ROOT/tests" -type f -name "*.sh" | sort)
+  local file_path header interpreter diagnostic
+  log_step "Running shell syntax checks"
+  for file_path in "$REPO_ROOT/main.sh" "$REPO_ROOT"/{scripts,tests,dotfiles/.agent/hooks}/**/*.sh(.N); do
+    IFS= read -r header < "$file_path" || [[ -n "$header" || ! -s "$file_path" ]]
+    case "$header" in
+      '#!'*bash) interpreter="$TEST_BASH_BIN" ;;
+      '#!'*zsh)  interpreter="$TEST_ZSH_BIN" ;;
+      '#!'*)
+        echo "ERROR: unsupported shell in $file_path: $header" >&2
+        return 1
+        ;;
+      *) interpreter="$TEST_ZSH_BIN" ;;
+    esac
+    # Bash 3.2 can print a syntax error for a malformed array and still exit 0.
+    if ! diagnostic="$("$interpreter" -n "$file_path" 2>&1)" || [[ -n "$diagnostic" ]]; then
+      printf 'ERROR: %s -n %s\n%s\n' "$interpreter" "$file_path" "$diagnostic" >&2
+      return 1
+    fi
+  done
 }
 
 run_unit_tests() {
   log_step "Running unit tests"
   "$TEST_BASH_BIN" "$REPO_ROOT/tests/test_fixture_isolation.sh"
   "$TEST_BASH_BIN" "$REPO_ROOT/tests/test_feature_flags.sh"
+  "$TEST_PYTHON_BIN" "$REPO_ROOT/tests/test_runtime.py"
   "$TEST_BASH_BIN" "$REPO_ROOT/tests/test_steermouse_setup.sh"
   "$TEST_BASH_BIN" "$REPO_ROOT/tests/test_repair_antigravity_cli.sh"
   "$TEST_BASH_BIN" "$REPO_ROOT/tests/test_doctor_homebrew_fallback.sh"
@@ -109,7 +115,10 @@ run_unit_tests() {
   "$TEST_PYTHON_BIN" "$REPO_ROOT/tests/test_skill_hooks.py"
   "$TEST_PYTHON_BIN" "$REPO_ROOT/tests/test_html_plan.py"
   "$TEST_PYTHON_BIN" "$REPO_ROOT/tests/test_managed_skill_sync.py"
+  "$TEST_PYTHON_BIN" "$REPO_ROOT/tests/test_synced_skill_deduplication.py"
   "$TEST_PYTHON_BIN" "$REPO_ROOT/tests/test_skill_distribution.py"
+  "$TEST_PYTHON_BIN" "$REPO_ROOT/tests/test_consulting_skill_safety.py"
+  "$TEST_NODE_BIN" --test "$REPO_ROOT/tests/test_consulting_cdp_safety.mjs"
   "$TEST_PYTHON_BIN" -B "$REPO_ROOT/tests/test_colab_control.py"
   "$TEST_PYTHON_BIN" -B "$REPO_ROOT/tests/test_kaggle_control.py"
   "$TEST_NODE_BIN" --experimental-strip-types --test "$REPO_ROOT/tests/test_pi_integration.mjs"

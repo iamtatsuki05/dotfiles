@@ -72,6 +72,14 @@ copy_setup_script() {
   chmod +x "$repo/scripts/setup_hermes_agent.sh"
 }
 
+copy_managed_update_fixture() {
+  local repo="$1"
+
+  cp "$UPDATE_MANAGED_VERSIONS_SCRIPT" "$repo/scripts/"
+  cp "$REPO_ROOT/scripts/lib/"*.sh "$repo/scripts/lib/"
+  cp "$REPO_ROOT/home/.chezmoidata.toml" "$repo/home/"
+}
+
 write_strict_fake_bash() {
   local bin_dir="$1"
 
@@ -616,14 +624,7 @@ test_managed_update_script_delegates_hermes_scope() {
   log_file="$repo/update.log"
 
   mkdir -p "$repo/scripts/lib" "$repo/config/nix" "$home_dir" "$bin_dir"
-  cp "$UPDATE_MANAGED_VERSIONS_SCRIPT" "$repo/scripts/update_managed_versions.sh"
-  cp "$REPO_ROOT/scripts/lib/features.sh" "$repo/scripts/lib/features.sh"
-  cp "$REPO_ROOT/home/.chezmoidata.toml" "$repo/home/.chezmoidata.toml"
-  cp "$REPO_ROOT/scripts/lib/setup_profile.sh" "$repo/scripts/lib/setup_profile.sh"
-  cp "$REPO_ROOT/scripts/lib/command.sh" "$repo/scripts/lib/command.sh"
-  cp "$REPO_ROOT/scripts/lib/homebrew.sh" "$repo/scripts/lib/homebrew.sh"
-  cp "$REPO_ROOT/scripts/lib/homebrew_fallback.sh" "$repo/scripts/lib/homebrew_fallback.sh"
-  cp "$REPO_ROOT/scripts/lib/runtime.sh" "$repo/scripts/lib/runtime.sh"
+  copy_managed_update_fixture "$repo"
 
   cat > "$repo/scripts/setup_hermes_agent.sh" <<EOF
 #!/usr/bin/env zsh
@@ -661,15 +662,8 @@ test_managed_update_script_delegates_real_hermes_through_bash() {
   repo_real="$(cd "$repo" && pwd -P)"
 
   mkdir -p "$repo/scripts/lib" "$repo/config/nix" "$home_dir" "$bin_dir"
-  cp "$UPDATE_MANAGED_VERSIONS_SCRIPT" "$repo/scripts/update_managed_versions.sh"
-  cp "$REPO_ROOT/scripts/lib/features.sh" "$repo/scripts/lib/features.sh"
-  cp "$REPO_ROOT/home/.chezmoidata.toml" "$repo/home/.chezmoidata.toml"
+  copy_managed_update_fixture "$repo"
   cp "$SETUP_HERMES_SCRIPT" "$repo/scripts/setup_hermes_agent.sh"
-  cp "$REPO_ROOT/scripts/lib/setup_profile.sh" "$repo/scripts/lib/setup_profile.sh"
-  cp "$REPO_ROOT/scripts/lib/command.sh" "$repo/scripts/lib/command.sh"
-  cp "$REPO_ROOT/scripts/lib/homebrew.sh" "$repo/scripts/lib/homebrew.sh"
-  cp "$REPO_ROOT/scripts/lib/homebrew_fallback.sh" "$repo/scripts/lib/homebrew_fallback.sh"
-  cp "$REPO_ROOT/scripts/lib/runtime.sh" "$repo/scripts/lib/runtime.sh"
 
   write_strict_fake_bash "$bin_dir"
   cat > "$bin_dir/hermes" <<'EOF'
@@ -783,14 +777,7 @@ test_managed_update_script_rejects_nix_input_with_hermes_scope() {
   home_dir="$repo/home"
 
   mkdir -p "$repo/scripts/lib" "$repo/config/nix" "$home_dir"
-  cp "$UPDATE_MANAGED_VERSIONS_SCRIPT" "$repo/scripts/update_managed_versions.sh"
-  cp "$REPO_ROOT/scripts/lib/features.sh" "$repo/scripts/lib/features.sh"
-  cp "$REPO_ROOT/home/.chezmoidata.toml" "$repo/home/.chezmoidata.toml"
-  cp "$REPO_ROOT/scripts/lib/setup_profile.sh" "$repo/scripts/lib/setup_profile.sh"
-  cp "$REPO_ROOT/scripts/lib/command.sh" "$repo/scripts/lib/command.sh"
-  cp "$REPO_ROOT/scripts/lib/homebrew.sh" "$repo/scripts/lib/homebrew.sh"
-  cp "$REPO_ROOT/scripts/lib/homebrew_fallback.sh" "$repo/scripts/lib/homebrew_fallback.sh"
-  cp "$REPO_ROOT/scripts/lib/runtime.sh" "$repo/scripts/lib/runtime.sh"
+  copy_managed_update_fixture "$repo"
   chmod +x "$repo/scripts/update_managed_versions.sh"
 
   HOME="$home_dir" USER=dotfiles-test \

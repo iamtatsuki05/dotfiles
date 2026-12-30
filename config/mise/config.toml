@@ -234,7 +234,7 @@ run = "zsh scripts/cleanup_package_caches.sh"
 
 [tasks.storage-cleanup]
 alias = "cleanup"
-description = "再取得できるcache(Nix/brew/mise/npm/bun/go/docker/HF/Chrome等)を掃除しディスクを空ける"
+description = "キャッシュと古いNix世代を整理。Dockerの一括整理とTime Machineのローカル復元点削除は個別に指定"
 dir = "__DOTFILES_REPO_ROOT__"
 run = "zsh scripts/cleanup_storage.sh"
 

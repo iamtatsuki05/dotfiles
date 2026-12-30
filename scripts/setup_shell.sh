@@ -276,6 +276,26 @@ preflight_target() {
   fi
 }
 
+validate_direct_write_target() {
+  local target="$1"
+  local label="$2"
+  local linked_path
+
+  [[ -e "$target" || -L "$target" ]] || return 0
+  if [[ -L "$target" || -d "$target" || ! -f "$target" ]]; then
+    printf 'ERROR: refusing to replace non-regular %s: %s\n' "$label" "$target" >&2
+    return 1
+  fi
+  linked_path="$(find "$target" -prune -links +1 -print)" || {
+    printf 'ERROR: failed to inspect %s links: %s\n' "$label" "$target" >&2
+    return 1
+  }
+  if [[ -n "$linked_path" ]]; then
+    printf 'ERROR: refusing to modify hard-linked %s: %s\n' "$label" "$target" >&2
+    return 1
+  fi
+}
+
 prepare_bridge_context() {
   local xdg_config_home="${XDG_CONFIG_HOME:-}"
   local bridge_root
@@ -313,10 +333,7 @@ prepare_bridge_context() {
   fi
 
   BRIDGE_ACTION="create"
-  if [[ -L "$BRIDGE_PATH" || -d "$BRIDGE_PATH" ]]; then
-    printf 'ERROR: refusing to replace non-regular Fish XDG bridge: %s\n' "$BRIDGE_PATH" >&2
-    return 1
-  fi
+  validate_direct_write_target "$BRIDGE_PATH" "Fish XDG bridge" || return 1
   if [[ -f "$BRIDGE_PATH" ]]; then
     if cmp -s "$BRIDGE_EXPECTED" "$BRIDGE_PATH"; then
       BRIDGE_ACTION="none"
@@ -346,25 +363,14 @@ prepare_csh_block() {
 preflight_csh_rc_target() {
   local target="$1"
   local start_count end_count marker_count start_line end_line
-  local actual_block expected_block linked_path
+  local actual_block expected_block
 
   CSH_TARGET_ACTION="none"
   if [[ ! -e "$target" && ! -L "$target" ]]; then
     CSH_TARGET_ACTION="create"
     return 0
   fi
-  if [[ -L "$target" || -d "$target" || ! -f "$target" ]]; then
-    printf 'ERROR: refusing to replace non-regular csh startup file: %s\n' "$target" >&2
-    return 1
-  fi
-  linked_path="$(find "$target" -prune -links +1 -print)" || {
-    printf 'ERROR: failed to inspect csh startup file links: %s\n' "$target" >&2
-    return 1
-  }
-  if [[ -n "$linked_path" ]]; then
-    printf 'ERROR: refusing to modify hard-linked csh startup file: %s\n' "$target" >&2
-    return 1
-  fi
+  validate_direct_write_target "$target" "csh startup file" || return 1
   if [[ ! -r "$target" ]]; then
     printf 'ERROR: csh startup file is not readable: %s\n' "$target" >&2
     return 1

@@ -96,10 +96,10 @@ oh-my-zsh、SSH補完の `_ssh` は `config/nix/home-manager/zsh.nix` が担当�
 に共通環境や mise activation を重複して書きません。
 共通fileを読み直しても、Zsh側のSSH補完は上書きしません。
 
-Fish には `~/.config/fish/conf.d/zz-dotfiles.fish` の任意の native adapter があり、
-共通する非 secret の環境変数、PATH、interactive な safe alias を提供します。
-公式の `mise activate fish` hook は interactive な session でだけ使います。generator
-または source の失敗は、隠さず failure として扱います。
+Fish 用の `~/.config/fish/conf.d/zz-dotfiles.fish` は任意で利用できます。
+対象は機密情報を含まない共通の環境変数、PATH、対話時に使えるエイリアスです。
+公式の `mise activate fish` フックは対話セッションでのみ有効になり、
+生成や読み込みに失敗するとエラーを返します。
 
 csh/tcsh には `~/.config/shell/dotfiles-shell-common.csh` の standalone adapter が
 あります。限定した非 secret の環境変数、PATH、prompt 内の safe alias だけを提供し、
@@ -113,11 +113,10 @@ shimの配置先は、空でない `MISE_DATA_DIR`、空でない `XDG_DATA_HOME
 探し直すことはありません。
 どちらの optional adapter も `DOTFILES_REPO_ROOT` を提供せず、`secrets.env` を読みません。
 
-Bash/Zsh 共通 file、Fish adapter、csh/tcsh adapter は、`MISE_GLOBAL_CONFIG_FILE` が
-unset または空の場合に限り、readable な managed file
-`$HOME/.config/mise/config.toml` を設定します。明示された non-empty の値は保持します。
-そのため custom `XDG_CONFIG_HOME` を使っても、managed な mise の tool と task 設定を
-同時に利用できます。
+Bash、zsh、Fish、csh、tcsh は `MISE_GLOBAL_CONFIG_FILE` に値があれば保持します。
+未設定または空の場合に限り、`$HOME/.config/mise/config.toml` を読み取れることを
+確認してからそのパスを指定します。`XDG_CONFIG_HOME` を変更した場合も、
+リポジトリで管理する mise のツールとタスクを利用できる仕組みです。
 
 ### 固定 managed path と custom XDG
 
@@ -152,8 +151,8 @@ bootstrapはユーザー本文を保持し、その行を検出・移行・削�
 
 ## Bash 専用の shell bootstrap
 
-Nix profile 全体ではなく shell integration だけを導入したい host では、
-`scripts/setup_shell.sh` を使います。Bash 3.2 以降で実行してください。
+シェル設定だけを導入する場合は、Bash 3.2 以降で `scripts/setup_shell.sh`
+を実行してください。Nix プロファイルの導入は不要です。
 
 ```sh
 bash scripts/setup_shell.sh --dry-run
@@ -182,15 +181,16 @@ custom `XDG_CONFIG_HOME` を使う場合は、前述の Fish loader が derived 
 含めません。
 前述のcsh/tcsh起動部分も、6つの展開対象とは別に登録します。
 
-bootstrap は書き込み前に既存 target と比較し、foreign または内容の異なる file が
-あれば拒否します。custom-XDG Fish loader も同じです。同一内容の既存 file は再利用
-できますが、異なる file を置き換えるには `--force` が必要です。`--dry-run` は
-書き込まず、`--verify` は展開対象、csh/tcsh起動部分、Fish loaderの一致を確認します。
-csh/tcshの管理用マーカーが壊れている場合や重複する場合、起動ファイルがsymlink・
-hard link・ディレクトリの場合は、`--force` でも変更せずに停止します。
-hard linkは別名のファイルにも変更が及ぶため、追記の対象にしません。`--help` は
-現在の interface を表示します。この文書と実際の script が異なる場合は、script の
-`--help` を正としてください。
+書き込み前に各ファイルを検査します。既存の通常ファイルが展開内容と異なる場合は、
+差分を確認した上で `--force` を指定してください。`--dry-run` は変更予定を表示し、
+`--verify` は展開済みのファイル、csh/tcsh の起動設定、Fish の読み込み設定を確認します。
+
+スクリプトが直接書き込むのは、カスタム `XDG_CONFIG_HOME` に置く Fish の
+読み込みファイルと、csh/tcsh の起動ファイルです。別名のファイルに変更が及んだり、
+名前付きパイプで処理が止まったりするのを防ぐため、シンボリックリンク、ハードリンク、
+ディレクトリ、名前付きパイプなどは `--force` でも拒否します。csh/tcsh の管理用マーカーが
+壊れている場合や重複している場合も、適用前に停止します。
+オプションの一覧は `bash scripts/setup_shell.sh --help` で確認してください。
 
 ## クロスプラットフォーム検証の境界
 

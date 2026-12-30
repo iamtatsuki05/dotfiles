@@ -254,11 +254,7 @@ create_fixture_repo() {
     "$repo/tmp" \
     "$repo/xdg/config" "$repo/xdg/cache" "$repo/xdg/data" "$repo/xdg/state"
   cp "$UPDATE_SCRIPT" "$repo/scripts/update_managed_versions.sh"
-  cp "$REPO_ROOT/scripts/lib/setup_profile.sh" "$repo/scripts/lib/setup_profile.sh"
-  cp "$REPO_ROOT/scripts/lib/homebrew.sh" "$repo/scripts/lib/homebrew.sh"
-  cp "$REPO_ROOT/scripts/lib/homebrew_fallback.sh" "$repo/scripts/lib/homebrew_fallback.sh"
-  cp "$REPO_ROOT/scripts/lib/runtime.sh" "$repo/scripts/lib/runtime.sh"
-  cp "$REPO_ROOT/scripts/lib/features.sh" "$repo/scripts/lib/features.sh"
+  cp "$REPO_ROOT/scripts/lib/"*.sh "$repo/scripts/lib/"
   cat > "$repo/home/.zshenv" <<'EOF'
 if [[ -n "${DOTFILES_TEST_PATH:-}" ]]; then
   export PATH="$DOTFILES_TEST_PATH"

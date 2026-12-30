@@ -127,9 +127,9 @@ esac
 readonly HOME_MANAGER_BACKUP_ARCHIVE_EPOCH
 
 source "$SCRIPT_DIR/lib/setup_profile.sh"
+source "$SCRIPT_DIR/lib/runtime.sh"
 source "$SCRIPT_DIR/lib/homebrew.sh"
 source "$SCRIPT_DIR/lib/homebrew_fallback.sh"
-source "$SCRIPT_DIR/lib/runtime.sh"
 
 DRY_RUN=0
 PROFILE=""

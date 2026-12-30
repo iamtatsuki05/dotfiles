@@ -133,6 +133,7 @@ An update fails before overwriting local files if a source match count differs f
 |---|---|
 | `hatch-pet/` | Curated skill for creating Codex pet spritesheets and packages. Installed through `skill-installer`; currently ignored as a local installation. |
 | `codex-primary-runtime/` | Local Codex runtime state. Currently not tracked by Git. |
+| `rex/SKILL.md` | The Rex CLI generates this file locally. Git and the managed skill inventory exclude this exact path. |
 | `.hub/`, `.curator_state` | Skill hub / curator cache and state files. Not tracked by Git. |
 
 ## Support Files

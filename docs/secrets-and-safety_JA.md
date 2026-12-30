@@ -52,11 +52,11 @@ backup、diagnostic、support bundle には含めないでください。
 
 ## Shell 起動設定の管理場所
 
-起動時の役割と固定 managed path は、[設定の管理境界](configuration-ownership_JA.md#shell-の役割と起動境界)に
-集約しています。custom `XDG_CONFIG_HOME` と Fish/csh/tcsh adapter の境界も同じページで
-確認できます。Bash 専用の `scripts/setup_shell.sh` は `secrets.env` を allowlist から
-除外します。secret の読込は管理対象の Bash/Zsh 経路に限定し、shell adapter や生成 file
-へ secret value を複製しないでください。
+起動時の役割、固定の設定パス、`XDG_CONFIG_HOME` を変更した場合の
+Fish・csh・tcsh の挙動は[設定の管理境界](configuration-ownership_JA.md#shell-の役割と起動境界)で
+確認してください。Bash 専用の `scripts/setup_shell.sh` では、`secrets.env` は
+展開対象外です。秘密情報を読み込むのは管理対象の Bash と zsh に限り、
+他のシェルの設定や生成ファイルには値を複製しないでください。
 
 ## 適用前に変更内容を確認する
 
@@ -83,6 +83,9 @@ mise run package-cleanup
   untracked なローカル利用までは判定できません。
 - package cleanup は古い Nix generation を削除できるため、rollback 履歴が
   減ります。
+- `mise run cleanup -- --apply` に `--prune-docker` を加えると、接続先全体の停止中の
+  コンテナも削除します。`--thin-local-snapshots` を加えると、Time Machine のローカル
+  復元点をすべて失う場合があります。[適用前に削除対象を確認してください](maintenance_JA.md#docker-と-time-machine-の削除を個別に指定する)。
 - chezmoi の適用は、管理対象 home file の drift を上書きできます。先に差分を
   確認し、意図したローカル変更は canonical source へ戻します。
 - Nix switch は、現在の system または Home Manager generation を切り替えます。

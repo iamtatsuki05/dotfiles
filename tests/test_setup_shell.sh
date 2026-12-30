@@ -712,6 +712,41 @@ end'
   fi
 }
 
+test_bridge_rejects_shared_and_special_files() {
+  local fixture home custom_xdg bridge snapshot alias_target output mode
+
+  for mode in hard-link fifo; do
+    fixture="$(new_fixture)"
+    home="$fixture/home"
+    custom_xdg="$fixture/custom xdg"
+    bridge="$custom_xdg/fish/conf.d/zz-dotfiles-canonical.fish"
+    mkdir -p "${bridge%/*}"
+    if [[ "$mode" == hard-link ]]; then
+      alias_target="$fixture/shared-config"
+      printf '%s\n' 'shared configuration' > "$alias_target"
+      snapshot="$fixture/shared.snapshot"
+      cp "$alias_target" "$snapshot"
+      ln "$alias_target" "$bridge"
+    else
+      mkfifo "$bridge"
+    fi
+    run_setup_expect_failure "$home" "$custom_xdg" "$fixture/bridge-dry-run.log" --dry-run
+    assert_no_shell_targets "$home"
+    output="$fixture/bridge-force.log"
+    run_setup_expect_failure "$home" "$custom_xdg" "$output" --force
+    assert_output_contains "$output" 'Fish XDG bridge'
+    assert_no_shell_targets "$home"
+    assert_not_exists "$home/.cshrc"
+    if [[ "$mode" == hard-link ]]; then
+      assert_same_file "$snapshot" "$alias_target"
+      assert_same_file "$snapshot" "$bridge"
+      [[ "$bridge" -ef "$alias_target" ]] || fail 'bridge hard-link relationship changed'
+    else
+      [[ -p "$bridge" ]] || fail 'bridge FIFO was changed'
+    fi
+  done
+}
+
 test_conflict_preflight() {
   local fixture home output custom_xdg bridge
 
@@ -835,6 +870,7 @@ main() {
   test_csh_startup_preserves_later_settings
   test_csh_startup_invalid_state_is_fail_fast
   test_csh_startup_rejects_hard_links
+  test_bridge_rejects_shared_and_special_files
   test_conflict_preflight
   test_verify_force_and_clean_rerun
   printf 'setup_shell tests passed\n'

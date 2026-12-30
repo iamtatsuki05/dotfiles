@@ -91,11 +91,12 @@ bash scripts/setup_shell.sh
 bash scripts/setup_shell.sh --verify
 ```
 
-bootstrap は `XDG_CONFIG_HOME` が別の場所を指していても、managed shell file を
-`$HOME/.config` 配下に保ちます。custom XDG config directory を使う場合は、Fish が
-canonical adapter を読めるよう、その directory に derived Fish loader も生成します。
-`.profile` は変更せず、`.cshrc` と既存の `.tcshrc` には管理用の csh/tcsh 起動部分を
-追加します。`.cshrc` はなければ作成しますが、`.tcshrc` は作成しません。
+シェルの共通設定の保存先は `$HOME/.config` 配下です。`XDG_CONFIG_HOME` が
+別の場所を指す場合は、Fish が共通設定を読み込めるよう、その場所にも
+読み込み用のファイルを生成します。
+
+`.profile` は変更しません。csh/tcsh の起動設定は `.cshrc` と既存の `.tcshrc`
+に追記します。ファイルがないときに新規作成するのは `.cshrc` だけです。
 `~/.config/shell/dotfiles-shell-common.csh` を読む古い手動の `source` 行がある場合は、
 bootstrap前にその行を取り除いてください。bootstrapはユーザー本文を保持し、
 その行を検出・移行・削除しません。詳しくは
@@ -107,10 +108,12 @@ bootstrap は書き込み前に既存 target と render 結果を比較し、内
 
 ## Nix 全体の profile を選ぶ
 
-新しい machine に Nix / Home Manager 環境も導入する場合は、Nix の前提を満たしてから
-`main.sh` を使います。profile を選び、Nix と chezmoi を適用し、任意の Mac App Store
-app と repository の Git hook を設定します。macOS では必要に応じて Nix を導入しますが、
-Linux では Nix が導入済みである必要があります。
+新しい端末に Nix と Home Manager も導入する場合は、前提条件を確認してから
+`main.sh` を実行してください。macOS では必要に応じて Nix も導入します。
+Linux では Nix の事前インストールが必要です。
+
+`main.sh` は選択したプロファイルで Nix と chezmoi を適用し、リポジトリの Git フックを
+設定します。Mac App Store のアプリの導入は任意です。
 
 `main.sh` は OS に応じて既定の profile を選びます。
 
@@ -182,9 +185,12 @@ zsh scripts/chezmoi_apply.sh --verify
 # CLI 用 Nix 構成を、切り替えずに build
 zsh scripts/nix_install.sh --cli-only --dry-run
 
-# repository の test を実行
-zsh tests/run.sh
+# Bash と zsh の構文を確認
+zsh tests/run.sh --syntax-only
 ```
+
+全体テストは使い捨ての環境で実行してください。
+依存関係と隔離条件は[テスト手順](../tests/README_JA.md)にまとめています。
 
 `chezmoi_apply.sh --verify` は、すべて一致すれば終了コード 0、drift があれば 1 を
 返します。Nix の dry-run は選択した flake output を build しますが、現在の system や

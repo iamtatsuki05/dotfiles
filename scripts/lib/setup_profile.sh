@@ -60,7 +60,8 @@ dotfiles_parse_profile_args() {
   local command_name="$1"
   shift
 
-  DOTFILES_PROFILE=""
+  dotfiles_default_profile
+  DOTFILES_PROFILE="$REPLY"
 
   while (($#)); do
     case "$1" in
@@ -94,9 +95,5 @@ dotfiles_parse_profile_args() {
     shift
   done
 
-  if [[ -z "$DOTFILES_PROFILE" ]]; then
-    dotfiles_default_profile
-    DOTFILES_PROFILE="$REPLY"
-  fi
   dotfiles_validate_profile "$DOTFILES_PROFILE"
 }

@@ -77,6 +77,9 @@ apply operation.
   not yet represented in Nix. The script refuses removal while declared
   fallback entries remain, but local untracked use still needs review.
 - Package cleanup can delete old Nix generations, reducing rollback history.
+- Adding `--prune-docker` to `mise run cleanup -- --apply` deletes stopped
+  containers across the connected daemon. Adding `--thin-local-snapshots` can
+  remove all local Time Machine restore points. [Preview the cleanup first](maintenance.md#select-docker-and-time-machine-cleanup-separately).
 - Applying chezmoi can overwrite drift in managed home files. Preview the diff
   and move any intended local change back to the canonical source first.
 - A Nix switch changes the active system or Home Manager generation. Build with

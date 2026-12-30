@@ -22,10 +22,15 @@ class RtkSetupTest(unittest.TestCase):
             home = root / "home"
             config = home / "custom-config"
             agent = repo / "dotfiles/.agent"
-            (repo / "scripts").mkdir(parents=True)
+            (repo / "scripts/agent").mkdir(parents=True)
             home.mkdir()
             subprocess.run(["git", "init", "-q", str(repo)], check=True)
-            for name in ("setup_agent_files.sh", "sync_agent_skills.py", "agent-run-compact"):
+            for name in (
+                "setup_agent_files.sh",
+                "agent/merge_runtime_configs.py",
+                "sync_agent_skills.py",
+                "agent-run-compact",
+            ):
                 shutil.copy2(REPO_ROOT / "scripts" / name, repo / "scripts" / name)
             for name in ("apps", "hooks"):
                 shutil.copytree(REPO_ROOT / "dotfiles/.agent" / name, agent / name)
@@ -36,6 +41,8 @@ class RtkSetupTest(unittest.TestCase):
                 "HOME": str(home),
                 "XDG_CONFIG_HOME": str(config),
                 "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+                "TMPDIR": str(root),
+                "TMPPREFIX": str(root / "zsh"),
                 "PYTHONPYCACHEPREFIX": str(home / "bytecode-cache"),
             }
             preview = subprocess.run(

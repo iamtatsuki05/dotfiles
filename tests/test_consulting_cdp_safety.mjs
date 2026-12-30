@@ -3,12 +3,14 @@ import { test } from 'node:test';
 import childProcess from 'node:child_process';
 import { EventEmitter } from 'node:events';
 import fs from 'node:fs';
-import { join, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { syncBuiltinESMExports } from 'node:module';
 import timers from 'node:timers/promises';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const skill = process.env.CONSULTING_SKILL_DIR || resolve('dotfiles/.agent/skills/consulting-pptx-skill');
+const skill = process.env.CONSULTING_SKILL_DIR ||
+  fileURLToPath(new URL('../dotfiles/.agent/skills/consulting-pptx-skill', import.meta.url));
 const originalSpawn = childProcess.spawn;
 const originalDelay = timers.setTimeout;
 const originalFetch = globalThis.fetch;
@@ -104,7 +106,7 @@ test('CDP connection failure cleans up its child and profile', async () => {
 
 test('HTML dump write failure closes the owned page', async () => {
   reset('dump-error');
-  const output = fs.mkdtempSync('/tmp/cdp-dump-test-');
+  const output = fs.mkdtempSync(join(tmpdir(), 'cdp-dump-test-'));
   const argv = process.argv;
   const exitCode = process.exitCode;
   process.argv = [process.execPath, 'html_dump.mjs', '/fixture/deck.html', output];

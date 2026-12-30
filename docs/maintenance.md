@@ -16,13 +16,19 @@ mise run update                       # CLI only
 mise run update -- --with-gui-apps    # also GUI apps and Homebrew casks
 ```
 
-It pulls with `git pull --ff-only`, applies chezmoi files, agent files, and Git
-hooks with `scripts/apply_updates.sh`, and then runs the same update as
-`mise run package-update`, which also installs missing tools. Arguments go to
-`scripts/update_managed_versions.sh` unchanged. Because the update regenerates
-`flake.lock`, a locally modified `flake.lock` is backed up to a temporary
-directory and restored to HEAD before the pull (not with `--only mise` or
-`--only hermes`). Git stops the pull if other local changes conflict.
+`mise run update` validates the arguments and checks the current branch's
+upstream before running `git pull --ff-only`. Then `scripts/apply_updates.sh`
+applies chezmoi files, agent settings, and Git hooks. The original arguments
+go to `scripts/update_managed_versions.sh`. The `--only` option limits the
+final package update. The pull and configuration steps still run.
+
+Updates that regenerate `flake.lock` stop if it has staged changes, is missing,
+or is a symlink or another non-regular file. The script saves unstaged edits
+to a temporary file, prints its path, and restores the version from HEAD.
+If the pull fails, it restores your edits unless the file changed during the
+pull. If a later step fails, compare the printed backup with the current file.
+The `--only mise` and `--only hermes` scopes leave local edits in place.
+Git stops the pull if local changes conflict.
 
 To review each layer step by step instead:
 
@@ -133,24 +139,13 @@ new Nix generation merely because the flake changed.
 
 ## Run checks before sharing a change
 
-```sh
-# Full local suite.
-zsh tests/run.sh
+From the repository root, run `zsh tests/run.sh --syntax-only` to check Bash
+and zsh syntax. Use `zsh tests/run.sh --list` to see the check groups.
 
-# Equivalent mise task.
-mise run dotfiles-test
-
-# Focused checks for common ownership boundaries.
-zsh tests/test_chezmoi_source_state.sh
-zsh tests/test_chezmoi_rendered_home.sh
-zsh tests/test_nix_migration.sh
-zsh tests/test_agent_sync.sh
-```
-
-The test runner checks shell syntax, helper scripts, generated chezmoi source
-drift, and rendering into a temporary home. The rendered-home integration
-check is skipped when chezmoi is unavailable locally. GitHub Actions installs
-chezmoi and runs the suite on macOS and Ubuntu.
+Review the [dependencies and isolation requirements](../tests/README.md)
+before running `zsh tests/run.sh` or `mise run dotfiles-test` on a disposable
+host. GitHub Actions installs chezmoi on both macOS and Ubuntu and renders
+the configuration into a temporary home.
 
 ## Reclaim package-manager space carefully
 
@@ -167,26 +162,36 @@ The task can delete old Nix generations and caches. Removing generations
 reduces rollback history. `--include-mise` also prunes unused mise tool versions
 and stale mise caches. Review the printed targets before applying cleanup.
 
-When the disk is nearly full, `storage-cleanup` (alias `cleanup`) runs the same
-package cleanup with `--include-mise` but keeps only 14 days of Nix generations
-(30 days in `package-cleanup`). It also clears caches that tools download again
-on demand: npm, bun, Go modules, the Hugging Face hub/xet/datasets caches
-(tokens are kept), gcloud logs, and the Chrome cache. Symlinked cache
-directories are skipped. On macOS it then thins Time Machine local snapshots,
-because they keep deleted data on disk until they expire; this removes local
-restore points but not backups on the Time Machine disk.
+### Select Docker and Time Machine cleanup separately
+
+`mise run cleanup` is an alias for `storage-cleanup`. With `--apply` alone,
+the task leaves Docker and Time Machine untouched. To include both steps as
+in earlier versions, specify both options.
+
+| Additional option | Effect with `--apply` |
+|---|---|
+| `--prune-docker` | Runs `docker system prune --all --force` across the connected daemon. It removes stopped containers, unused images and networks, and build cache. Volumes remain, but changes stored only in the containers are lost. |
+| `--thin-local-snapshots` | Runs `tmutil thinlocalsnapshots / 999999999999 4` on macOS. This can remove every local restore point. |
+
+Preview the commands before you delete anything. These examples make no deletions.
 
 ```sh
-mise run cleanup                          # dry-run; shows cache directory sizes
-mise run cleanup -- --apply
-mise run cleanup -- --apply --with-sudo   # also old Nix system generations
+mise run cleanup
+mise run cleanup -- --prune-docker
+mise run cleanup -- --thin-local-snapshots
 ```
 
-`docker system prune --all --force` removes every unused image, stopped
-container, network, and build cache on the daemon, including those of other
-users on a shared Linux host. Volumes are kept. Clearing the Hugging Face cache
-means models download again on next use. `--with-sudo` runs
-`sudo nix-collect-garbage --delete-older-than 14d`, which removes rollback
-targets of every profile older than 14 days (`--older-than` changes both
-limits). Device backups, agent conversation logs, and documents are never
-touched.
+Add `--apply` to the command you reviewed to perform the cleanup. On a shared
+Docker daemon, the deletion affects other users too. Before removing local
+snapshots, check that you can recover the data you need from an external backup.
+
+Both options include the default cleanup. It runs `package-cleanup --include-mise`,
+clears npm, bun, Go, Hugging Face, and Chrome caches, and removes gcloud logs.
+Hugging Face keeps its tokens and downloads models again on demand. For
+directories the script clears directly, it skips any path with a symlink below
+the home directory.
+
+The default Nix retention period is 14 days for `cleanup` and 30 days for
+`package-cleanup`. Add `--with-sudo` to remove old generations across all
+profiles, including system profiles. Set the period with `--older-than 30d`.
+The period applies only to Nix. It does not protect Docker data or local snapshots.

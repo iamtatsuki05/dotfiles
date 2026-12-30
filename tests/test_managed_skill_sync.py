@@ -158,6 +158,15 @@ class ManagedSkillSyncTest(unittest.TestCase):
         self.assertEqual((target / 'runtimecache/authored').resolve(), self.source / 'runtimecache/authored')
         self.assertEqual((target / 'group/synced/authored').resolve(), self.source / 'group/synced/authored')
 
+    def test_rex_cli_stub_is_local_but_authored_skills_are_distributed(self):
+        (self.repo / '.gitignore').write_bytes((SCRIPT.parents[1] / '.gitignore').read_bytes())
+        self.skill('rex')
+        self.skill('group/rex')
+        self.run_sync('pi')
+        self.assertFalse((self.target('pi') / 'rex').exists())
+        self.assertEqual((self.target('pi') / 'group/rex').resolve(), self.source / 'group/rex')
+        self.assertTrue((self.source / 'rex/SKILL.md').is_file())
+
     def test_conversion_refuses_root_changed_during_staging(self):
         target = self.target('pi')
         target.parent.mkdir(parents=True)

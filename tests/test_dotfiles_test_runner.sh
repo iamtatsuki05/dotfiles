@@ -13,55 +13,6 @@ readonly TEST_ZSH_BIN="${DOTFILES_TEST_ZSH_BIN:-/bin/zsh}"
 source "$TEST_DIR/lib/assertions.sh"
 source "$TEST_DIR/lib/chezmoi.sh"
 
-typeset -r -a RUNNER_TEST_FILES=(
-  tests/test_fixture_isolation.sh
-  tests/test_feature_flags.sh
-  tests/test_pstack_setup.sh
-  tests/test_steermouse_setup.sh
-  tests/test_repair_antigravity_cli.sh
-  tests/test_doctor_homebrew_fallback.sh
-  tests/test_pi_extensions_setup.sh
-  tests/test_macos_entrypoints.sh
-  tests/test_macos_update_features.sh
-  tests/test_update_dotfiles.sh
-  tests/test_cleanup_storage.sh
-  tests/test_macos_nix_features.sh
-  tests/test_agent_delegation_analysis.sh
-  tests/test_agent_html_preview_review.sh
-  tests/test_agent_run_compact.py
-  tests/test_gemini_notebook.py
-  tests/test_gemini_task_docs.py
-  tests/test_gemini_web_acp.py
-  tests/test_rtk_setup.py
-  tests/test_skill_hooks.py
-  tests/test_html_plan.py
-tests/test_managed_skill_sync.py
-tests/test_skill_distribution.py
-  tests/test_colab_control.py
-  tests/test_kaggle_control.py
-  tests/test_pi_integration.mjs
-  tests/test_deepseek_integration.mjs
-  tests/test_spotlight_exclude.mjs
-  tests/test_selective_setup.sh
-  tests/test_agent_sync.sh
-  tests/test_agent_support_matrix.sh
-  tests/test_agent_skill_upstreams.sh
-  tests/test_claude_account.sh
-  tests/test_agent_accounts.py
-  tests/test_agent_account_usage.py
-  tests/test_codex_account_provider.py
-  tests/test_agy_account_provider.py
-  tests/test_chezmoi_migration.sh
-  tests/test_dotfiles_test_runner.sh
-  tests/test_hermes_agent_setup.sh
-  tests/test_japanese_prose_lint.sh
-  tests/test_nix_migration.sh
-  tests/test_setup_shell.sh
-  tests/test_chezmoi_source_state.sh
-  tests/test_multi_shell_config.sh
-  tests/test_chezmoi_rendered_home.sh
-)
-
 write_fixture_zsh_script() {
   local file_path="$1"
   local message="$2"
@@ -98,6 +49,10 @@ create_runner_fixture() {
   write_fixture_zsh_script "$repo/main.sh" "main"
   write_fixture_bash_script "$repo/tests/test_fixture_isolation.sh" "unit:isolation"
   write_fixture_bash_script "$repo/tests/test_feature_flags.sh" "unit:features"
+  print -r -- 'print("unit:runtime")' > "$repo/tests/test_runtime.py"
+  print -r -- 'print("unit:synced-skill-deduplication")' > "$repo/tests/test_synced_skill_deduplication.py"
+  print -r -- 'print("unit:consulting-skill-safety")' > "$repo/tests/test_consulting_skill_safety.py"
+  print -r -- 'console.log("unit:consulting-cdp-safety")' > "$repo/tests/test_consulting_cdp_safety.mjs"
   write_fixture_bash_script "$repo/tests/test_steermouse_setup.sh" "unit:steermouse"
   write_fixture_bash_script "$repo/tests/test_repair_antigravity_cli.sh" "unit:repair-antigravity-cli"
   write_fixture_bash_script "$repo/tests/test_doctor_homebrew_fallback.sh" "unit:doctor-homebrew-fallback"
@@ -194,11 +149,14 @@ test_test_runner_exists_and_lists_checks() {
 }
 
 test_test_runner_references_existing_test_files() {
-  local relative_path
+  local test_file
 
-  for relative_path in "${RUNNER_TEST_FILES[@]}"; do
-    assert_contains "$TEST_RUNNER" "$relative_path"
-    assert_file "$REPO_ROOT/$relative_path"
+  for test_file in "$TEST_DIR"/test_*.(sh|py|mjs)(.); do
+    if [[ "${test_file:t}" == test_claude_account_processes.py ]]; then
+      assert_contains "$TEST_DIR/test_claude_account.sh" 'python3 "$TEST_DIR/test_claude_account_processes.py"'
+    else
+      assert_contains "$TEST_RUNNER" "tests/${test_file:t}"
+    fi
   done
 }
 
@@ -478,9 +436,9 @@ test_multi_shell_source_skips_only_when_chezmoi_is_unavailable() {
   output="$fixture/output.log"
   python_bin="$(command -v python3)"
 
-  env -i HOME="$fixture/home" PATH="$fixture/bin:/bin:/usr/bin:/usr/sbin:/sbin" \
+  env -i HOME="$fixture/home" TMPDIR="$fixture" TMPPREFIX="$fixture/zsh" PATH="$fixture/bin:/bin:/usr/bin:/usr/sbin:/sbin" \
     DOTFILES_TEST_PYTHON="$python_bin" DOTFILES_TEST_ZSH_BIN="$TEST_ZSH_BIN" \
-    "$TEST_ZSH_BIN" "$REPO_ROOT/tests/test_multi_shell_config.sh" --selector source > "$output" 2>&1 || rc=$?
+    "$TEST_ZSH_BIN" -f "$REPO_ROOT/tests/test_multi_shell_config.sh" --selector source > "$output" 2>&1 || rc=$?
   (( rc == 0 )) || fail 'source selector must remain not-applicable when chezmoi is unavailable'
   grep -Eq '^MATRIX_RESULT\|os=(linux|macos)\|shell=chezmoi\|target=chezmoi-source\|status=SKIP\|requirement=not-applicable\|reason=chezmoi-unavailable$' "$output" \
     || fail 'source selector must emit the explicit seven-field chezmoi skip row'
@@ -504,9 +462,9 @@ test_multi_shell_source_skip_avoids_chezmoi_resolution() {
   } > "$fixture/bin/mise"
   chmod +x "$fixture/bin/mise"
 
-  env -i HOME="$fixture/home" PATH="$fixture/bin:/bin:/usr/bin:/usr/sbin:/sbin" \
+  env -i HOME="$fixture/home" TMPDIR="$fixture" TMPPREFIX="$fixture/zsh" PATH="$fixture/bin:/bin:/usr/bin:/usr/sbin:/sbin" \
     RESOLVER_LOG="$resolver_log" DOTFILES_TEST_PYTHON="$python_bin" DOTFILES_TEST_ZSH_BIN="$TEST_ZSH_BIN" \
-    "$TEST_ZSH_BIN" "$REPO_ROOT/tests/test_multi_shell_config.sh" --selector source --skip-chezmoi > "$output" 2>&1 || rc=$?
+    "$TEST_ZSH_BIN" -f "$REPO_ROOT/tests/test_multi_shell_config.sh" --selector source --skip-chezmoi > "$output" 2>&1 || rc=$?
   (( rc == 0 )) || fail 'explicit source skip must return success'
   assert_output_contains "$output" 'MATRIX_RESULT|os='
   assert_output_contains "$output" '|shell=chezmoi|target=chezmoi-source|status=SKIP|requirement=not-applicable|reason=chezmoi-skipped'
@@ -528,11 +486,28 @@ test_test_runner_syntax_only_stops_before_unit_tests() {
 
   "$TEST_ZSH_BIN" "$repo/tests/run.sh" --syntax-only > "$output"
 
-  assert_output_contains "$output" "===> Running zsh syntax checks"
+  assert_output_contains "$output" "===> Running shell syntax checks"
   assert_not_contains "$output" "unit:agent"
   assert_not_contains "$output" "source-state"
   assert_not_contains "$output" "chezmoi-render-test-ran"
 
+  rm -rf "$repo"
+}
+
+test_syntax_check_uses_the_declared_shell() {
+  local repo output
+  make_temp_dir "dotfiles-bash-syntax-test"
+  repo="${REPLY:A}"
+  output="$repo/output.log"
+  create_runner_fixture "$repo"
+
+  print -rl -- '#!/usr/bin/env bash' 'files=( *.txt(N) )' > "$repo/scripts/bash only.sh"
+  if "$TEST_ZSH_BIN" "$repo/tests/run.sh" --syntax-only > "$output" 2>&1; then
+    fail "Bash syntax check accepted a zsh glob qualifier"
+  fi
+  assert_output_contains "$output" "bash only.sh"
+  print -rl -- '#!/usr/bin/env zsh' 'files=( *.txt(N) )' > "$repo/scripts/bash only.sh"
+  "$TEST_ZSH_BIN" "$repo/tests/run.sh" --syntax-only > "$output"
   rm -rf "$repo"
 }
 
@@ -558,6 +533,10 @@ test_test_runner_skip_chezmoi_keeps_fast_checks() {
 
   PATH="$bin_dir:$PATH" "$TEST_ZSH_BIN" "$repo/tests/run.sh" --skip-chezmoi > "$output"
 
+  assert_output_contains "$output" "unit:runtime"
+  assert_output_contains "$output" "unit:synced-skill-deduplication"
+  assert_output_contains "$output" "unit:consulting-skill-safety"
+  assert_output_contains "$output" "unit:consulting-cdp-safety"
   assert_output_contains "$output" "unit:agent"
   assert_output_contains "$output" "unit:agent-delegation"
   assert_output_contains "$output" "unit:html-preview-review"
@@ -809,6 +788,7 @@ main() {
   test_multi_shell_source_skips_only_when_chezmoi_is_unavailable
   test_multi_shell_source_skip_avoids_chezmoi_resolution
   test_test_runner_syntax_only_stops_before_unit_tests
+  test_syntax_check_uses_the_declared_shell
   test_test_runner_skip_chezmoi_keeps_fast_checks
   test_test_runner_runs_render_checks_by_default
   test_multi_shell_required_bash5_skip_has_failure_summary

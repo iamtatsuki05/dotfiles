@@ -30,7 +30,7 @@ create_agent_fixture_repo() {
   local repo="$1"
 
   mkdir -p \
-    "$repo/scripts" \
+    "$repo/scripts/agent" \
     "$repo/dotfiles/.agent/apps/claude" \
     "$repo/dotfiles/.agent/apps/copilot" \
     "$repo/dotfiles/.agent/apps/codex" \
@@ -53,6 +53,7 @@ create_agent_fixture_repo() {
   cp "$REPO_ROOT/scripts/sync_agent_skills.py" "$repo/scripts/sync_agent_skills.py"
   cp "$REPO_ROOT/dotfiles/.agent/apps/antigravity-cli/read-full-dotfiles-rules.md" "$repo/dotfiles/.agent/apps/antigravity-cli/"
   cp "$SETUP_AGENT_SCRIPT" "$repo/scripts/setup_agent_files.sh"
+  cp "$REPO_ROOT/scripts/agent/merge_runtime_configs.py" "$repo/scripts/agent/"
   cp "$REPO_ROOT/scripts/gemini_notebook.py" "$repo/scripts/"
   cp "$REPO_ROOT/scripts/agent-run-compact" "$repo/scripts/agent-run-compact"
   print -r -- '{"defaultProvider":"openai","defaultModel":"gpt-6-luna","defaultThinkingLevel":"high"}' > "$repo/dotfiles/.agent/apps/pi/settings.json"
@@ -261,7 +262,31 @@ test_agent_sync_only_muse_merges_settings_and_links_shared_files() {
   muse_dir="$home_dir/.config/muse"
   mkdir -p "$muse_dir" "$home_dir/.claude"
   print -r -- 'existing claude settings' > "$home_dir/.claude/settings.json"
-  print -r -- '{"schema_version":1,"managed_hooks_path":"/tmp/superset/hooks.json","tui":{"foreign_context_notice_shown":true},"mcp_servers":{"user-server":{"transport":"stdio","command":"user-mcp"}},"hooks":{"PreToolUse":[{"hooks":[{"type":"command","command":"user-guard"}]}],"Stop":[{"hooks":[{"type":"command","command":"user-stop"}]},{"hooks":[{"type":"command","command":"$HOME/.config/muse/hooks/old_notify.sh"}]}]}}' > "$muse_dir/settings.json"
+  mkdir -p "$muse_dir/hooks"
+  print -r -- '# personal script' > "$muse_dir/hooks/personal.sh"
+  cat > "$muse_dir/settings.json" <<'JSON'
+{
+  "schema_version": 1,
+  "managed_hooks_path": "/tmp/superset/hooks.json",
+  "tui": {"foreign_context_notice_shown": true},
+  "mcp_servers": {"user-server": {"transport": "stdio", "command": "user-mcp"}},
+  "hooks": {
+    "PreToolUse": [{"hooks": [{"type": "command", "command": "user-guard"}]}],
+    "Stop": [
+      {"hooks": [{"type": "command", "command": "user-stop"}]},
+      {"hooks": [{"type": "command", "command": "$HOME/.config/muse/hooks/old_notify.sh"}]},
+      {"hooks": [{"type": "command", "command": "bash /projects/muse/hooks/personal.sh"}]},
+      {"matcher": "keep", "hooks": [
+        {"type": "command", "command": "$HOME/.config/muse/hooks/old_notify.sh"},
+        {"type": "command", "command": "personal-mixed"}
+      ]},
+      {"hooks": [{"type": "command", "command": "echo /projects/muse/hooks/personal.sh"}]},
+      {"hooks": [{"type": "command", "command": "~missing-test-profile-zzzz/work.sh"}]},
+      {"hooks": [{"type": "command", "command": "$HOME/.config/muse/hooks/personal.sh"}]}
+    ]
+  }
+}
+JSON
 
   HOME="$home_dir" XDG_CONFIG_HOME="$home_dir/.config" \
     "$TEST_ZSH_BIN" "$repo/scripts/setup_agent_files.sh" --only muse --dry-run >/dev/null
@@ -289,7 +314,13 @@ assert settings["schema_version"] == 1
 assert settings["managed_hooks_path"] == "/tmp/superset/hooks.json"
 assert settings["tui"] == {"foreign_context_notice_shown": True}
 assert settings["hooks"]["PreToolUse"] == [{"hooks": [{"type": "command", "command": "user-guard"}]}]
-assert [entry["hooks"][0]["command"] for entry in settings["hooks"]["Stop"]] == ["user-stop", "notify"]
+stop = settings["hooks"]["Stop"]
+assert [hook["command"] for entry in stop for hook in entry["hooks"]] == [
+    "user-stop", "bash /projects/muse/hooks/personal.sh", "personal-mixed",
+    "echo /projects/muse/hooks/personal.sh", "~missing-test-profile-zzzz/work.sh",
+    "$HOME/.config/muse/hooks/personal.sh", "notify",
+]
+assert stop[2]["matcher"] == "keep"
 assert set(settings["mcp_servers"]) == {"deepwiki", "user-server"}
 assert settings["mcp_servers"]["user-server"]["command"] == "user-mcp"
 PY

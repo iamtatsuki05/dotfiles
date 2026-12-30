@@ -192,9 +192,12 @@ zsh scripts/chezmoi_apply.sh --verify
 # Build the CLI Nix configuration without switching to it.
 zsh scripts/nix_install.sh --cli-only --dry-run
 
-# Run repository checks.
-zsh tests/run.sh
+# Check Bash and zsh syntax.
+zsh tests/run.sh --syntax-only
 ```
+
+Run the full suite on a disposable host. See the [test instructions](../tests/README.md)
+for dependencies and isolation requirements.
 
 `chezmoi_apply.sh --verify` exits with status 0 when every managed home target
 matches, and 1 when drift exists. The Nix dry-run builds the selected flake

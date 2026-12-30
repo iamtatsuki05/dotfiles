@@ -20,6 +20,7 @@ class SnapshotSafetyTest(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
+        (self.root / "pdftoppm").touch(mode=0o700)
         self.main = runpy.run_path(str(SKILL_ROOT / "scripts/snapshot.py"))["main"]
 
     def run_snapshot(self, stem: str, *args: str, failure: str | None = None) -> None:
@@ -39,7 +40,12 @@ class SnapshotSafetyTest(unittest.TestCase):
                 self.fail(f"unexpected external command: {command[0]}")
             return subprocess.CompletedProcess(command, 0)
 
-        with patch.dict(self.main.__globals__, chrome=lambda: "fixture-chrome"), patch.object(subprocess, "run", run), patch.object(sys, "argv", ["snapshot.py", str(deck), *args]):
+        with (
+            patch.dict(os.environ, PATH=str(self.root)),
+            patch.dict(self.main.__globals__, chrome=lambda: "fixture-chrome"),
+            patch.object(subprocess, "run", run),
+            patch.object(sys, "argv", ["snapshot.py", str(deck), *args]),
+        ):
             self.main()
 
     def test_browser_uses_a_disposable_profile(self) -> None:

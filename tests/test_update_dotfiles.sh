@@ -24,7 +24,8 @@ setup_fixture() {
   CLONE="$FIXTURE/clone"
   LOG_FILE="$FIXTURE/calls.log"
 
-  mkdir -p "$seed/scripts"
+  mkdir -p "$seed/scripts/lib"
+  cp "$REPO_ROOT/scripts/lib/"{setup_profile,update_options}.sh "$seed/scripts/lib/"
   cp "$UPDATE_SCRIPT" "$seed/scripts/update_dotfiles.sh"
   for name in apply_updates.sh update_managed_versions.sh; do
     print -r -- "print -r -- \"$name:\$*\" >> \"$LOG_FILE\"" > "$seed/scripts/$name"
@@ -91,15 +92,78 @@ test_fails_without_upstream_before_updating() {
 
   setup_fixture
   git_quiet -C "$CLONE" checkout -b no-upstream
+  print -r -- lock-local > "$CLONE/flake.lock"
   zsh "$CLONE/scripts/update_dotfiles.sh" > "$FIXTURE/out.log" 2>&1 || rc=$?
 
   (( rc != 0 )) || fail "expected failure without upstream"
   assert_contains "$FIXTURE/out.log" 'has no upstream'
+  assert_contains "$CLONE/flake.lock" lock-local
   [[ ! -e "$LOG_FILE" ]] || fail "no update step should run without upstream"
   cleanup
 }
 
+test_invalid_options_preserve_repository() {
+  local args rc before
+  setup_fixture
+  push_upstream_change
+  print -r -- lock-local > "$CLONE/flake.lock"
+  before="$(git -C "$CLONE" rev-parse HEAD)"
+  for args in '--only typo' '--only' '--unknown' '--shell fish' '--profile typo' '--profile=' \
+      '--nix-input typo' '--only mise --nix-input nixpkgs' '--only=hermes --nix-input=home-manager'; do
+    rc=0
+    zsh "$CLONE/scripts/update_dotfiles.sh" ${=args} > "$FIXTURE/out.log" 2>&1 || rc=$?
+    (( rc != 0 )) || fail "invalid options accepted: $args"
+    [[ "$(git -C "$CLONE" rev-parse HEAD)" == "$before" ]] || fail "invalid options pulled changes"
+    assert_contains "$CLONE/flake.lock" lock-local
+    assert_not_exists "$LOG_FILE"
+  done
+  cleanup
+}
+
+test_staged_lockfile_is_preserved() {
+  local rc=0
+  setup_fixture
+  print -r -- lock-staged > "$CLONE/flake.lock"
+  git_quiet -C "$CLONE" add flake.lock
+  print -r -- lock-local > "$CLONE/flake.lock"
+  zsh "$CLONE/scripts/update_dotfiles.sh" > "$FIXTURE/out.log" 2>&1 || rc=$?
+  (( rc != 0 )) || fail "staged lockfile must stop update"
+  [[ "$(git -C "$CLONE" show :flake.lock)" == lock-staged ]] || fail "staged lockfile changed"
+  assert_contains "$CLONE/flake.lock" lock-local
+  assert_not_exists "$LOG_FILE"
+  cleanup
+}
+
+test_symlinked_lockfile_is_preserved() {
+  local rc=0
+  setup_fixture
+  print -r -- lock-local > "$FIXTURE/local-lock"
+  ln -sf "$FIXTURE/local-lock" "$CLONE/flake.lock"
+  zsh "$CLONE/scripts/update_dotfiles.sh" > "$FIXTURE/out.log" 2>&1 || rc=$?
+  (( rc != 0 )) || fail "symlinked lockfile must stop update"
+  [[ -L "$CLONE/flake.lock" ]] || fail "lockfile link replaced"
+  assert_file_content "$FIXTURE/local-lock" lock-local
+  assert_not_exists "$LOG_FILE"
+  cleanup
+}
+
+test_failed_pull_restores_local_lockfile() {
+  local rc=0
+  setup_fixture
+  print -r -- lock-local > "$CLONE/flake.lock"
+  git_quiet -C "$CLONE" remote set-url origin "$FIXTURE/missing.git"
+  zsh "$CLONE/scripts/update_dotfiles.sh" > "$FIXTURE/out.log" 2>&1 || rc=$?
+  (( rc != 0 )) || fail "pull should fail"
+  assert_contains "$CLONE/flake.lock" lock-local
+  assert_not_exists "$LOG_FILE"
+  cleanup
+}
+
 trap cleanup EXIT
+test_invalid_options_preserve_repository
+test_staged_lockfile_is_preserved
+test_symlinked_lockfile_is_preserved
+test_failed_pull_restores_local_lockfile
 test_pulls_then_applies_and_updates_with_passed_args
 test_mise_only_scope_keeps_modified_lockfile
 test_fails_without_upstream_before_updating

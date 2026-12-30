@@ -44,16 +44,20 @@ zsh main.sh
 
 ## Antigravity App と arXiv 原稿の準備
 
-macOS の GUI セットアップで Antigravity App が入ります。`open /Applications/Antigravity.app` で起動し、**New Project** で作業するリポジトリを選びます。`mise run agent-sync` は App と CLI に共通規約・スキルを配布します。個人アカウントでは **Settings → Account → Enable telemetry** をオフにすると、対話のモデル改善への利用を停止できます。この選択はアカウントに保存されます。[Google の設定ガイド](https://antigravity.google/docs/settings)
+macOS の GUI セットアップで Antigravity App が入ります。`open /Applications/Antigravity.app` で起動し、**New Project** で作業するリポジトリを選んでください。`mise run agent-sync` で App と CLI の両方に共通規約とスキルを配布できます。
+
+個人アカウントでは **Settings → Account → Enable telemetry** をオフにすると、対話のモデル改善への利用を停止できます。設定の保存先はアカウントです。[Google の設定ガイド](https://antigravity.google/docs/settings)
 
 `mise install` 後は、任意の作業ディレクトリから `arxiv_latex_cleaner "path/to/paper"` で提出用の LaTeX ソースを作れます。元の原稿は保持され、隣の `paper_arXiv/` は実行のたびに置き換わります。
 
 ## T3 Code と CLI で Gemini Task を使う（任意）
 
-Apple Silicon の Mac で T3 Code を一度起動し、Python 3.11 以降と Node.js 24 以降を用意します。
-リポジトリのルートで `python3 scripts/setup_gemini_web_acp.py` を実行します。
-通常は T3 Code が専用の Chrome をヘッドレスで起動します。初回ログインや再認証には
-次のコマンドで画面を開き、プロフィールごとに別の Google アカウントでログインします。
+Apple Silicon の Mac で T3 Code を一度起動してください。必要な実行環境は
+Python 3.11 以降と Node.js 24 以降です。リポジトリのルートで
+`python3 scripts/setup_gemini_web_acp.py` を実行します。
+
+通常、T3 Code は専用の Chrome をヘッドレスで起動します。初回ログインや再認証の際は、
+次のコマンドで画面を開き、プロフィールごとに別の Google アカウントでログインしてください。
 
 | T3 Code のプロバイダー | ログイン用コマンド | ローカルポート |
 |---|---|---|
@@ -80,12 +84,14 @@ gemini-web-acp quota
 gemini-web-acp status
 ```
 
-`--effort` には `low`、`medium`、`high`、`web`（Web の既定値）を指定できます。
+`--effort` の選択肢は `low`、`medium`、`high`、`web`（Web の既定値）です。
 明示した強度は回答時のモデル名 `reportedModel` と照合します。Low ではモデル名だけが返ることがあります。
-確認不能や不一致はエラーになります。送信後にエラーになっても利用枠を消費したり、処理が進んだりするため、再実行前に Gemini で元のタスクを確認してください。
+
+強度を確認できない場合や指定と異なる場合はエラーになります。送信後のエラーでも
+利用枠を消費したり、処理が進んだりするため、再実行前に Gemini で元のタスクを確認してください。
 
 `run` は作業ディレクトリを自動で共有しません。Mac の既存の [MCP 接続](docs/ai-agents_JA.md#mac-の作業ディレクトリを-gemini-task-につなぐ)を使う場合だけ、
-`--app 'Gemini 上の連携アプリの正確な名前'` を付けます。既存の承認設定が適用されます。
+`--app 'Gemini 上の連携アプリの正確な名前'` を付けてください。既存の承認設定が適用されます。
 T3 Code は従来のローカル接続を使います。セットアップは新しいトンネルや MCP サーバーを追加しません。
 
 [プロフィール設定](config/gemini-web-acp.toml) の `[profiles]` に `work = 18772` のように未使用ポートを指定し、
@@ -95,7 +101,9 @@ T3 Code と CLI を合わせた同時実行数の上限です。未指定のプ�
 設定を反映するには対象を停止してセットアップを再実行します。メールアドレスや認証情報は設定に書かないでください。
 
 [個人 fork](https://github.com/iamtatsuki05/gemini-web-acp) は非公式のブラウザ自動操作ツールです。
-Task の思考レベルは専用タブで Gemini Web の通信に指定します。仕様変更やアカウント制限の可能性があるため、検証用アカウントを推奨します。
+専用タブから Gemini Web に送るリクエストで Task の思考レベルを指定します。
+仕様変更やアカウント制限の可能性があるため、検証用アカウントの利用をお勧めします。
+
 プロンプトと、T3 Code や連携アプリで共有した作業パス・ツールの説明・実行結果は Google に送られます。
 セットアップは fork のコミットと Chrome for Testing のバージョンを固定し、SHA-256 を照合します。自動更新はありません。
 Chrome 本体を共用し、ログイン状態と履歴は `~/.local/share/<コマンド名>/runtime-data/` に分けて保存します。
@@ -110,9 +118,12 @@ zsh scripts/chezmoi_apply.sh --dry-run
 # CLI 用 Nix 構成を、切り替えずにビルド
 zsh scripts/nix_install.sh --cli-only --dry-run
 
-# リポジトリ全体を検証
-zsh tests/run.sh
+# Bash と zsh の構文を確認
+zsh tests/run.sh --syntax-only
 ```
+
+全体テストの `zsh tests/run.sh` は、[テスト手順](tests/README_JA.md)に従い、
+使い捨ての環境で実行してください。一部の試験は実機への書き込みを遮断しません。
 
 `flake.nix`、`flake.lock`、`config/nix/` を変更した場合は、Nix を明示的に
 適用してください。Git pull hook は Nix の switch や mise tool の導入を

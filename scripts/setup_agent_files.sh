@@ -352,67 +352,7 @@ sync_runtime_configs() {
     pi) specs=("$APPS_DIR/pi" "$HOME/.pi/agent" Pi settings.json: mcp.json:mcpServers) ;;
     muse) specs=("$APPS_DIR/muse" "${XDG_CONFIG_HOME:-$HOME/.config}/muse" Muse settings.json:mcp_servers) ;;
   esac
-  python3 -B - "$mode" "${specs[@]}" <<'PY'
-import json
-import os
-from pathlib import Path
-import sys
-import tempfile
-
-mode, source, destination, label, *files = sys.argv[1:]
-source, destination = Path(source), Path(destination)
-updates = []
-for spec in files:
-    name, _, merge_key = spec.partition(":")
-    target = destination / name
-    if target.is_symlink() or (target.exists() and not target.is_file()):
-        raise SystemExit(f"ERROR: {label} runtime config must be a regular file: {target}")
-    current = json.loads(target.read_text()) if target.exists() else {}
-    managed = json.loads((source / name).read_text())
-    if not isinstance(current, dict) or not isinstance(managed, dict):
-        raise SystemExit(f"ERROR: {label} runtime config must contain an object: {target}")
-    if "schema_version" in managed and current.get("schema_version", managed["schema_version"]) != managed["schema_version"]:
-        raise SystemExit(f"ERROR: {label} schema_version is not {managed['schema_version']}; update the managed settings first: {target}")
-    merged = {**current, **managed}
-    if merge_key:
-        servers = current.get(merge_key, {})
-        if not isinstance(servers, dict):
-            raise SystemExit(f"ERROR: {label} {merge_key} must contain an object: {target}")
-        merged[merge_key] = {**servers, **managed[merge_key]}
-    if "hooks" in managed:
-        # Keep user hooks; only entries running scripts from the synced hooks dir are ours.
-        hooks_dir = f"{destination.name}/hooks/"
-        current_hooks = current.get("hooks", {})
-        if not isinstance(current_hooks, dict):
-            raise SystemExit(f"ERROR: {label} hooks must contain an object: {target}")
-        hooks = {}
-        for event in {**current_hooks, **managed["hooks"]}:
-            kept = [
-                entry for entry in current_hooks.get(event, [])
-                if entry not in managed["hooks"].get(event, [])
-                and not any(hooks_dir in str(hook.get("command", "")) for hook in entry.get("hooks", []))
-            ]
-            hooks[event] = kept + managed["hooks"].get(event, [])
-        merged["hooks"] = hooks
-    updates.append((target, json.dumps(merged, ensure_ascii=False, indent=2) + "\n"))
-if mode == "check":
-    sys.exit(0)
-for target, text in updates:
-    if mode == "preview":
-        print(f"merge managed {label} settings, preserving other fields: {target}")
-        continue
-    if target.exists() and target.read_text() == text:
-        continue
-    target.parent.mkdir(parents=True, exist_ok=True)
-    fd, temporary = tempfile.mkstemp(prefix=".dotfiles-", dir=target.parent)
-    try:
-        with os.fdopen(fd, "w") as stream:
-            stream.write(text)
-        os.replace(temporary, target)
-    finally:
-        if os.path.exists(temporary):
-            os.unlink(temporary)
-PY
+  python3 -B "$SCRIPT_DIR/agent/merge_runtime_configs.py" "$mode" "${specs[@]}"
 }
 
 sync_new_agent_integrations() {
