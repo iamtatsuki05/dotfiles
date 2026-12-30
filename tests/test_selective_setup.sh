@@ -72,7 +72,8 @@ assert_contains "$fixture/output" 'chezmoi is not installed'
 [[ ! -e "$fixture/home/.config/dotfiles/manager" ]] || fail 'failed config apply wrote marker'
 
 # Exercise real sync with copied sources so chmod cannot affect the checkout.
-mkdir -p "$fixture/repo/dotfiles/.agent/skills"
+mkdir -p "$fixture/repo/dotfiles/.agent/skills" "$fixture/repo/scripts/agent"
+cp "$REPO_ROOT/scripts/agent/merge_runtime_configs.py" "$fixture/repo/scripts/agent/"
 cp -R "$REPO_ROOT/dotfiles/.agent/apps" "$REPO_ROOT/dotfiles/.agent/hooks" "$fixture/repo/dotfiles/.agent/"
 cp "$REPO_ROOT/dotfiles/.agent/AGENTS.md" "$REPO_ROOT/dotfiles/.agent/sync.sh" "$fixture/repo/dotfiles/.agent/"
 git init -q "$fixture/repo"
