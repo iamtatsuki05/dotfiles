@@ -91,12 +91,7 @@ copy_script_libs() {
   local repo="$1"
 
   copy_feature_flags_fixture "$repo"
-  mkdir -p "$repo/scripts/lib"
-  cp "$REPO_ROOT/scripts/lib/setup_profile.sh" "$repo/scripts/lib/setup_profile.sh"
-  cp "$COMMAND_LIB" "$repo/scripts/lib/command.sh"
-  cp "$HOMEBREW_LIB" "$repo/scripts/lib/homebrew.sh"
-  cp "$HOMEBREW_FALLBACK_LIB" "$repo/scripts/lib/homebrew_fallback.sh"
-  cp "$RUNTIME_LIB" "$repo/scripts/lib/runtime.sh"
+  cp "$REPO_ROOT/scripts/lib/"*.sh "$repo/scripts/lib/"
 }
 
 write_strict_fake_sudo() {
@@ -2109,9 +2104,12 @@ print -r -- "mise:\$*:MISE_GLOBAL_CONFIG_FILE=\${MISE_GLOBAL_CONFIG_FILE:-}" >> 
 EOF
 
   chmod +x "$repo/scripts/cleanup_package_caches.sh" "$bin_dir/nix" "$bin_dir/brew" "$bin_dir/mise"
+  ln -s /usr/bin/dirname "$bin_dir/dirname"
+  ln -s /bin/zsh "$bin_dir/zsh"
 
-  HOME="$repo/home" HOMEBREW_PREFIX= PATH="$bin_dir:/bin:/usr/bin:/usr/sbin:/sbin" \
-    "$TEST_ZSH_BIN" "$repo/scripts/cleanup_package_caches.sh" > "$output_file"
+  local -a cleanup_command=(/usr/bin/env -i HOME="$repo/home" PATH="$bin_dir"
+    "$TEST_ZSH_BIN" -f "$TEST_DIR/lib/run_cleanup_fixture.sh" "$repo" cleanup_package_caches.sh)
+  "${cleanup_command[@]}" > "$output_file"
 
   assert_output_contains "$output_file" 'DRY-RUN: package caches were not removed'
   assert_output_contains "$output_file" "nix profile wipe-history --profile $repo/home/.local/state/nix/profiles/profile --older-than 30d"
@@ -2122,15 +2120,13 @@ EOF
   grep -Fq -- 'mise prune' "$output_file" && fail "expected mise cleanup to be opt-in"
   assert_not_exists "$log_file"
 
-  HOME="$repo/home" HOMEBREW_PREFIX= PATH="$bin_dir:/bin:/usr/bin:/usr/sbin:/sbin" \
-    "$TEST_ZSH_BIN" "$repo/scripts/cleanup_package_caches.sh" --include-mise > "$output_file"
+  "${cleanup_command[@]}" --include-mise > "$output_file"
 
   assert_output_contains "$output_file" "env MISE_GLOBAL_CONFIG_FILE=$repo_real/config/mise/config.toml mise prune --dry-run --tools"
   assert_output_contains "$output_file" 'mise cache prune --dry-run'
   assert_not_exists "$log_file"
 
-  HOME="$repo/home" HOMEBREW_PREFIX= PATH="$bin_dir:/bin:/usr/bin:/usr/sbin:/sbin" \
-    "$TEST_ZSH_BIN" "$repo/scripts/cleanup_package_caches.sh" --apply --include-mise > "$output_file"
+  "${cleanup_command[@]}" --apply --include-mise > "$output_file"
 
   assert_contains "$log_file" "nix:profile wipe-history --profile $repo/home/.local/state/nix/profiles/profile --older-than 30d"
   assert_contains "$log_file" "nix:profile wipe-history --profile $repo/home/.nix-profile --older-than 30d"
@@ -2155,8 +2151,9 @@ test_install_homebrew_script_supports_required_profiles() {
   assert_contains "$HOMEBREW_LIB" '/usr/local/bin/brew'
   assert_not_contains "$HOMEBREW_LIB" '$(dotfiles_find_homebrew'
   assert_not_contains "$HOMEBREW_LIB" '$(dirname "$brew_path")'
-  assert_contains "$HOMEBREW_LIB" 'path_rest="$PATH"'
-  assert_not_contains "$HOMEBREW_LIB" 'for candidate_dir in $PATH'
+  assert_contains "$HOMEBREW_LIB" 'dotfiles_resolve_command_from_path brew'
+  assert_contains "$RUNTIME_LIB" 'path_rest="$PATH"'
+  assert_not_contains "$RUNTIME_LIB" 'for candidate_dir in $PATH'
   assert_contains "$HOMEBREW_FALLBACK_LIB" 'dotfiles_homebrew_fallback_has_cli_entries'
   assert_contains "$HOMEBREW_FALLBACK_LIB" 'dotfiles_homebrew_fallback_has_gui_entries'
   assert_contains "$HOMEBREW_FALLBACK_LIB" 'dotfiles_profile_requires_homebrew'

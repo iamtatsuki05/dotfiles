@@ -24,6 +24,7 @@ dotfiles_load_features "$REPO_ROOT" || {
   exit "$feature_status"
 }
 source "$LIB_DIR/setup_profile.sh"
+source "$LIB_DIR/runtime.sh"
 source "$LIB_DIR/homebrew.sh"
 
 # -----------------------------------------------------------------------------

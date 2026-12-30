@@ -8,6 +8,7 @@ readonly LIB_DIR="$SCRIPT_DIR/lib"
 readonly DEFAULT_OLDER_THAN="30d"
 
 source "$LIB_DIR/command.sh"
+source "$LIB_DIR/runtime.sh"
 source "$LIB_DIR/homebrew.sh"
 
 APPLY=0
@@ -164,12 +165,12 @@ run_homebrew_cleanup() {
     return 0
   fi
 
-  if ! dotfiles_has_homebrew; then
+  if ! dotfiles_find_homebrew >/dev/null; then
     warn "Skipping Homebrew cleanup because brew is not installed"
     return 0
   fi
 
-  brew_path="$(dotfiles_find_homebrew)"
+  brew_path="$REPLY"
 
   log "Homebrew cleanup"
   dotfiles_run_or_print "$APPLY" "$brew_path" cleanup --prune=all --scrub

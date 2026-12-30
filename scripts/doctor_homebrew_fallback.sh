@@ -7,6 +7,7 @@ readonly REPO_ROOT="${SCRIPT_DIR:h}"
 readonly LIB_DIR="$SCRIPT_DIR/lib"
 readonly HOMEBREW_FALLBACK_CONFIG="${DOTFILES_HOMEBREW_FALLBACK_CONFIG:-$REPO_ROOT/config/nix/homebrew-fallback.nix}"
 
+source "$LIB_DIR/runtime.sh"
 source "$LIB_DIR/homebrew.sh"
 
 APPLY_FIXES=0
@@ -168,7 +169,8 @@ for entry in "${RENAMED_ENTRIES[@]}"; do
   fi
   if (( APPLY_FIXES )) && [[ -n "$new_name" ]]; then
     old_pattern="${old_name//./\\.}"
-    fix_temp="$(mktemp)"
+    dotfiles_create_unique_temp_file "${TMPDIR:-/tmp}" dotfiles-brew-fix
+    fix_temp="$REPLY"
     sed "s|\"${old_pattern}\"|\"${replacement}\"|g" "$HOMEBREW_FALLBACK_CONFIG" > "$fix_temp"
     # cat preserves the config file's permissions and inode; mv would replace them with mktemp's 0600.
     cat "$fix_temp" > "$HOMEBREW_FALLBACK_CONFIG"

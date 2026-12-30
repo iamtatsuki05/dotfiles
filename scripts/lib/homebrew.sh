@@ -2,38 +2,23 @@
 
 dotfiles_find_homebrew() {
   local candidate
-  local candidate_dir
-  local path_rest="$PATH"
 
   if [[ -n "${HOMEBREW_PREFIX:-}" ]]; then
     candidate="${HOMEBREW_PREFIX}/bin/brew"
-    if [[ -x "$candidate" ]]; then
+    if [[ -f "$candidate" && -x "$candidate" ]]; then
       REPLY="$candidate"
       printf '%s\n' "$candidate"
       return 0
     fi
   fi
 
-  while :; do
-    if [[ "$path_rest" == *:* ]]; then
-      candidate_dir="${path_rest%%:*}"
-      path_rest="${path_rest#*:}"
-    else
-      candidate_dir="$path_rest"
-      path_rest=""
-    fi
-    [[ -n "$candidate_dir" ]] || continue
-    candidate="${candidate_dir%/}/brew"
-    if [[ -x "$candidate" ]]; then
-      REPLY="$candidate"
-      printf '%s\n' "$candidate"
-      return 0
-    fi
-    [[ -n "$path_rest" ]] || break
-  done
+  if dotfiles_resolve_command_from_path brew; then
+    printf '%s\n' "$REPLY"
+    return 0
+  fi
 
   for candidate in /opt/homebrew/bin/brew /usr/local/bin/brew; do
-    if [[ -x "$candidate" ]]; then
+    if [[ -f "$candidate" && -x "$candidate" ]]; then
       REPLY="$candidate"
       printf '%s\n' "$candidate"
       return 0
