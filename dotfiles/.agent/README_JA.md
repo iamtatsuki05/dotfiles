@@ -53,7 +53,7 @@ zsh dotfiles/.agent/sync.sh
 
 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) は登録 ID に `deepseek`、実行コマンドに `dsh` を使います。[Pi](https://github.com/earendil-works/pi) はどちらも `pi` です。
 
-動作を確認した組み合わせは DSH `0.2.0-rc.2`、Pi `1.1.0`、RTK `0.51.0` です。mise の両定義でバージョンを固定し、Node.js 24 を使います。
+動作を確認した組み合わせは DSH `0.2.0-rc.2`、Pi `1.10.0`、RTK `0.51.0` です。mise の両定義でバージョンを固定し、Node.js 24 を使います。
 
 ```sh
 mise install npm:@deepseek-ai/dsh npm:@earendil-works/pi-coding-agent

@@ -4,7 +4,7 @@ auto_update = true
 
 [mcp_servers.gemini-notebook-api]
 command = "gemini-notebook"
-args = ["stdio"]
+args = [ "stdio" ]
 
 [mcp_servers.codex]
 command = "codex"
@@ -30,10 +30,12 @@ enabled = true
 
 [skills]
 paths = [
+  "~/.grok/dotfiles-skills/accessibility-engineering",
   "~/.grok/dotfiles-skills/agent-cli-consult",
   "~/.grok/dotfiles-skills/agent-delegation",
   "~/.grok/dotfiles-skills/agent-job-scheduler",
   "~/.grok/dotfiles-skills/agent-work-log",
+  "~/.grok/dotfiles-skills/ai-text-score",
   "~/.grok/dotfiles-skills/alphaxiv-paper-lookup",
   "~/.grok/dotfiles-skills/apple/apple-notes",
   "~/.grok/dotfiles-skills/apple/apple-reminders",
@@ -121,7 +123,9 @@ paths = [
   "~/.grok/dotfiles-skills/no-ai-slop",
   "~/.grok/dotfiles-skills/note-taking/obsidian",
   "~/.grok/dotfiles-skills/notion-cli",
+  "~/.grok/dotfiles-skills/observability-and-instrumentation",
   "~/.grok/dotfiles-skills/olcli",
+  "~/.grok/dotfiles-skills/performance-optimization",
   "~/.grok/dotfiles-skills/principle-make-operations-idempotent",
   "~/.grok/dotfiles-skills/principle-separate-before-serializing-shared-state",
   "~/.grok/dotfiles-skills/productivity/airtable",
@@ -170,5 +174,14 @@ paths = [
   "~/.grok/dotfiles-skills/unslop",
   "~/.grok/dotfiles-skills/verify-this",
   "~/.grok/dotfiles-skills/writing-skills",
-  "~/.grok/dotfiles-skills/yomiyasu",
+  "~/.grok/dotfiles-skills/yomiyasu"
 ]
+
+[marketplace]
+default_skills_installs_purged = true
+
+[compat.claude]
+hooks = false
+
+[compat.cursor]
+hooks = false

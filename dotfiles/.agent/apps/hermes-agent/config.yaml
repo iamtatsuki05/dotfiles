@@ -60,7 +60,7 @@ plugins:
     - orca-status
     - japanese-prose-lint
     - rtk-rewrite
-_config_version: 51
+_config_version: 54
 
 # ── Security ──────────────────────────────────────────────────────────
 # Secret redaction is ON by default — strings that look like API keys,

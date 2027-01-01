@@ -69,5 +69,6 @@
   },
   "enabledPlugins": {
     "tokeneconomizer@tokeneconomizer": true
-  }
+  },
+  "mouse": false
 }

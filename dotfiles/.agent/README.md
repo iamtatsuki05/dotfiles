@@ -48,7 +48,7 @@ zsh dotfiles/.agent/sync.sh
 
 ## DeepSeek Harness / Pi
 
-[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) uses the canonical ID `deepseek` and the `dsh` binary. [Pi](https://github.com/earendil-works/pi) uses `pi`. Native integrations are verified with DSH `0.2.0-rc.2`, Pi `1.1.0`, and RTK `0.51.0`; both mise definitions pin these versions and use Node.js 24.
+[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) uses the canonical ID `deepseek` and the `dsh` binary. [Pi](https://github.com/earendil-works/pi) uses `pi`. Native integrations are verified with DSH `0.2.0-rc.2`, Pi `1.10.0`, and RTK `0.51.0`; both mise definitions pin these versions and use Node.js 24.
 
 ```sh
 mise install npm:@deepseek-ai/dsh npm:@earendil-works/pi-coding-agent

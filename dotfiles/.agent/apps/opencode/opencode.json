@@ -8,6 +8,13 @@
     "~/.config/opencode/AGENTS.md"
   ],
   "model": "opencode-go/kimi-k2.6",
+  "agent": {
+    "gemini-ultra": {
+      "description": "Gemini 4 Hydrogen on the Google AI Ultra plan",
+      "mode": "primary",
+      "model": "google-ai-plan/gemini-4-hydrogen"
+    }
+  },
   "provider": {
     "opencode-go": {
       "options": {

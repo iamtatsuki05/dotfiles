@@ -26,7 +26,7 @@ and remove its declaration here if it is no longer managed.
 | [@juanibiapina/pi-powerbar](https://github.com/juanibiapina/pi-powerbar) | 0.16.0 | Terminal status bar |
 
 The subagent pin supports Pi >=0.84.0, including the installed pi-gui 1.0.1
-runtime (Pi 0.87.1) and CLI (Pi 1.1.0). Newer subagent releases require Pi
+runtime (Pi 0.87.1) and CLI (Pi 1.10.0). Newer subagent releases require Pi
 >=1.1.0. Check both hosts before changing pins; a peer dependency range alone
 is not a runtime compatibility test. The LSP adapter requires language servers
 for the languages being inspected; installing the extension does not install
@@ -63,7 +63,7 @@ credentials in the linked repository file.
 
 MCP Adapter uses the existing Pi `mcp.json`. Setup links `mcp-adapter.json` to
 that same user file (under `$PI_CODING_AGENT_DIR`, or `~/.pi/agent`). This keeps
-the GUI's older Pi 0.87.1 on the same definitions as CLI Pi 1.1.0, including
+the GUI's older Pi 0.87.1 on the same definitions as CLI Pi 1.10.0, including
 personal servers already in that file. Setup refuses a missing `mcp.json` or
 a conflicting personal `mcp-adapter.json`. This compatibility link can be
 removed once every host reads Pi's MCP configuration natively (Pi >=0.99).
