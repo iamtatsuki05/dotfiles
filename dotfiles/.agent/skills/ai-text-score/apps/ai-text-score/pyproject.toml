@@ -1,0 +1,58 @@
+[project]
+name = "ai-text-score"
+version = "0.2.0"
+description = "Score a draft's AI-likeness locally with Open Pangram (EditLens) and point at the sentences behind it"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "torch>=2.2",
+  "transformers>=4.56",
+  "safetensors>=0.4",
+  "huggingface_hub>=0.24",
+  "emoji>=2.10",
+  "markitdown[docx,pdf,pptx,xlsx]>=0.1",
+]
+
+[dependency-groups]
+dev = [
+  "peft>=0.11",
+  "pytest>=8.4",
+  "python-docx>=1.1",
+  "mypy>=1.13",
+  "ruff>=0.8",
+]
+# Building training data locally; Colab stages install their own packages.
+train = [
+  "datasets>=3.0",
+  "pyarrow>=17",
+]
+
+[project.scripts]
+ai-text-score = "ai_text_score.cli:main"
+
+[build-system]
+requires = ["hatchling>=1.27.0"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "analysis", "training"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+# Japanese prose in strings and comments uses full-width punctuation on purpose.
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+mypy_path = "src:analysis:training"
+files = ["src", "tests", "tools", "analysis", "training"]
+
+[[tool.mypy.overrides]]
+module = ["transformers.*", "peft.*", "safetensors.*", "emoji.*", "markitdown.*", "docx.*", "datasets.*", "pyarrow.*", "vllm.*"]
+ignore_missing_imports = true

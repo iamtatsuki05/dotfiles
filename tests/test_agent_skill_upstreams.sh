@@ -20,7 +20,7 @@ test_check_validates_registered_upstreams() {
   local output
   output="$(python3 "$SCRIPT" check)"
 
-  assert_contains_text "$output" "registered upstream skills: 28"
+  assert_contains_text "$output" "registered upstream skills: 29"
   assert_not_contains_text "$output" "modern-web-guidance"
   [[ ! -e "$REPO_ROOT/dotfiles/.agent/skills/modern-web-guidance" ]] || fail "removed skill still exists"
   assert_contains_text "$output" "html-plan"
@@ -56,6 +56,7 @@ test_check_validates_registered_upstreams() {
   assert_contains_text "$output" "create-plugin"
   assert_contains_text "$output" "teaching"
   assert_contains_text "$output" "imozuru"
+  assert_contains_text "$output" "addyosmani-agent-skills"
   assert_contains_text "$output" "notion-cli"
 }
 
@@ -469,6 +470,7 @@ test_security_prompt_all_generates_prompts_for_registered_skills() {
       --latest-commit html-plan=3131313131313131313131313131313131313131 \
       --latest-commit teaching=3030303030303030303030303030303030303030 \
       --latest-commit imozuru=3535353535353535353535353535353535353535 \
+      --latest-commit addyosmani-agent-skills=3636363636363636363636363636363636363636 \
       --latest-commit notion-cli=3434343434343434343434343434343434343434
   )"
 
@@ -530,6 +532,7 @@ test_apply_update_all_latest_dry_run_requires_review_dir_and_plans_each_skill() 
   print -r -- "reviewed create-plugin" > "$report_dir/create-plugin.md"
   print -r -- "reviewed teaching" > "$report_dir/teaching.md"
   print -r -- "reviewed imozuru" > "$report_dir/imozuru.md"
+  print -r -- "reviewed addyosmani-agent-skills" > "$report_dir/addyosmani-agent-skills.md"
   print -r -- "reviewed notion-cli" > "$report_dir/notion-cli.md"
   print -r -- "reviewed html-plan" > "$report_dir/html-plan.md"
 
@@ -567,6 +570,7 @@ test_apply_update_all_latest_dry_run_requires_review_dir_and_plans_each_skill() 
       --latest-commit html-plan=3131313131313131313131313131313131313131 \
       --latest-commit teaching=3030303030303030303030303030303030303030 \
       --latest-commit imozuru=3535353535353535353535353535353535353535 \
+      --latest-commit addyosmani-agent-skills=3636363636363636363636363636363636363636 \
       --latest-commit notion-cli=3434343434343434343434343434343434343434
   )"
 
@@ -801,6 +805,7 @@ EOF'
       --latest-commit html-plan=3131313131313131313131313131313131313131 \
       --latest-commit teaching=3030303030303030303030303030303030303030 \
       --latest-commit imozuru=3535353535353535353535353535353535353535 \
+      --latest-commit addyosmani-agent-skills=3636363636363636363636363636363636363636 \
       --latest-commit notion-cli=3434343434343434343434343434343434343434
   )"
 
@@ -883,6 +888,7 @@ PY
       --latest-commit html-plan=3131313131313131313131313131313131313131 \
       --latest-commit teaching=3030303030303030303030303030303030303030 \
       --latest-commit imozuru=3535353535353535353535353535353535353535 \
+      --latest-commit addyosmani-agent-skills=3636363636363636363636363636363636363636 \
       --latest-commit notion-cli=3434343434343434343434343434343434343434
   )"
   ended_at="$(python3 - <<'PY'
@@ -963,6 +969,7 @@ EOF'
       --latest-commit html-plan=3131313131313131313131313131313131313131 \
       --latest-commit teaching=3030303030303030303030303030303030303030 \
       --latest-commit imozuru=3535353535353535353535353535353535353535 \
+      --latest-commit addyosmani-agent-skills=3636363636363636363636363636363636363636 \
       --latest-commit notion-cli=3434343434343434343434343434343434343434 2>&1
   )"
   local exit_status=$?

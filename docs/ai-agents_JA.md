@@ -140,6 +140,18 @@ CC BY 4.0のライセンス、作者表記、`CITATION.cff`を保持します。
 取得したHTMLは未信頼の実行可能コンテンツとして扱い、取得結果や出所不明のHTMLを動画helperへ渡しません。動画helperは `.story-frames` を削除し、出力を上書きするため、信頼済みの生成HTMLを、機密ファイルやsymlinkのない新規の使い捨てディレクトリで処理してください。明示的な上書き依頼がなければ、新しい出力先を使います。
 追加したskillは新しいAgentの会話で読み込んでください。
 
+## Google AI Ultra で Gemini を使う
+
+[Google の試行提供](https://ai.dev/connect)は 2027年1月9日までです。対象は個人の Google AI Ultra 契約者と、ファミリープランの料金を支払う管理者です。Pro、Plus、共有メンバー、Workspace は対象外です。対象アプリの月間利用枠は Antigravity と別です。各アプリで個別にログインし、同意画面のアプリ名を確認してください。
+
+入力したコードやプロンプト、ツール呼び出し、応答は Google が記録し、製品改善に使う場合があります。機密情報を含む作業には使わないでください。非公式プロキシを経由せず、別料金が発生し得る Gemini API キーと区別してください。
+
+- **Pi** では `pi-account auth-login ultra` を実行し、[Pi のログイン画面](https://docs.pi.dev/latest/subscriptions)で `/login google-ai-ultra`、ブラウザーで承認、`/model` で Google AI Ultra plan のモデルを選択、`/quit` の順に進めます。次回は `pi-account ultra --model google-ai-ultra/gemini-4-hydrogen` で起動できます。ログイン中と Ultra プロファイルでは Billion Context の自動プロキシを停止します。Pi は Google のユーザー ID を保存しないため、この端末での認可を照合します。7日後の再認証などで新しい認可を取得する場合は、`pi-account auth-login ultra --replace` で置き換えを確認してください。T3 との連携を設定済みなら、ログイン後に **Pi (ultra)** が追加されます。
+- **OpenCode** では `opencode auth login google-ai-plan` で Sign in with Google (AI Ultra) を選び、`opencode mini --agent gemini-ultra` を起動します。通常の画面でもエージェント選択から `gemini-ultra` を選べます。モデルは `google-ai-plan/gemini-4-hydrogen` です。既定の Kimi は維持します。
+- **Hermes** では公式 Google プラグインを使い、`hermes-account auth-login google-ai-ultra` の後に `hermes --provider google-ai-ultra -m gemini-4-hydrogen` で起動します。アカウント名はプラグインが付けます。このログイン操作では T3 の登録を変更しません。
+- **OpenClaw** では [Google のログイン](https://docs.openclaw.ai/providers/google-ai-ultra-plan)に `openclaw --profile ultra models auth login --provider google --method oauth --set-default` を使います。以後も `--profile ultra` を付けてください。この専用環境だけで Hydrogen が既定になり、リポジトリにリンクされた通常の設定は変わりません。
+- **T3 Code** では[Pi 連携](https://t3.codes/docs/providers-pi)で公式の Pi を起動します。新しいスレッドで **Pi (ultra)** を選ぶと、そのプロファイルでログインした Gemini モデルを選択できます。表示されない場合は[アカウント連携](#codexantigravitypideepseek-harnesshermes-のアカウント切替)のリンクを確認し、`pi-account list` の後に Settings → Providers で Pi を更新してください。Google が T3 向けに案内する内蔵の **Antigravity** は、別の利用枠で動作します。
+
 ## Mac の作業ディレクトリを Gemini Task につなぐ
 
 作業したいフォルダで `gemini-task` を実行します。Gemini からのツール呼び出しはターミナルに表示され、`y` を入力すると Desktop Commander が Mac 上で実行し、結果を Gemini に返します。起動したフォルダが作業の開始位置です。Mac のユーザー権限で他の場所の読み書きもできます。
@@ -162,6 +174,34 @@ Mac 側では Node.js 22.12 以降、npm、Python 3、uv、Tailscale を使い�
 初回は Tailscale に接続し、このデバイスで Funnel を有効にします。コマンドが表示する HTTPS URL を Gemini ウェブ版の「設定」→「アプリ連携」→「カスタムアプリ」に登録します。承認画面で求められるコードは、ターミナルに表示されたファイルで確認してください。タスクで `@アプリ名` を選んで作業を依頼します。[Google の利用条件と登録手順](https://support.google.com/gemini/answer/17209137)
 
 `Ctrl-C` で接続を閉じます。別のフォルダに移動して同じコマンドを実行すると、登録した URL が新しい作業場所につながります。以前のタスクからも接続できるので、承認前に操作内容を確認してください。認証情報は `~/.config/gemini-task/` に保存されます。接続を解除するには Gemini のカスタムアプリを削除します。
+
+### CLI から Gemini Web の Task に依頼する
+
+Mac で `gemini-task` を起動したまま、別のターミナルで `gemini-task chrome-setup` を実行します。ログイン済みの Chrome プロファイルで `chrome://extensions` を開き、デベロッパー モードで「パッケージ化されていない拡張機能を読み込む」から、出力の `extension` にあるフォルダを選びます。[Chrome の手順](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked)に従ってください。対象のプロファイルは 1 つです。
+
+```bash
+gemini-task login --chrome "Gemini Task On Mac 2"
+gemini-task accounts --json
+gemini-task status --json
+gemini-task models --json
+gemini-task usage --json
+gemini-task run --dry-run --json
+gemini-task run --json < request.txt
+gemini-task run --model helium --effort medium "README の構成を確認してください"
+gemini-task limit --parallel 1
+```
+
+`--chrome` には連携済みアプリの正確な名前を指定します。公開先が起動中の Mac と一致しなければ送信しません。既定のプロファイルは `personal` です。同じ Chrome 内の別の Google アカウントには、たとえば `login --account work --chrome "My Mac" --user 1` を実行し、以降は各コマンドに `--account work` を付けます。`--user` は Google のアカウント番号です。`--email` で本人情報を指定して照合できます。
+
+拡張は `gemini.google.com` に限って CLI 専用のタブを開きます。Chrome の [Native Messaging](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging) でローカルの CLI と接続します。Cookie やパスワードは読み出しません。`~/.config/gemini-task/accounts/名前/chrome.json` に保存するのはメールアドレス照合用のハッシュ、番号、アプリ名です。同じ macOS ユーザーのプロセスは CLI から依頼を送れるため、信頼できるプログラムにだけ操作を許可してください。接続が切れたら拡張アイコンをクリックします。解除するには拡張を削除し、`gemini-task chrome-setup --remove` でホストの登録を消します。元の MCP 設定は維持されます。
+
+拡張を更新した後に `status --json` で `reload_required` が `true` なら、`chrome://extensions` で「Gemini Task on Mac · CLI」の再読み込みボタンを押します。ログインのやり直しは不要です。
+
+`run` の既定は `neon` と `high` です。`--effort` で `low`、`medium`、`high` を指定できます。`--dry-run` はアカウント・接続先・Task のモデルを確認し、依頼は送りません。Task の送信時に思考レベルを指定する非公式の処理には、仕様変更やアカウント制限のリスクがあります。`sent_effort` は送信時の指定、`reported_model` は応答ラベルです。`verification` は一致時に `matched`、強度が分からなければ `unknown`、不一致なら `mismatch` です。実際の計算量は測定できません。`outcome_unknown` の場合は再送前に Gemini で実行状況を確認してください。
+
+`usage` の `used_ratio` は使用割合（1 で上限）です。Chrome ではリセット時刻を画面の表記で返します。`status` で接続設定と実行数を確認し、`limit` でこの Mac のプロファイルごとの上限を設定します。既定は同時に 1 件です。同じファイルへの並列書き込みに注意してください。Google の上限は変わりません。
+
+[Gemini-Web2API v0.2.4](https://github.com/Mag1cFall/Gemini-Web2API/releases/tag/v0.2.4) の専用ファイルを使う場合は、別のプロファイルで `login --account api --storage-state /path/to/storage-state.json` を実行します。初回ビルドに Go が必要です。ファイルにメールアドレスがなければ `--email` を指定します。取り込み元は変更しません。専用のログイン状態は機密情報です。共有やコミットを避けてください。
 
 ## このプロジェクトで Gemini Notebook を使う
 
@@ -369,11 +409,11 @@ agy-account default --clear
 
 - **Codex** は `CODEX_HOME` を分け、ChatGPT のログイン情報、設定、会話履歴をプロファイルごとに保存します。ユーザーとワークスペースの照合には app-server のアカウント API を使います（Codex 0.173.0 で確認）。T3 Code と連携するには `~/.config/codex-account/` を作成し、その中の `t3-settings.json` を `~/.t3/userdata/settings.json` へのシンボリックリンクにします。設定の保存先を変更している場合はパスを読み替えてください。`codex-account list` で登録済みプロファイルを同期し、`codex-account default PROFILE` で T3 の標準 Codex も切り替わります。新規ログインでも個別プロバイダーが追加されます。`--clear` は T3 の以前の設定を復元します。
 - **Antigravity** は agy 1.5.18 以降の個人 Google アカウントに対応します。名前付きで起動した agy とその子プロセスには、専用の `HOME` と XDG ディレクトリを設定します。`~/.gitconfig` などを参照するツールもこのプロファイルの設定を使います。一覧で確認するのは保存済みログインの本人情報です。Google 側で失効した場合は再ログインしてください。同じログインを T3 で使うには、Codex と同じ手順で `agy-account` ディレクトリに `t3-settings.json` へのリンクを作成します。`agy-account list` を実行すると、新しい T3 スレッドで **Antigravity (プロファイル名)** を選べます。各プロバイダーは `agy-account PROFILE acp --stdio` をローカルで起動し、登録済みの本人情報を照合します。以降の新規ログインは自動で同期されます。T3 標準の Antigravity は独自のログインを使います。[T3 のローカル ACP コマンド](https://t3.codes/docs/providers-acp#add-an-agent)
-- **Pi** は `pi-account` で使います。専用の `PI_CODING_AGENT_DIR` を作り、`~/.pi/agent` の拡張や設定はリンクで共有し、`auth.json` だけをプロファイルごとに分けます。`settings.json` は既定モデルの選択が書き込まれるため、初回にコピーしてプロファイルごとに持たせます。`pi-account auth-login PROFILE` で Pi が起動するので、`/login` で ChatGPT か Claude を選び、`/quit` で終了します。1 つのプロファイルに登録できるサブスクリプションのログインは 1 つだけです。ChatGPT はトークンに含まれるアカウント ID（Pi の `openai` ログインではユーザー ID）で照合し、Claude は Anthropic の OAuth プロファイル API で照合します。後者は Pi の実機では未確認です。T3 と連携するには、Codex と同じ手順で `pi-account` ディレクトリに `t3-settings.json` へのリンクを作成します。`pi-account list` を実行すると、T3 の Pi ドライバーに **Pi (プロファイル名)** が追加されます。この経路では起動時の照合は行われないため、一覧で状態を確認してください。
+- **Pi** は `pi-account` で使います。専用の `PI_CODING_AGENT_DIR` を作り、`~/.pi/agent` の拡張や設定はリンクで共有し、`auth.json` だけをプロファイルごとに分けます。`settings.json` は既定モデルの選択が書き込まれるため、初回にコピーしてプロファイルごとに持たせます。`pi-account auth-login PROFILE` で Pi が起動するので、`/login` で ChatGPT、Claude、[Google AI Ultra](#google-ai-ultra-で-gemini-を使う) のいずれかを選び、`/quit` で終了します。1 つのプロファイルに登録できるサブスクリプションのログインは 1 つだけです。ChatGPT はトークンに含まれるアカウント ID（Pi の `openai` ログインではユーザー ID）で照合し、Claude は Anthropic の OAuth プロファイル API で照合します。後者は Pi の実機では未確認です。T3 と連携するには、Codex と同じ手順で `pi-account` ディレクトリに `t3-settings.json` へのリンクを作成します。`pi-account list` を実行すると、T3 の Pi ドライバーに **Pi (プロファイル名)** が追加されます。この経路では起動時の照合は行われないため、一覧で状態を確認してください。
 - **DeepSeek Harness (dsh)** は `dsh-account` で使います。専用の `DSH_HOME` を作り、`~/.dsh` の内容はリンクで共有し、`.credentials.yaml` だけを分けます。`dsh-account auth-login PROFILE` は `dsh web` を起動するので、Settings で ChatGPT か Claude にログインし、Ctrl-C で終了します。照合には PyYAML が必要です。同じく `dsh-account` ディレクトリに `t3-settings.json` へのリンクを作成すると、T3 では `dsh-account PROFILE --profile acp` をローカルの ACP コマンドとして起動し、登録済みの本人情報を照合します。
-- **Hermes Agent** は Hermes 自身の認証プールに複数のログインを持てるため、プロファイルを分けません。`hermes-account auth-login LABEL openai-codex|anthropic` は `hermes auth add` で OAuth ログインを追加し、`hermes-account list` は `hermes auth list` を実行します。`~/.config/hermes-account/t3-settings.json` を T3 の設定ファイルへのシンボリックリンクにしておくと、いずれのコマンドでも T3 に **Hermes** が 1 つ登録されます。複数ログインの切り替えと上限時の待機は Hermes のローテーション設定に従います。
+- **Hermes Agent** は Hermes 自身の認証プールに複数のログインを持てるため、プロファイルを分けません。`hermes-account auth-login LABEL openai-codex|anthropic` は `hermes auth add` で OAuth ログインを追加し、`hermes-account list` は `hermes auth list` を実行します。`~/.config/hermes-account/t3-settings.json` を T3 の設定ファイルへのシンボリックリンクにしておくと、この 2 つのコマンドで T3 に **Hermes** が 1 つ登録されます。複数ログインの切り替えと上限時の待機は Hermes のローテーション設定に従います。
 
-T3 から直接起動する Pi と Hermes には、T3 の環境にある `ANTHROPIC_API_KEY` や `OPENAI_API_KEY` がそのまま渡ります。サブスクリプションだけで使う場合は、T3 の環境にこれらの API キーを置かないでください。
+T3 から直接起動する Pi と Hermes には、T3 の環境にある `ANTHROPIC_API_KEY`、`OPENAI_API_KEY`、`GEMINI_API_KEY`、`GOOGLE_API_KEY` がそのまま渡ります。サブスクリプションだけで使う場合は、T3 の環境にこれらの API キーを置かないでください。
 
 Pi、dsh、Hermes で Claude のサブスクリプションを使う場合は、Anthropic の利用規約で第三者製ツールからのサブスクリプション利用が認められているかを、各自で確認してください。
 

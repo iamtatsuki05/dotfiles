@@ -6,7 +6,7 @@ import subprocess
 from agent_account_settings import update_t3
 
 PROVIDERS = {"openai-codex", "anthropic"}
-USAGE = "Usage: hermes-account auth-login LABEL openai-codex|anthropic | list"
+USAGE = "Usage: hermes-account auth-login LABEL openai-codex|anthropic | auth-login google-ai-ultra | list"
 T3_KEY = "hermes-account"
 T3_INSTANCE = {
     "driver": "acpRegistry", "displayName": "Hermes",
@@ -34,6 +34,9 @@ def main(arguments, directory, validate_name):
         subprocess.run(["hermes", "auth", "add", provider, "--type", "oauth",
                         f"--label={validate_name(label)}"], check=True)
         sync_t3(directory)
+    elif arguments == ["auth-login", "google-ai-ultra"]:
+        # Google's plugin assigns its own account label.
+        subprocess.run(["hermes", "auth", "add", "google-ai-ultra"], check=True)
     elif arguments == ["list"]:
         subprocess.run(["hermes", "auth", "list"], check=True)
         sync_t3(directory)

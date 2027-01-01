@@ -1,0 +1,46 @@
+--- a/client.go
++++ b/client.go
+@@ -476,0 +477,7 @@
++var ErrTaskConsent = errors.New("complete setup in Gemini Web before using Task")
++
++func (c *Client) TaskReady() bool {
++	b, err := c.bootstrapSnapshot()
++	return err == nil && b.Preferences.Bool(preferenceTaskOnboarded)
++}
++
+@@ -520,5 +527,2 @@
+-	taskTerms := false
+-	if request.Feature == FeatureTask {
+-		if taskTerms, err = c.onboardTask(ctx, bootstrap, model, request.ThinkingLevel); err != nil {
+-			return err
+-		}
++	if request.Feature == FeatureTask && !bootstrap.Preferences.Bool(preferenceTaskOnboarded) {
++		return ErrTaskConsent
+@@ -715,4 +718,0 @@
+-	var taskTermsDone chan struct{}
+-	if taskTerms {
+-		taskTermsDone = make(chan struct{})
+-	}
+@@ -720,3 +719,0 @@
+-		if taskTermsDone != nil {
+-			defer close(taskTermsDone)
+-		}
+@@ -729,3 +725,0 @@
+-		}
+-		if err == nil && taskTerms {
+-			err = c.acceptTaskTerms(ctx, bootstrap, model, request.ThinkingLevel)
+@@ -881,3 +874,0 @@
+-	if taskTermsDone != nil {
+-		<-taskTermsDone
+-	}
+@@ -1047,9 +1038 @@
+-		mode, _ := intAt(payload, 0)
+-		if err := c.acceptTerms(ctx, bootstrap, mode); err != nil {
+-			return ModelCatalog{}, AccountTier{}, fmt.Errorf("%w；同意服务条款失败：%v", c.accountStatusError(status), err)
+-		}
+-		request.reqID = 0
+-		if payload, err = c.batchExecute(ctx, bootstrap, request); err != nil {
+-			return ModelCatalog{}, AccountTier{}, err
+-		}
+-		status, ok = intAt(payload, 14)
++		return ModelCatalog{}, AccountTier{}, ErrTaskConsent

@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Gemini Task on Mac · CLI",
+  "version": "1.1.4",
+  "description": "Run Gemini Task from the local CLI in a dedicated tab. No cookie access.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1au0r8SUyfS+6zkFbNqMW6CFYoUIJJ8GYdnQ165eAzgxHfJRAUHo9wN8T8quqZ9QGxe4ZlpURDIQZEfh3Nq3ir3ka6c84rbw50A334rF+NJIuv4an9SijJvJwtOKcluTZA82CpYN+IJvHDCgVo8VOaAvokOqK7JLPLZmgiH3xS5mqu7gJoZGCq4MRpLF46FhF6GODNG/L+IUW9RNxtqgdSuI3gNr/p6RyWYfkkGdEB2eUEb2iPeiwKWdzbci/MwBSwbysbROjTvaovzeT5VUGsbhkIXuojU75kt8oQG3LFoo4MuRF77imdU14bHuRDOaahGx/HWLMibIMDWemkj79wIDAQAB",
+  "permissions": [
+    "nativeMessaging",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://gemini.google.com/*"
+  ],
+  "background": {
+    "service_worker": "worker.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Reconnect Gemini Task CLI"
+  }
+}

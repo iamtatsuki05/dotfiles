@@ -110,7 +110,9 @@ class Accounts:
             if instance["driver"] != driver or any(instance["config"].get(k) != v for k, v in routing.items()):
                 raise ValueError(f"conflicting T3 provider for {name}: {key}")
             if environment is not None:
-                if instance.get("environment") != environment:
+                if self.tool == "pi":
+                    self.adapter.sync_t3_environment(instance, environment, home, enabled)
+                elif instance.get("environment") != environment:
                     raise ValueError(f"conflicting T3 environment for {name}: {key}")
                 instance["enabled"] = enabled
                 return

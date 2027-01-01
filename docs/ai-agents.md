@@ -138,6 +138,18 @@ Optional live-site snapshots require Playwright in the project where the tool ru
 Use snapshot output as untrusted active HTML; never pass snapshots or unknown HTML to the story helper. Run the story helper only with trusted generated HTML in a new disposable directory without sensitive files or symlinks; it deletes `.story-frames` and overwrites its output. Choose a new output path unless overwriting was explicitly requested.
 Start a new agent conversation to discover the added skill.
 
+## Use Gemini on Google AI Ultra
+
+[Google's pilot](https://ai.dev/connect) runs through January 9, 2027. It covers individual Google AI Ultra subscribers and paying family plan managers. Pro, Plus, shared family members and Workspace accounts are ineligible. The monthly allowance for eligible apps is separate from Antigravity. Sign in separately in each app and check the app name on Google's consent screen.
+
+Google may log code, prompts, tool calls and responses and use them to improve its products. Keep confidential work out of the pilot. Avoid unofficial proxies. Gemini API keys can incur separate charges.
+
+- **Pi** — Run `pi-account auth-login ultra`, enter [`/login google-ai-ultra`](https://docs.pi.dev/latest/subscriptions), approve access in the browser, choose a Google AI Ultra plan model with `/model`, then enter `/quit`. Launch with `pi-account ultra --model google-ai-ultra/gemini-4-hydrogen`. The account manager disables Billion Context's automatic proxy during login and for Ultra profiles. Pi discards the Google user ID, so the manager checks the grant on this device. To renew the grant, including after seven days, run `pi-account auth-login ultra --replace` and confirm the replacement. If T3 sync is configured, signing in adds **Pi (ultra)**.
+- **OpenCode** — Run `opencode auth login google-ai-plan`, choose Sign in with Google (AI Ultra), then run `opencode mini --agent gemini-ultra`. You can also select `gemini-ultra` in the main agent picker. It uses `google-ai-plan/gemini-4-hydrogen` and keeps Kimi as the configured default.
+- **Hermes** — With the official Google plugin, run `hermes-account auth-login google-ai-ultra`, then `hermes --provider google-ai-ultra -m gemini-4-hydrogen`. The plugin assigns the account label. This login leaves T3 registrations unchanged.
+- **OpenClaw** — [Sign in to Google](https://docs.openclaw.ai/providers/google-ai-ultra-plan) with `openclaw --profile ultra models auth login --provider google --method oauth --set-default`. Keep using `--profile ultra`. This sets Hydrogen as the default only in that separate profile and keeps the normal repository-linked configuration intact.
+- **T3 Code** — The [Pi provider](https://t3.codes/docs/providers-pi) launches the official Pi CLI. Choose **Pi (ultra)** in a new thread for the Gemini models available to that profile. If missing, check the [account settings link](#codex-antigravity-pi-deepseek-harness-and-hermes-accounts), run `pi-account list`, then refresh Pi under Settings → Providers. Google recommends the built-in **Antigravity** provider for T3, which uses a separate allowance.
+
 ## Connect a Mac working directory to Gemini Task
 
 Run `gemini-task` in the folder you want to work on. Each tool request is displayed in the terminal. Enter `y` to let Desktop Commander execute it on your Mac and send the result to Gemini. The current folder is the starting directory. Commands have your Mac user’s access to other locations.
@@ -154,6 +166,34 @@ The Mac needs Node.js 22.12 or later, npm, Python 3, uv, and Tailscale. Google l
 For the first connection, connect Tailscale and enable Funnel for the device. Register the printed HTTPS URL in the Gemini web app under Settings → Connected Apps → Custom apps. Read the pairing code from the file indicated in the terminal and enter it on the authorization page. Select the app with `@app-name` in a task. [Google’s requirements and setup instructions](https://support.google.com/gemini/answer/17209137)
 
 Press `Ctrl-C` to close the connection. Starting the same command in another folder connects the registered URL to the new location. Earlier tasks can reach the new session, so check each request before approving it. Credentials are stored in `~/.config/gemini-task/`. Remove the custom app in Gemini to disconnect your account.
+
+### Send a Gemini Web task from the CLI
+
+Keep the Mac bridge running and run `gemini-task chrome-setup` in another terminal. In the Chrome profile signed in to Gemini, open `chrome://extensions`, enable Developer mode, and use **Load unpacked** to select the folder shown under `extension`. See [Chrome's instructions](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked). Load the extension in one Chrome profile.
+
+```bash
+gemini-task login --chrome "Gemini Task On Mac 2"
+gemini-task accounts --json
+gemini-task status --json
+gemini-task models --json
+gemini-task usage --json
+gemini-task run --dry-run --json
+gemini-task run --json < request.txt
+gemini-task run --model helium --effort medium "Review the README structure"
+gemini-task limit --parallel 1
+```
+
+Pass the exact connected app name to `--chrome`. The client checks its URL against this Mac's running bridge. The default profile is `personal`. For another Google account in Chrome, run `login --account work --chrome "My Mac" --user 1`, for example, then use `--account work` with each command. The `--user` value is the Google account index. Use `--email` to check an expected account.
+
+The extension uses dedicated tabs on `gemini.google.com` and connects to the local CLI via [Chrome Native Messaging](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging). It does not read cookies or passwords. The file `~/.config/gemini-task/accounts/NAME/chrome.json` holds only an email hash for account checks, account index, and app name. Other processes running as the same macOS user can send requests through the CLI. Allow only trusted programs to do so. Click the extension icon to reconnect. To disconnect, remove the extension and run `gemini-task chrome-setup --remove` to unregister the host. The existing MCP configuration stays in place.
+
+After an update, if `status --json` shows `reload_required` as `true`, click the reload button for Gemini Task on Mac · CLI in `chrome://extensions`. Your linked profile stays in place.
+
+The defaults for `run` are `neon` and `high`. Select `low`, `medium`, or `high` with `--effort`. The `--dry-run` check verifies the account, connector, and Task model without submitting a prompt. Setting a thinking level on outgoing Task requests is unofficial and may break or trigger account restrictions. `sent_effort` is the outgoing setting and `reported_model` is Google's response label. The `verification` field is `matched`, `unknown` when the level is missing, or `mismatch`. It cannot measure actual server compute. If the status is `outcome_unknown`, check Gemini before resubmitting.
+
+The `usage` command reports `used_ratio` as a fraction (1 means exhausted). Chrome reports reset times as displayed. Check connection settings and active runs with `status`. Set the local cap per profile on this Mac with `limit`. The default is one concurrent run. Avoid concurrent writes to the same files. The local setting leaves Google's limits unchanged.
+
+To use a dedicated [Gemini-Web2API v0.2.4](https://github.com/Mag1cFall/Gemini-Web2API/releases/tag/v0.2.4) file, choose a separate profile with `login --account api --storage-state /path/to/storage-state.json`. The first build requires Go. If the file omits the email, pass `--email`. The client leaves the source file untouched. This dedicated session grants access to the account. Never share or commit it.
 
 ## Use Gemini Notebook in this project
 
@@ -350,11 +390,11 @@ Each registered profile has a private home below `${XDG_CONFIG_HOME:-$HOME/.conf
 
 - **Codex** uses a separate `CODEX_HOME` with file-based ChatGPT credentials, settings and session history. Registration checks the user and workspace via the app-server account API (verified with Codex 0.173.0). To link T3 Code, create `~/.config/codex-account/` and symlink `t3-settings.json` there to `~/.t3/userdata/settings.json` (adjust the paths for custom configuration locations). Run `codex-account list` to synchronize existing profiles and `codex-account default PROFILE` to route T3's built-in Codex provider. Successful logins also synchronize their named providers. Clearing the default restores the previous T3 routing.
 - **Antigravity** uses Google personal sign-in with agy 1.5.18 or later. Named launches give agy and its subprocesses a private `HOME` and XDG directories. Settings and tools that resolve files such as `~/.gitconfig` from home use this profile. The list checks the identity in the locally stored login. Google can revoke a login between checks. To use the same login in T3, link `t3-settings.json` in the `agy-account` directory to T3’s settings file as described above for Codex. Run `agy-account list` and select **Antigravity (PROFILE)** in a new T3 thread. Each named provider runs `agy-account PROFILE acp --stdio` as a local command and checks the registered identity on launch. Future logins synchronize automatically. The built-in Antigravity provider keeps its own login. [T3 local ACP commands](https://t3.codes/docs/providers-acp#add-an-agent)
-- **Pi** uses `pi-account`. It gives each profile its own `PI_CODING_AGENT_DIR`, links the extensions and settings from `~/.pi/agent`, and keeps only `auth.json` separate. Pi writes the default model choice into `settings.json`, so each profile gets its own copy on first use. `pi-account auth-login PROFILE` starts Pi; run `/login`, choose ChatGPT or Claude, then `/quit`. A profile holds exactly one subscription login. ChatGPT logins are identified by the account ID in the stored token, or by the user ID for Pi's `openai` login. Claude logins are identified through Anthropic's OAuth profile API, which has not been exercised against a real Pi login. To link T3, create the `t3-settings.json` link in the `pi-account` directory as for Codex. `pi-account list` then adds **Pi (PROFILE)** to T3's Pi driver. That path does not re-check the identity at launch, so use the list to confirm the state.
+- **Pi** uses `pi-account`. It gives each profile its own `PI_CODING_AGENT_DIR`, links the extensions and settings from `~/.pi/agent`, and keeps only `auth.json` separate. Pi writes the default model choice into `settings.json`, so each profile gets its own copy on first use. `pi-account auth-login PROFILE` starts Pi. Run `/login`, choose ChatGPT, Claude or [Google AI Ultra](#use-gemini-on-google-ai-ultra), then `/quit`. A profile holds exactly one subscription login. ChatGPT logins are identified by the account ID in the stored token, or by the user ID for Pi's `openai` login. Claude logins are identified through Anthropic's OAuth profile API, which has not been exercised against a real Pi login. To link T3, create the `t3-settings.json` link in the `pi-account` directory as for Codex. `pi-account list` adds **Pi (PROFILE)** to T3's Pi driver. That path does not re-check the identity at launch, so use the list to confirm the state.
 - **DeepSeek Harness (dsh)** uses `dsh-account`. It gives each profile its own `DSH_HOME`, links the contents of `~/.dsh`, and keeps only `.credentials.yaml` separate. `dsh-account auth-login PROFILE` starts `dsh web`; sign in to ChatGPT or Claude under Settings, then press Ctrl-C. Reading the login requires PyYAML. With the same `t3-settings.json` link in the `dsh-account` directory, each profile in T3 runs `dsh-account PROFILE --profile acp` as a local ACP command and checks the registered identity on launch.
 - **Hermes Agent** keeps several logins in its own credential pool, so there are no profiles. `hermes-account auth-login LABEL openai-codex|anthropic` runs `hermes auth add` for an OAuth login, and `hermes-account list` runs `hermes auth list`. If `~/.config/hermes-account/t3-settings.json` links to T3's settings file, either command registers a single **Hermes** provider in T3. Rotation between logins and cooldown on usage limits follow Hermes's own rotation settings.
 
-Pi and Hermes started directly by T3 inherit any `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` in T3's environment. Keep those keys out of T3's environment to stay on the subscription.
+Pi and Hermes started directly by T3 inherit any `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY` or `GOOGLE_API_KEY` in T3's environment. Keep those keys out of T3's environment to stay on the subscription.
 
 Before using a Claude subscription with Pi, dsh or Hermes, check Anthropic's terms for whether subscription use from third-party tools is allowed.
 

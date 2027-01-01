@@ -21,7 +21,7 @@ UNSHARED_SUFFIXES = (".lock", ".tmp", ".pid")
 CLAUDE_PROFILE_URL = "https://api.anthropic.com/api/oauth/profile"
 CLAUDE_CACHE = ".account-claude-identity.json"
 OPENAI_CLAIM = "https://api.openai.com/auth"
-SUBSCRIPTION_MESSAGE = "profile must hold exactly one ChatGPT or Claude subscription login"
+SUBSCRIPTION_MESSAGE = "profile must hold exactly one supported subscription login"
 
 
 def environment(home_variable: str, home: Path, removed: set[str]) -> dict[str, str]:

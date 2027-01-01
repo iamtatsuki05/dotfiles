@@ -38,7 +38,7 @@ opencode = "latest"
 "npm:openclaw" = "latest"
 "npm:@xai-official/grok" = "latest"
 "npm:@deepseek-ai/dsh" = "0.2.0-rc.2"
-"npm:@earendil-works/pi-coding-agent" = "1.1.0"
+"npm:@earendil-works/pi-coding-agent" = "1.10.0"
 # infra
 "npm:cf" = "latest"
 docker-cli = "latest"

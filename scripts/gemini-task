@@ -150,6 +150,7 @@ def desktop_commander(cache):
     version = "0.3.5"
     target = cache / f"desktop-commander-{version}"
     entry = Path("node_modules/@wonderwhy-er/desktop-commander/dist/index.js")
+    sdk = Path("node_modules/@modelcontextprotocol/sdk/package.json")
     if not target.exists():
         with tempfile.TemporaryDirectory(dir=cache) as temporary:
             staging = Path(temporary) / "install"
@@ -160,18 +161,26 @@ def desktop_commander(cache):
                  f"@wonderwhy-er/desktop-commander@{version}"],
                 cwd=staging, check=True,
             )
-            if not (staging / entry).is_file():
-                raise RuntimeError("npm did not install the Desktop Commander entry point.")
+            if not all((staging / path).is_file() for path in (entry, sdk)):
+                raise RuntimeError("npm did not install Desktop Commander and its dependencies.")
             staging.rename(target)
-    if not (target / entry).is_file():
-        raise RuntimeError(f"Incomplete Desktop Commander installation in {target}.")
+    if not all((target / path).is_file() for path in (entry, sdk)):
+        raise RuntimeError(
+            f"Incomplete Desktop Commander installation in {target}. Remove it and run again.")
     return target / entry
 
 
 def main():
+    if len(sys.argv) > 1 and not sys.argv[1].startswith("-"):
+        import gemini_task_web
+
+        if sys.argv[1] in gemini_task_web.COMMANDS:
+            raise SystemExit(gemini_task_web.main(sys.argv[1:]))
     parser = argparse.ArgumentParser(description=__doc__, epilog=(
         "First connect Tailscale and enable Funnel for your device. "
-        "Register the displayed /mcp URL as a Gemini custom app. Ctrl-C ends the session."
+        "Register the displayed /mcp URL as a Gemini custom app. Ctrl-C ends the session. "
+        "Web client: gemini-task {chrome-setup,login,accounts,models,usage,run,status,limit} --help. "
+        "Example: gemini-task run --json < request.txt"
     ))
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--docs", action="store_true",

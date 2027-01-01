@@ -2792,6 +2792,49 @@
         "last_reviewed_at": "2026-12-22T04:28:30+00:00",
         "review_report": ".agent/work/sessions/2026-12-22-131948-upstream-refresh-claude/reviews/imozuru.md"
       }
+    },
+    {
+      "id": "addyosmani-agent-skills",
+      "description": "Observability, accessibility audit and performance optimization skills from Addy Osmani's agent-skills.",
+      "repository": "https://github.com/addyosmani/agent-skills.git",
+      "branch": "main",
+      "pinned_commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "mappings": [
+        {
+          "source_path": "skills/observability-and-instrumentation",
+          "local_path": "dotfiles/.agent/skills/observability-and-instrumentation"
+        },
+        {
+          "source_path": "LICENSE",
+          "local_path": "dotfiles/.agent/skills/observability-and-instrumentation/LICENSE"
+        },
+        {
+          "source_path": "skills/accessibility-engineering",
+          "local_path": "dotfiles/.agent/skills/accessibility-engineering"
+        },
+        {
+          "source_path": "LICENSE",
+          "local_path": "dotfiles/.agent/skills/accessibility-engineering/LICENSE"
+        },
+        {
+          "source_path": "skills/performance-optimization",
+          "local_path": "dotfiles/.agent/skills/performance-optimization"
+        },
+        {
+          "source_path": "LICENSE",
+          "local_path": "dotfiles/.agent/skills/performance-optimization/LICENSE"
+        }
+      ],
+      "source_url": "https://github.com/addyosmani/agent-skills/tree/702dac3bb2282d8c88c003acb15070e21331cd08/skills",
+      "provenance_note": "Only three skills without local equivalents are vendored, unmodified with the MIT license. The accessibility audit script fetches pinned axe-core and pa11y through npx at run time. References to non-vendored skills from the same pack are left as-is.",
+      "local_tree_sha256": "b447553e4fe92ac0e3ea257a48188b9f6e9ae5a3d210498435efdd569f501ab5",
+      "security_review": {
+        "status": "reviewed",
+        "review_agent": "claude-code",
+        "last_reviewed_commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
+        "last_reviewed_at": "2026-12-27T07:54:51+00:00",
+        "review_report": ".agent/work/sessions/2026-12-27-164546-upstream-refresh-claude/reviews/addyosmani-agent-skills.md"
+      }
     }
   ]
 }

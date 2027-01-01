@@ -167,6 +167,11 @@ def claude(refresh="refresh-1", expires=1):
     return {"type": "oauth", "access": "claude-access", "refresh": refresh, "expires": expires}
 
 
+def google_plan(**extra):
+    return {"type": "oauth", "access": "google-access", "refresh": "google-refresh", "expires": LIVE,
+            "dpopKey": {"kty": "EC", "crv": "P-256", "x": "x", "y": "y", "d": "private"}, **extra}
+
+
 LIVE = 2 ** 53
 
 
@@ -204,6 +209,32 @@ class HarnessCredentialTest(unittest.TestCase):
     def test_chatgpt_token_without_account_is_not_identified(self):
         self.write_pi({"openai": {"type": "oauth", "access": "not-a-jwt", "refresh": "r", "expires": 1}})
         self.assertIsNone(pi_account_provider.identity(self.home))
+
+    def test_pi_ultra_pins_the_grant_and_excludes_api_keys_and_proxy(self):
+        self.write_pi({"google-ai-ultra": google_plan()})
+        initial = pi_account_provider.identity(self.home)
+        self.assertRegex(initial, r"^[0-9a-f]{64}$")
+        self.write_pi({"google-ai-ultra": google_plan(access="renewed", dpopNonce="new")})
+        self.assertEqual(pi_account_provider.identity(self.home), initial)
+        self.write_pi({"google-ai-ultra": google_plan(refresh="other")})
+        self.assertNotEqual(pi_account_provider.identity(self.home), initial)
+        with patch.dict("os.environ", {"GOOGLE_API_KEY": "x", "GEMINI_API_KEY": "x",
+                                       "BILI_NATIVE_PI": "1", "BILI_PROVIDER_REWRITES": "{}"}, clear=True):
+            self.assertEqual(pi_account_provider.environment(self.home), {
+                "PI_CODING_AGENT_DIR": str(self.home), "BILI_NATIVE_PI": "0"})
+
+    def test_pi_ultra_rejects_incomplete_or_mixed_logins_and_is_not_available_in_dsh(self):
+        for login in (google_plan(dpopKey={}), google_plan(refresh=""), google_plan(expires=None)):
+            self.write_pi({"google-ai-ultra": login})
+            self.assertIsNone(pi_account_provider.identity(self.home))
+        for stored in ({"google-ai-ultra": {"type": "api_key", "key": "x"}},
+                       {"google-ai-ultra": google_plan(), "openai": chatgpt_api()}):
+            self.write_pi(stored)
+            with self.assertRaises(ValueError):
+                pi_account_provider.identity(self.home)
+        self.write_dsh({"google-ai-ultra": google_plan()})
+        with self.assertRaises(ValueError):
+            dsh_account_provider.identity(self.home)
 
     def test_profile_must_hold_exactly_one_supported_subscription(self):
         for stored in (
@@ -316,6 +347,7 @@ class HarnessCredentialTest(unittest.TestCase):
             pi_account_provider.login(self.home)
         self.assertEqual(run.call_args.args[0], ["pi"])
         self.assertEqual(run.call_args.kwargs["env"]["PI_CODING_AGENT_DIR"], str(self.home))
+        self.assertEqual(run.call_args.kwargs["env"]["BILI_NATIVE_PI"], "0")
         with patch.object(dsh_account_provider, "BASE", self.root / "base"), \
                 patch.object(dsh_account_provider.subprocess, "Popen") as popen:
             dsh_account_provider.login(self.home)
@@ -390,6 +422,51 @@ class HarnessAccountTest(unittest.TestCase):
                        "commandArgs": [str(script), "dsh", "work", "--profile", "acp"]},
             "environment": [{"name": "XDG_CONFIG_HOME", "value": str(directory.parent), "sensitive": False}],
         })
+
+    def test_pi_ultra_syncs_a_direct_pi_instance_and_handles_profile_replacement(self):
+        directory = self.link("pi")
+        accounts = Accounts("pi", pi_account_provider, directory)
+
+        def login(home):
+            (home / "auth.json").write_text(json.dumps({"google-ai-ultra": google_plan()}))
+
+        with patch.object(pi_account_provider, "login", side_effect=login):
+            accounts.login("ultra")
+            accounts.list_profiles()
+        home = directory / "accounts/ultra/home"
+        key, = self.providers().keys() - {"pi"}
+        base = [{"name": "PI_CODING_AGENT_DIR", "value": str(home), "sensitive": False}]
+        direct = [
+            *base,
+            {"name": "BILI_NATIVE_PI", "value": "0", "sensitive": False},
+            {"name": "BILI_PROVIDER_REWRITES", "value": "{}", "sensitive": False},
+        ]
+        self.assertEqual(self.providers()[key], {
+            "driver": "pi", "displayName": "Pi (ultra)", "config": {}, "enabled": True, "environment": direct,
+        })
+        self.assertEqual(self.providers()["pi"], {"driver": "pi"})
+        (home / "auth.json").write_text(json.dumps({"openai": chatgpt_api()}))
+        accounts.list_profiles()
+        self.assertFalse(self.providers()[key]["enabled"])
+        with patch.object(pi_account_provider, "login"), patch("builtins.input", return_value="ultra"):
+            accounts.login("ultra", replace=True)
+        self.assertEqual(self.providers()[key]["environment"], base)
+        with patch.object(pi_account_provider, "login", side_effect=login), patch("builtins.input", return_value="ultra"):
+            accounts.login("ultra", replace=True)
+        self.assertTrue(self.providers()[key]["enabled"])
+        self.assertEqual(self.providers()[key]["environment"], direct)
+        data = json.loads(self.settings.read_text())
+        data["providerInstances"][key]["environment"][0]["value"] = "/other"
+        self.settings.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError, "conflicting T3 environment"):
+            accounts.list_profiles()
+
+    def test_hermes_ultra_uses_the_google_plugins_own_account_label(self):
+        directory = self.link("hermes")
+        with patch.object(hermes_account.subprocess, "run") as run:
+            hermes_account.main(["auth-login", "google-ai-ultra"], directory, validate_name)
+            run.assert_called_once_with(["hermes", "auth", "add", "google-ai-ultra"], check=True)
+        self.assertEqual(self.providers(), {"pi": {"driver": "pi"}})
 
     def test_hermes_registers_one_t3_instance_after_native_pool_commands(self):
         directory = self.root / "config" / "hermes-account"
