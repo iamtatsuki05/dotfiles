@@ -35,6 +35,7 @@ paths = [
   "~/.grok/dotfiles-skills/agent-delegation",
   "~/.grok/dotfiles-skills/agent-job-scheduler",
   "~/.grok/dotfiles-skills/agent-work-log",
+  "~/.grok/dotfiles-skills/ai-style-review-ja",
   "~/.grok/dotfiles-skills/ai-text-score",
   "~/.grok/dotfiles-skills/alphaxiv-paper-lookup",
   "~/.grok/dotfiles-skills/apple/apple-notes",
