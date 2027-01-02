@@ -2862,6 +2862,250 @@
         "last_reviewed_at": "2027-01-02T06:51:01+00:00",
         "review_report": ".agent/work/sessions/2027-01-02-155017-nihongo-codex/review.md"
       }
+    },
+    {
+      "id": "business-writing",
+      "description": "English writing skills from aleberriz/agent-skills.",
+      "repository": "https://github.com/aleberriz/agent-skills.git",
+      "branch": "main",
+      "pinned_commit": "fe71f802022b31a82e13fec9eef0aab2c4344fdf",
+      "mappings": [
+        {
+          "source_path": "plugins/core-skills/skills/process-business-writing",
+          "local_path": "dotfiles/.agent/skills/process-business-writing"
+        },
+        {
+          "source_path": "LICENSE",
+          "local_path": "dotfiles/.agent/skills/process-business-writing/LICENSE"
+        }
+      ],
+      "source_url": "https://github.com/aleberriz/agent-skills/tree/fe71f802022b31a82e13fec9eef0aab2c4344fdf/plugins/core-skills/skills",
+      "provenance_note": "Bundled with the upstream license. Local edits scope English routing and adapt instructions to the available skills.",
+      "local_text_replacements": [
+        {
+          "local_path": "dotfiles/.agent/skills/process-business-writing/SKILL.md",
+          "old": "description: \"Conventions for clear, persuasive business writing and storytelling in English — planning by purpose, audience, message and structure; paragraph-as-point composition; concrete word choice over jargon; short active sentences; ethical data storytelling; and disciplined editing. Apply this skill whenever generating or editing English prose for human readers — emails, memos, reports, slide decks, README sections, PR descriptions, dashboard copy, executive summaries, stakeholder analyses, release notes, commit-message bodies — even when the user does not explicitly ask for \\\"good writing,\\\" because the same conventions raise the quality of every English text the agent produces.\"",
+          "new": "description: Plan and edit English business memos, reports, stakeholder updates, executive summaries and data narratives.",
+          "expected_count": 1
+        },
+        {
+          "local_path": "dotfiles/.agent/skills/process-business-writing/SKILL.md",
+          "old": "Conventions the agent should apply by default whenever it writes English prose intended for a human reader. The goal is writing that is **clear, accurate, audience-aware, and confidently edited** — usable in any business context from a one-line Slack update to a multi-section report.",
+          "new": "> Modified for dotfiles to limit use to English business writing and remove unavailable workflow dependencies.",
+          "expected_count": 1
+        },
+        {
+          "local_path": "dotfiles/.agent/skills/process-business-writing/SKILL.md",
+          "old": "Apply by default when the agent produces or edits prose for human consumption. Common situations:",
+          "new": "Use these conventions for the requested business document. Examples:",
+          "expected_count": 1
+        },
+        {
+          "local_path": "dotfiles/.agent/skills/process-business-writing/SKILL.md",
+          "old": " (combine with [process-git](../process-git/SKILL.md))",
+          "new": " (follow project conventions)",
+          "expected_count": 2
+        },
+        {
+          "local_path": "dotfiles/.agent/skills/process-business-writing/SKILL.md",
+          "old": "When in doubt, treat any English text destined for a human reader as in scope.",
+          "new": "Keep this guidance scoped to the requested document.",
+          "expected_count": 1
+        },
+        {
+          "local_path": "dotfiles/.agent/skills/process-business-writing/SKILL.md",
+          "old": "- **[process-git](../process-git/SKILL.md)**: this skill governs the *prose* in commit messages and PR descriptions; process-git governs their *format* and the surrounding workflow. Both apply.",
+          "new": "- Follow repository rules for PR and commit formatting.",
+          "expected_count": 1
+        },
+        {
+          "local_path": "dotfiles/.agent/skills/process-business-writing/references/05-data-storytelling.md",
+          "old": "> **For deeper analytical work,** see the dedicated [`analytics-data-storytelling`](../../analytics-data-storytelling/SKILL.md) skill. It is the terminal judgment layer for any data analysis, chart selection, visual design, common-error audit, and interactive or JavaScript-based visualization. The page you are reading is the lighter-weight section that lives inside `process-business-writing` for the case where data appears as part of general business prose.",
+          "new": "> Modified for dotfiles to remove an external dependency. This guidance covers data in business prose.",
+          "expected_count": 1
+        }
+      ],
+      "local_tree_sha256": "a9b105826404c24d35142cdd09eaf135401e211fd3809153a865606ea5a9aa7a",
+      "security_review": {
+        "status": "reviewed",
+        "review_agent": "codex",
+        "last_reviewed_commit": "fe71f802022b31a82e13fec9eef0aab2c4344fdf",
+        "last_reviewed_at": "2027-01-02T08:05:32+00:00",
+        "review_report": ".agent/work/sessions/2027-01-02-170411-english-writing-codex/reviews/business-writing.md"
+      }
+    },
+    {
+      "id": "ecc-article",
+      "description": "English writing skills from affaan-m/ecc.",
+      "repository": "https://github.com/affaan-m/ecc.git",
+      "branch": "main",
+      "pinned_commit": "b8c2d820c62b4581ee36a41ec4604bab0b64c64c",
+      "mappings": [
+        {
+          "source_path": "skills/article-writing",
+          "local_path": "dotfiles/.agent/skills/article-writing"
+        },
+        {
+          "source_path": "LICENSE",
+          "local_path": "dotfiles/.agent/skills/article-writing/LICENSE"
+        }
+      ],
+      "source_url": "https://github.com/affaan-m/ecc/tree/b8c2d820c62b4581ee36a41ec4604bab0b64c64c/skills",
+      "provenance_note": "Bundled with the upstream license. Local edits scope English routing and adapt instructions to the available skills.",
+      "local_text_replacements": [
+        {
+          "local_path": "dotfiles/.agent/skills/article-writing/SKILL.md",
+          "old": "description: Write articles, guides, blog posts, tutorials, newsletter issues, and other long-form content in a distinctive voice derived from supplied examples or brand guidance. Use when the user wants polished written content longer than a paragraph, especially when voice consistency, structure, and credibility matter.",
+          "new": "description: Draft English articles, essays, blog posts and newsletters from notes, evidence and optional voice samples.",
+          "expected_count": 1
+        },
+        {
+          "local_path": "dotfiles/.agent/skills/article-writing/SKILL.md",
+          "old": "If the user wants a specific voice, run `brand-voice` first and reuse its `VOICE PROFILE`.",
+          "new": "For a specific voice, use the supplied examples or style cues with `humanizer`.",
+          "expected_count": 1
+        },
+        {
+          "local_path": "dotfiles/.agent/skills/article-writing/SKILL.md",
+          "old": "the agreed `VOICE PROFILE`",
+          "new": "the requested style cues",
+          "expected_count": 1
+        }
+      ],
+      "local_tree_sha256": "f03f9cd686408697c797a9bdd511478251964862baaaab931cc9534c87e9293e",
+      "security_review": {
+        "status": "reviewed",
+        "review_agent": "codex",
+        "last_reviewed_commit": "b8c2d820c62b4581ee36a41ec4604bab0b64c64c",
+        "last_reviewed_at": "2027-01-02T08:05:32+00:00",
+        "review_report": ".agent/work/sessions/2027-01-02-170411-english-writing-codex/reviews/ecc-article.md"
+      }
+    },
+    {
+      "id": "xcrrr-writing",
+      "description": "English writing skills from xcrrr/claude-skills.",
+      "repository": "https://github.com/xcrrr/claude-skills.git",
+      "branch": "main",
+      "pinned_commit": "145342ceff6318d2f5ffe8f95473fecc8b27d1e9",
+      "mappings": [
+        {
+          "source_path": "skills/writing/proofreader",
+          "local_path": "dotfiles/.agent/skills/proofreader"
+        },
+        {
+          "source_path": "LICENSE",
+          "local_path": "dotfiles/.agent/skills/proofreader/LICENSE"
+        },
+        {
+          "source_path": "skills/writing/email-drafter",
+          "local_path": "dotfiles/.agent/skills/email-drafter"
+        },
+        {
+          "source_path": "LICENSE",
+          "local_path": "dotfiles/.agent/skills/email-drafter/LICENSE"
+        }
+      ],
+      "source_url": "https://github.com/xcrrr/claude-skills/tree/145342ceff6318d2f5ffe8f95473fecc8b27d1e9/skills/writing",
+      "provenance_note": "Bundled with the upstream license. Local edits scope English routing and adapt instructions to the available skills.",
+      "local_text_replacements": [
+        {
+          "local_path": "dotfiles/.agent/skills/proofreader/SKILL.md",
+          "old": "description: \"Use this skill when reviewing written content for grammar, spelling, punctuation, style consistency, and tone—before publishing, submitting, or sending. Trigger phrases: 'proofread this', 'check my writing', 'review this for errors', 'edit this email/report/essay'. Do NOT use when structural rewrites or content changes are needed—proofreading fixes surface errors, not substantive problems.\"",
+          "new": "description: Proofread near-final English text for grammar, spelling, punctuation, style consistency and tone. Preserve content and structure.",
+          "expected_count": 1
+        },
+        {
+          "local_path": "dotfiles/.agent/skills/proofreader/SKILL.md",
+          "old": "- [blog-post](../../writing/blog-post/SKILL.md)\n- [email-drafter](../../writing/email-drafter/SKILL.md)\n- [academic-essay](../../writing/academic-essay/SKILL.md)\n- [technical-writer](../../writing/technical-writer/SKILL.md)",
+          "new": "- [email-drafter](../email-drafter/SKILL.md)",
+          "expected_count": 1
+        },
+        {
+          "local_path": "dotfiles/.agent/skills/email-drafter/SKILL.md",
+          "old": "description: \"Use this skill when drafting professional or personal emails—cold outreach, follow-ups, internal memos, client communication, or any message that needs to be clear and effective. Trigger phrases: 'write an email to', 'draft a follow-up', 'help me email'. Do NOT use for mass marketing email campaigns (use copywriter skill) or legal/formal notices requiring specific language.\"",
+          "new": "description: Draft English emails, replies and follow-ups for individual recipients. Exclude mass campaigns and legal notices.",
+          "expected_count": 1
+        },
+        {
+          "local_path": "dotfiles/.agent/skills/email-drafter/SKILL.md",
+          "old": "- [copywriter](../../writing/copywriter/SKILL.md)\n- [cover-letter](../../writing/cover-letter/SKILL.md)\n- [proofreader](../../writing/proofreader/SKILL.md)",
+          "new": "- [proofreader](../proofreader/SKILL.md)",
+          "expected_count": 1
+        },
+        {
+          "local_path": "dotfiles/.agent/skills/email-drafter/SKILL.md",
+          "old": "version: 1.0.0\nauthor: community\ntags: [writing, email, communication, professional]",
+          "new": "metadata:\n  version: \"1.0.0\"\n  author: community\n  tags: writing, email, communication, professional",
+          "expected_count": 1
+        },
+        {
+          "local_path": "dotfiles/.agent/skills/proofreader/SKILL.md",
+          "old": "version: 1.0.0\nauthor: community\ntags: [writing, proofreading, editing, grammar]",
+          "new": "metadata:\n  version: \"1.0.0\"\n  author: community\n  tags: writing, proofreading, editing, grammar",
+          "expected_count": 1
+        },
+        {
+          "local_path": "dotfiles/.agent/skills/email-drafter/SKILL.md",
+          "old": "Bulk email marketing sequences (use `copywriter` skill for campaign copy)",
+          "new": "Bulk email marketing campaigns",
+          "expected_count": 1
+        },
+        {
+          "local_path": "dotfiles/.agent/skills/email-drafter/SKILL.md",
+          "old": "If you have two asks, send two emails.",
+          "new": "For unrelated requests, consider separate drafts. Draft only. Do not send email.",
+          "expected_count": 1
+        }
+      ],
+      "local_tree_sha256": "823c0c635723fbc353470a33de9b8a40964a81095281b129d736c30a4ceaa395",
+      "security_review": {
+        "status": "reviewed",
+        "review_agent": "codex",
+        "last_reviewed_commit": "145342ceff6318d2f5ffe8f95473fecc8b27d1e9",
+        "last_reviewed_at": "2027-01-02T08:05:32+00:00",
+        "review_report": ".agent/work/sessions/2027-01-02-170411-english-writing-codex/reviews/xcrrr-writing.md"
+      }
+    },
+    {
+      "id": "mcollina-docs",
+      "description": "English writing skills from mcollina/skills.",
+      "repository": "https://github.com/mcollina/skills.git",
+      "branch": "main",
+      "pinned_commit": "70f7c23fc4d1084c2ec43cd8dbcbcc625e698bae",
+      "mappings": [
+        {
+          "source_path": "skills/documentation",
+          "local_path": "dotfiles/.agent/skills/documentation"
+        },
+        {
+          "source_path": "LICENSE",
+          "local_path": "dotfiles/.agent/skills/documentation/LICENSE"
+        }
+      ],
+      "source_url": "https://github.com/mcollina/skills/tree/70f7c23fc4d1084c2ec43cd8dbcbcc625e698bae/skills",
+      "provenance_note": "Bundled with the upstream license. Local edits scope English routing and adapt instructions to the available skills.",
+      "local_text_replacements": [
+        {
+          "local_path": "dotfiles/.agent/skills/documentation/SKILL.md",
+          "old": "description: \"Creates, structures, and reviews technical documentation following the Diátaxis framework (tutorials, how-to guides, reference, and explanation pages). Use when a user needs to write or reorganize docs, structure a tutorial vs. a how-to guide, build reference docs or API documentation, create explanation pages, choose between Diátaxis documentation types, or improve existing documentation structure. Trigger terms include: documentation structure, Diátaxis, tutorials vs how-to guides, organize docs, user guide, reference docs, technical writing.\"",
+          "new": "description: Write or reorganize English technical documentation using Diátaxis tutorials, how-to guides, reference and explanation.",
+          "expected_count": 1
+        },
+        {
+          "local_path": "dotfiles/.agent/skills/documentation/SKILL.md",
+          "old": "Always ask clarifying questions about the user's context, audience, and goals **before** creating documentation.",
+          "new": "Ask about the audience or goal only if the missing detail materially changes the documentation.",
+          "expected_count": 1
+        }
+      ],
+      "local_tree_sha256": "b88a0cb4f90e2931ea3d806d9579360608fa13d25ca775ef7bc5ad580c4e531e",
+      "security_review": {
+        "status": "reviewed",
+        "review_agent": "codex",
+        "last_reviewed_commit": "70f7c23fc4d1084c2ec43cd8dbcbcc625e698bae",
+        "last_reviewed_at": "2027-01-02T08:05:32+00:00",
+        "review_report": ".agent/work/sessions/2027-01-02-170411-english-writing-codex/reviews/mcollina-docs.md"
+      }
     }
   ]
 }

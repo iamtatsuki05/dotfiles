@@ -22,11 +22,17 @@ def managed_directories():
 
 
 class SkillDistributionTest(unittest.TestCase):
-    def test_japanese_writing_plugin_is_self_contained(self):
+    def test_writing_plugins_are_self_contained(self):
         expected = {
-            'ai-style-review-ja', 'ai-text-score', 'cognitive-rhythm-writing',
-            'core-message-writing', 'japanese-tech-writing', 'natural-japanese',
-            'nihongo', 'shaping-japanese-longform', 'yomiyasu',
+            'japanese-writing': {
+                'ai-style-review-ja', 'ai-text-score', 'cognitive-rhythm-writing',
+                'core-message-writing', 'japanese-tech-writing', 'natural-japanese',
+                'nihongo', 'shaping-japanese-longform', 'yomiyasu',
+            },
+            'english-writing': {
+                'ai-text-score', 'article-writing', 'core-message-writing', 'documentation',
+                'email-drafter', 'humanizer', 'no-ai-slop', 'process-business-writing', 'proofreader',
+            },
         }
         with tempfile.TemporaryDirectory() as tmp:
             market = Path(tmp) / 'writing market'
@@ -34,17 +40,22 @@ class SkillDistributionTest(unittest.TestCase):
             subprocess.run(command, check=True)
             for catalog, manifest in [('.agents/plugins', '.codex-plugin'),
                                       ('.claude-plugin', '.claude-plugin')]:
-                entry, = json.loads((market / catalog / 'marketplace.json').read_text())['plugins']
-                plugin = market / entry['source']
-                config = json.loads((plugin / manifest / 'plugin.json').read_text())
-                self.assertEqual(config['name'], entry['name'])
-                skills = plugin / config['skills']
-                router = (skills / entry['name'] / 'SKILL.md').read_text()
-                for name in expected:
-                    self.assertIn(f'`{name}`', router)
-                self.assertEqual({p.parent.name for p in skills.glob('*/SKILL.md')},
-                                 expected | {entry['name']})
-                self.assertFalse(any(p.is_symlink() for p in plugin.rglob('*')))
+                catalog_data = json.loads((market / catalog / 'marketplace.json').read_text())
+                self.assertEqual(catalog_data['name'], 'dotfiles-writing')
+                entries = catalog_data['plugins']
+                self.assertCountEqual([e['name'] for e in entries], expected.keys())
+                for entry in entries:
+                    names = expected[entry['name']]
+                    plugin = market / entry['source']
+                    config = json.loads((plugin / manifest / 'plugin.json').read_text())
+                    self.assertEqual(config['name'], entry['name'])
+                    skills = plugin / config['skills']
+                    router = (skills / entry['name'] / 'SKILL.md').read_text()
+                    for name in names:
+                        self.assertIn(f'`{name}`', router)
+                    self.assertEqual({p.parent.name for p in skills.glob('*/SKILL.md')},
+                                     names | {entry['name']})
+                    self.assertFalse(any(p.is_symlink() for p in plugin.rglob('*')))
             self.assertNotEqual(subprocess.run(command, capture_output=True).returncode, 0)
 
     def test_antigravity_declares_all_managed_nested_skills(self):
