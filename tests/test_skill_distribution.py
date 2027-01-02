@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import subprocess
+import tempfile
 import tomllib
 import unittest
 
@@ -21,6 +22,31 @@ def managed_directories():
 
 
 class SkillDistributionTest(unittest.TestCase):
+    def test_japanese_writing_plugin_is_self_contained(self):
+        expected = {
+            'ai-style-review-ja', 'ai-text-score', 'cognitive-rhythm-writing',
+            'core-message-writing', 'japanese-tech-writing', 'natural-japanese',
+            'nihongo', 'shaping-japanese-longform', 'yomiyasu',
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            market = Path(tmp) / 'writing market'
+            command = ['bash', str(ROOT / 'scripts/build_japanese_writing_plugin.sh'), str(market)]
+            subprocess.run(command, check=True)
+            for catalog, manifest in [('.agents/plugins', '.codex-plugin'),
+                                      ('.claude-plugin', '.claude-plugin')]:
+                entry, = json.loads((market / catalog / 'marketplace.json').read_text())['plugins']
+                plugin = market / entry['source']
+                config = json.loads((plugin / manifest / 'plugin.json').read_text())
+                self.assertEqual(config['name'], entry['name'])
+                skills = plugin / config['skills']
+                router = (skills / entry['name'] / 'SKILL.md').read_text()
+                for name in expected:
+                    self.assertIn(f'`{name}`', router)
+                self.assertEqual({p.parent.name for p in skills.glob('*/SKILL.md')},
+                                 expected | {entry['name']})
+                self.assertFalse(any(p.is_symlink() for p in plugin.rglob('*')))
+            self.assertNotEqual(subprocess.run(command, capture_output=True).returncode, 0)
+
     def test_antigravity_declares_all_managed_nested_skills(self):
         config = json.loads((ROOT / 'dotfiles/.agent/apps/antigravity-cli/plugins/dotfiles-agent/plugin.json').read_text())
         expected = {'./skills/' + path for path in managed_directories() if '/' in path}
