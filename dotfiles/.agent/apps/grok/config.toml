@@ -120,6 +120,7 @@ paths = [
   "~/.grok/dotfiles-skills/mlops/inference/llama-cpp",
   "~/.grok/dotfiles-skills/mlops/inference/serving-llms-vllm",
   "~/.grok/dotfiles-skills/natural-japanese",
+  "~/.grok/dotfiles-skills/nihongo",
   "~/.grok/dotfiles-skills/no-ai-slop",
   "~/.grok/dotfiles-skills/note-taking/obsidian",
   "~/.grok/dotfiles-skills/notion-cli",

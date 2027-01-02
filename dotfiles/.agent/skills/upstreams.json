@@ -2835,6 +2835,33 @@
         "last_reviewed_at": "2026-12-27T07:54:51+00:00",
         "review_report": ".agent/work/sessions/2026-12-27-164546-upstream-refresh-claude/reviews/addyosmani-agent-skills.md"
       }
+    },
+    {
+      "id": "nihongo",
+      "description": "Japanese writing and editing guardrails by AnIT012.",
+      "repository": "https://github.com/AnIT012/nihongo.git",
+      "branch": "main",
+      "pinned_commit": "d9b377c28120dbdb6d36e08c3469372b8242d221",
+      "mappings": [
+        {
+          "source_path": "nihongo",
+          "local_path": "dotfiles/.agent/skills/nihongo"
+        },
+        {
+          "source_path": "LICENSE",
+          "local_path": "dotfiles/.agent/skills/nihongo/LICENSE"
+        }
+      ],
+      "source_url": "https://github.com/AnIT012/nihongo/tree/d9b377c28120dbdb6d36e08c3469372b8242d221/nihongo",
+      "provenance_note": "Unmodified skill with the upstream MIT license. No hooks, profile or MCP server are configured by this installation.",
+      "local_tree_sha256": "f613fae773b5f2792748f1012fb0a058a61439c0820739f55eda5eb8b48cb56d",
+      "security_review": {
+        "status": "reviewed",
+        "review_agent": "codex",
+        "last_reviewed_commit": "d9b377c28120dbdb6d36e08c3469372b8242d221",
+        "last_reviewed_at": "2027-01-02T06:51:01+00:00",
+        "review_report": ".agent/work/sessions/2027-01-02-155017-nihongo-codex/review.md"
+      }
     }
   ]
 }
