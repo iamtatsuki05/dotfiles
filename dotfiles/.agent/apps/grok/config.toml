@@ -129,6 +129,7 @@ paths = [
   "~/.grok/dotfiles-skills/observability-and-instrumentation",
   "~/.grok/dotfiles-skills/olcli",
   "~/.grok/dotfiles-skills/performance-optimization",
+  "~/.grok/dotfiles-skills/plamo-translate",
   "~/.grok/dotfiles-skills/principle-make-operations-idempotent",
   "~/.grok/dotfiles-skills/principle-separate-before-serializing-shared-state",
   "~/.grok/dotfiles-skills/productivity/airtable",

@@ -11,6 +11,7 @@ python = "3.13"
 uv = "latest"
 poetry = "latest"
 "pipx:markitdown" = { version = "latest", uvx_args = "--python 3.13" }
+"pipx:plamo-translate" = { version = "1.2.1", uvx_args = "--python 3.13" }
 "pipx:google-colab-cli" = "latest"
 "pipx:kaggle" = "latest"
 "pipx:hf" = "latest"
